@@ -27,9 +27,9 @@ A/B/C en de richttijd krijgen de stiftstijl; de lestekst blijft strak gezet.
 De richttijd eindigt aan de rechterrand van de kaarten. Witruimte vervangt
 scheidingsstrepen; kaartlabels vervangen de legenda. Elke witte kaart heeft
 links een strook van 10 px: blauw digitaal, rood presentatie, groen papier.
-Deze afspraken beschrijven dit bord, geen verplichte stijl voor alle nieuwe
-schermen. Bouw een nieuw ontwerpvoorstel naast het bord, niet door het
-stilzwijgend te hertekenen.
+Nieuwe schermen volgen dezelfde ontwerpprincipes, niet letterlijk de
+ABC-kolommen. Bouw een voorstel naast het bord, niet door het stilzwijgend
+te hertekenen. De referentie voor bord, kopbalk en navigatie samen is `88e6412`.
 
 ## Vast: de kopbalk
 
@@ -55,3 +55,14 @@ vak op één blad en ziet daarna een korte lijst met passende leskaarten. Witte
 kaarten, neutrale randen en vertrouwde iconen; geen mediumkleuren voor klassen,
 vakken of leslinks. Op mobiel staan de keuzes onder elkaar. Het ABC-bord zelf
 behoudt zijn uiterlijk en bediening.
+
+## Activiteiten en nieuwe schermen
+
+Het [activiteitenwerkplan](ACTIVITEITEN-WERKPLAN.md) is de ingang voor bestaande
+én toekomstige schermen. Leen de uitlijning, typografische hiërarchie,
+leesbare bediening en mediumkleuren van het lesbord. Gebruik geen vezels onder
+lange leestekst, formules of interactieve inhoud. Toon één hoofdtaak, onderscheid
+actie van terugweg, en behoud herkenbare feedback in tekst. Het bestaande
+presentatiecanvas blijft 16:9 met zijn eigen rood-wit/marineblauwe stijl;
+alleen de bediening eromheen deelt de appstijl. Een nieuw scherm krijgt de
+controles uit het werkplan vóór het als af geldt.
