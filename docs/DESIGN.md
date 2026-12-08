@@ -36,8 +36,9 @@ stilzwijgend te hertekenen.
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
 in stiftstijl en het Phosphor-planeeticoon vormen een zelfstandig vakblok. De
 kopbalk blijft compact door minder verticale witruimte, niet door kleinere tekst.
-De zachtgroene papiertab sluit aan op de inhoud. Op het overzicht toont ze
-**Lesbord**; in een activiteit is dezelfde tab de terugknop **← ABC-overzicht**.
+De zachtgroene papiertab staat helemaal binnen de kopbalk, met donker groen
+boven en onder. Op het overzicht toont ze **Lesbord**; in een activiteit is
+ze de terugknop **← ABC-overzicht**.
 Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.

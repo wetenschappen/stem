@@ -64,7 +64,6 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .subject-title { color:var(--chalk); font-family:var(--abc-marker-font); font-size:clamp(25px,2.6vw,35px); font-weight:700; line-height:1 }
 .board-context {
   grid-area:context;
-  align-self:end;
   justify-self:start;
   display:flex;
   align-items:center;
@@ -73,7 +72,6 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   isolation:isolate;
   min-height:48px;
   padding-inline:14px;
-  padding-block-end:10px;
   font-size:16px;
   font-weight:600;
   line-height:1.2;
@@ -110,8 +108,9 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
     grid-template-areas:'subject tools' 'context context';
     grid-template-columns:1fr auto;
     grid-template-rows:54px auto;
+    padding-block-end:6px;
   }
-  .board-context { min-height:44px; padding-block-end:0 }
+  .board-context { min-height:44px }
   .board-current { min-height:36px }
 }
 </style>

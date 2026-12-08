@@ -67,8 +67,9 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     assert.ok(await evaluate(`(() => {
       const toolbar = document.querySelector('.toolbar').getBoundingClientRect()
       const tab = document.querySelector('.board-current').getBoundingClientRect()
-      return toolbar.height <= (${width} <= 480 ? 90 : 62) && Math.abs(tab.bottom - toolbar.bottom) < 1
-    })()`), `Compacte kopbalk met aansluitende papiertab bij ${width} px`)
+      return toolbar.height <= (${width} <= 480 ? 96 : 62)
+        && tab.top - toolbar.top >= 6 && toolbar.bottom - tab.bottom >= 6
+    })()`), `Compacte kopbalk met donkere ruimte rond de papiertab bij ${width} px`)
     assert.ok(await evaluate(`[...document.querySelectorAll(".toolbar button")].every(b => {
       const r = b.getBoundingClientRect()
       return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth
@@ -125,7 +126,8 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
       const subject = document.querySelector('.board-subject').getBoundingClientRect()
       const tools = document.querySelector('.board-tools').getBoundingClientRect()
       return buttons.length === 4 && buttons.every(b => b.width >= 44 && b.height >= 44 && b.right <= toolbar.right)
-        && toolbar.height <= (${width} <= 480 ? 98 : 62) && Math.abs(back.bottom - toolbar.bottom) < 1
+        && toolbar.height <= (${width} <= 480 ? 104 : 62)
+        && back.top - toolbar.top >= 6 && toolbar.bottom - back.bottom >= 6
         && (${width} <= 480 ? back.top >= Math.max(subject.bottom, tools.bottom) : back.left >= subject.right && back.right <= tools.left)
     })()`), `Terugweg en vaknaam overlappen de bediening niet bij ${width} px`)
     if ([1280, 390, 320].includes(width)) await screenshot(`04-activiteit-${width}`)
