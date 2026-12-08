@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+  <!-- Naadloze, willekeurige papiervezels. De dekkende pastelkleur staat in CSS. -->
+  <filter id="korrel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".50 .68" numOctaves="3" seed="37" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .30  0 0 0 0 .36  0 0 0 0 .28  0 0 0 .35 -.146"/>
+  </filter>
+  <filter id="vezels" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".20 .42" numOctaves="2" seed="9" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .30  0 0 0 0 .36  0 0 0 0 .28  0 0 0 .27 -.132"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#korrel)"/>
+  <rect width="100%" height="100%" filter="url(#vezels)"/>
+</svg>

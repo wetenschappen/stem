@@ -10,12 +10,34 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await command('Page.navigate', { url: origin })
   await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'ABC-bord')
   assert.deepEqual(await evaluate('[...document.querySelectorAll(".phase h2")].map(e => e.innerText.trim().replace(/\\s+/g, " "))'), ['A Instap', 'B Verwerken', 'C Afsluiting'])
-  for (const width of [320, 390, 680, 768, 1280]) {
-    await resize(width, 720)
+  assert.ok(await evaluate(`document.fonts.load('700 36px Kalam').then(fonts => fonts.some(font => font.status === 'loaded'))`), 'Kalam is lokaal geladen')
+  assert.ok(await evaluate(`(async () => {
+    const bg = getComputedStyle(document.querySelector('.abc-overview')).backgroundImage
+    if (!bg.startsWith('url("')) return false
+    const image = new Image()
+    image.src = bg.slice(5, -2)
+    await image.decode()
+    return image.naturalWidth > 0
+  })()`), 'Papiertextuur is geladen')
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time span')].map(e => e.textContent.trim())`), ['5 min', '10 min', '5 min'])
+  assert.ok(await evaluate(`parseFloat(getComputedStyle(document.querySelector('.tile-digital')).borderInlineStartWidth) >= 9`), 'Dikke digitale kleurstrook')
+  for (const [width, height] of [[320, 700], [390, 844], [680, 768], [768, 1024], [1024, 768], [1920, 1080], [1280, 720]]) {
+    await resize(width, height)
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `Bord past bij ${width} px`)
-    assert.ok(await evaluate('[...document.querySelectorAll(".toolbar button")].every(b => b.getBoundingClientRect().right <= innerWidth)'), `Bediening past bij ${width} px`)
+    assert.ok(await evaluate(`[...document.querySelectorAll(".toolbar button")].every(b => {
+      const r = b.getBoundingClientRect()
+      return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth
+    })`), `Bediening past bij ${width} px`)
+    assert.ok(await evaluate(`(() => {
+      const [a, b, c] = [...document.querySelectorAll('.phase')].map(p => p.getBoundingClientRect())
+      return ${width} <= 760 ? (a.bottom <= b.top && b.bottom <= c.top) : (a.right <= b.left && b.right <= c.left && a.top === b.top && b.top === c.top)
+    })()`), `Volgorde A–B–C bij ${width} px`)
+    if (width > 760) assert.ok(await evaluate(`(() => {
+      const rows = [...document.querySelectorAll('.phase')].map(phase => [...phase.querySelectorAll('.tile')].map(tile => tile.getBoundingClientRect().top))
+      return rows.every(row => row.every((top, index) => Math.abs(top - rows[0][index]) < 1))
+    })()`), `Kaarten blijven per rij uitgelijnd bij ${width} px`)
+    if ([390, 768, 1024, 1280].includes(width)) await screenshot(`01-ABC-overzicht-${width}`)
   }
-  await screenshot('01-ABC-overzicht')
   await click('Doelen')
   const goals = await text('dialog[open] .goal-list')
   assert.match(goals, /Zo toon ik het/)
@@ -26,6 +48,16 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await hit('.toolbar [aria-label="Kies leerling"]')
   const firstName = await text('.draw-name')
   await click('Sluiten')
+  await hit('.phase:first-child .tile')
+  await resize(320, 700)
+  assert.ok(await evaluate(`(() => {
+    const buttons = [...document.querySelectorAll('.toolbar button')].map(el => el.getBoundingClientRect())
+    return buttons.length === 5 && buttons.every(b => b.right <= innerWidth)
+  })()`), 'Ook de terugweg naar ABC past op een klein scherm')
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.abc-board')).backgroundImage`), 'none')
+  await hit('.toolbar [aria-label="ABC-overzicht"]')
+  await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'terug op het ABC-bord')
+  await resize(1280, 720)
   await hit('.phase:first-child .tile')
   assert.equal(await text('.think-digits'), '0:40')
   await click('Start denktijd')

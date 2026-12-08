@@ -41,8 +41,17 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 ## Huisstijl en praktijk
 
 Projectorleesbaarheid eerst: donker leesbare tekst op lichte vlakken, IBM Plex
-Sans/Mono, geen cruciale informatie in subtiele lijnen of hover. Kleur is het
-medium en heeft een tekstlabel: blauw digitaal, rood presentatie, groen papier.
+Sans/Mono voor alle gewone leesinformatie en bediening. Kleur is het medium en
+heeft een tekstlabel: blauw digitaal, rood presentatie, groen papier.
+
+Het ABC-overzicht krijgt de uitstraling van een lesblad: een zachtgroene,
+lichtvezelige achtergrond zonder raster en een titel met stiftstreep. De donkere
+schoolbordgroene strook is uitsluitend de vaste bediening, geen leesvlak. De
+lesvraag en A/B/C-letters krijgen Kalam Bold (lokaal geladen, zie
+[SIL OFL](../public/fonts/OFL-Kalam.txt)); de tijden blijven gezet in IBM Plex Mono. Witte kaarten blijven rechthoekig,
+met een 10 px blauwe zijstrook bij digitaal werk en een 5 px strook voor de
+andere media. De vezelstructuur en stiftstijl blijven beperkt tot het overzicht.
+
 Binnen het slidecanvas geldt de vaste rood-wit/marineblauwe stijl met
 `--color-slide-*`, zonder logo, schoolnaam of slidefooter. De leerkrachtbediening
 staat buiten het canvas. Gebruik de gedeelde tokens en knoppen in `src/style.css`.

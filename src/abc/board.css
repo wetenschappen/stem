@@ -1,45 +1,184 @@
-/* Beamerbord: rechthoekige bediening; kleur benoemt het medium, geen niveau. */
-.abc-board { --radius-card:0px; --radius-control:0px; color:var(--color-ink); font-size:clamp(19px,1.65vw,26px); line-height:1.4 }
-.abc-board { --abc-toolbar-height:61px; min-height:100vh; background:var(--color-paper) }
-.surface { max-width:1440px; margin:auto; padding:20px clamp(16px,3.5vw,52px) 32px }
-.toolbar,.dialoghead,.actions,.stepnav,.location { display:flex; align-items:center; gap:12px }
-.toolbar {
-  /* Het lint vult het venster. De bediening lijnt uit met het lesbord (max. 1440px). */
-  position:sticky; top:0; z-index:10; height:var(--abc-toolbar-height);
-  background:var(--color-panel); padding-block:8px;
-  border-bottom:1px solid var(--color-line);
-  padding-inline:max(clamp(16px,3.5vw,52px), calc((100% - 1440px) / 2 + 52px));
-  gap:clamp(6px,1vw,14px); flex-wrap:nowrap;
+@font-face {
+  font-family: Kalam;
+  src: url('./assets/kalam-700-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
 }
-.identity { margin-right:auto; font-size:clamp(16px,1.25vw,20px); font-weight:600 }
+
+/* Donkere bediening boven een licht lesblad; de vezels zitten alleen op het overzicht. */
+.abc-board {
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --abc-inset: clamp(16px, 3.5vw, 52px);
+  --abc-sheet: #edf5e6;
+  --abc-board-dark: #233830;
+  --abc-chalk: #f7faf1;
+  --abc-chalk-soft: #d3e2d3;
+  --abc-rule: #8a9e89;
+  --abc-marker: #203d34;
+  --abc-marker-font: Kalam, 'IBM Plex Sans', sans-serif;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-size: clamp(19px, 1.65vw, 26px);
+  line-height: 1.4;
+}
+.abc-overview {
+  background-color: var(--abc-sheet);
+  background-image: url('./assets/papiervezels.svg');
+}
+.surface, .toolbar-inner { max-width: 1440px; margin-inline: auto; padding-inline: var(--abc-inset) }
+.surface { padding-block: 20px 32px }
+.dialoghead,.actions,.stepnav,.location { display:flex; align-items:center; gap:12px }
 .abc-board .btn { border-radius:0; min-height:44px; font-size:17px; box-shadow:none }
-.toolbar .btn,.abc-board .btn-ghost { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
+.abc-board .btn-ghost { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
 .abc-board button:focus-visible,.abc-board a:focus-visible { outline:3px solid var(--color-digital); outline-offset:2px }
-.toolbar .btn { white-space:nowrap; flex:none; height:44px; font-size:clamp(16px,1.1vw,19px) }
-.toolbar .icon { min-width:44px; padding:10px }.toolbar svg,.stepnav svg { width:1.2em; height:1.2em; flex-shrink:0 }
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--abc-board-dark);
+  color: var(--abc-chalk);
+  border-bottom: 4px solid var(--abc-rule);
+}
+.toolbar-inner, .board-nav, .teacher-tools, .view-tools { display: flex; align-items: center }
+.toolbar-inner {
+  justify-content: space-between;
+  min-height: 64px;
+  gap: 8px;
+  padding-block: 8px;
+}
+.board-nav { gap: clamp(8px, 1.3vw, 20px) }
+.board-wordmark {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+.board-location { color: var(--abc-chalk-soft); font-size: 17px; font-weight: 500 }
+.board-location, .overview-button { margin-inline-start: 2px }
+.teacher-tools, .view-tools { gap: clamp(4px, .75vw, 12px) }
+.view-tools { border-inline-start: 1px solid var(--abc-rule); padding-inline-start: clamp(4px, .75vw, 12px) }
+.toolbar .btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--abc-chalk);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.toolbar .btn:is(:hover, [aria-pressed='true']) { background: #355044; border-color: var(--abc-rule) }
+.abc-board .toolbar button:focus-visible { outline-color: var(--abc-chalk) }
+.toolbar svg,.stepnav svg { width:1.2em; height:1.2em; flex-shrink:0 }
 .surface h1 { font-size:clamp(25px,2.25vw,35px); line-height:1.2; font-weight:600; letter-spacing:-.018em; margin:14px 0 clamp(18px,2vw,26px); color:var(--color-ink) }
 .surface h1:focus { box-shadow:none }
-.agenda h1 { margin:clamp(18px,2.2vw,32px) 0 clamp(26px,3vw,40px); padding:0; border:0; font-size:clamp(25px,2.25vw,35px); font-weight:600; line-height:1.2; letter-spacing:-.018em; color:var(--color-ink) }
-.phases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:clamp(20px,2.5vw,38px); align-items:stretch }
-.phase { display:grid; grid-template-rows:auto repeat(var(--card-count),1fr); gap:14px }
-.phasehead { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:2px }
-.phasehead h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:clamp(18px,1.2vw,22px); font-weight:600; line-height:1.25; color:var(--color-ink) }
-.phase-letter { display:inline-grid; place-items:center; width:1.65em; height:1.65em; flex-shrink:0; background:var(--color-panel); border:1px solid var(--color-line); color:var(--color-ink); font-size:.86em; font-weight:600; line-height:1 }
-.phase-time { font-size:max(15px,.7em); font-weight:500; font-variant-numeric:tabular-nums; color:var(--color-ink-soft); white-space:nowrap }
-.tile { --medium:var(--color-digital); display:flex; align-items:center; gap:18px; width:100%; min-height:clamp(108px,9vw,128px); padding:20px clamp(18px,1.6vw,24px); background:var(--color-panel); border:1px solid color-mix(in srgb,var(--color-line) 48%,transparent); border-left:5px solid var(--medium); color:var(--color-ink); text-align:left; cursor:pointer; transition:background-color 120ms ease,border-color 120ms ease }
-.tile-paper { --medium:var(--color-workbook); }
+
+/* Titel als lesvraag, met één stiftstreep in de marge. */
+.agenda { padding-block-start: clamp(24px, 3vw, 44px) }
+.agenda-heading { margin-block-end: clamp(24px, 3vw, 40px) }
+.agenda-context {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--abc-marker);
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 600;
+  letter-spacing: .035em;
+}
+.agenda h1 {
+  max-width: 37ch;
+  margin: 8px 0 0;
+  color: var(--abc-marker);
+  font-family: var(--abc-marker-font);
+  font-size: clamp(34px, 4.2vw, 64px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.marker-rule {
+  display: block;
+  width: clamp(74px, 8vw, 112px);
+  height: auto;
+  margin-block-start: 2px;
+  color: #63846b;
+}
+
+.phases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2.5vw,36px); align-items:start }
+.phase { display:grid; grid-template-rows:auto repeat(var(--card-count),1fr); gap:12px }
+@media (min-width:761px) {
+  @supports (grid-template-rows: subgrid) {
+    /* Eén bladspiegel: langere kaarttitels verhogen de hele rij, niet één kolom. */
+    .phases { row-gap:12px; align-items:stretch }
+    .phase { grid-row:span var(--phase-rows); grid-template-rows:subgrid }
+  }
+}
+.phasehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding-block-end: 4px;
+  border-bottom: 2px solid var(--abc-rule);
+}
+.phasehead h2 { display:flex; align-items:center; gap:clamp(8px,1vw,14px); margin:0; font-size:clamp(18px,1.8vw,26px); font-weight:600; line-height:1.25 }
+.phase-letter {
+  min-width: .8em;
+  color: var(--abc-marker);
+  font-family: var(--abc-marker-font);
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+}
+.phase-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.phase-time svg { width:1.1em; height:1.1em; flex:none }
+.tile {
+  --medium: var(--color-digital);
+  --rail-width: 10px;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 20px);
+  width: 100%;
+  min-height: clamp(104px, 8.5vw, 128px);
+  padding: 16px clamp(12px, 1.55vw, 24px);
+  padding-inline-start: calc(clamp(12px, 1.55vw, 24px) + 10px - var(--rail-width));
+  background: var(--color-panel);
+  border: 1px solid var(--abc-rule);
+  border-inline-start: var(--rail-width) solid var(--medium);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.tile-paper { --medium:var(--color-workbook); --rail-width:5px }
+.tile-presentation { --medium:var(--color-presentation); --rail-width:5px }
 .tile-symbol { width:1.6em; height:1.6em; flex-shrink:0; color:var(--medium) }
 .tile-copy { display:grid; gap:5px; min-width:0; flex:1 }
-.tile strong { font-size:clamp(18px,1.22vw,22px); font-weight:600; line-height:1.25; color:var(--color-ink) }
+.tile strong { font-size:clamp(18px,1.5vw,23px); font-weight:600; line-height:1.25; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }
 .tile-foot { font-size:max(15px,.72em); line-height:1.3; font-weight:500; color:var(--medium) }
 .tile:is(:hover,:focus-visible) { background:var(--color-panel-muted); border-color:var(--medium) }
 .tile:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.16em }
-.agenda-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; margin-top:clamp(28px,3vw,42px); padding-top:14px; border-top:1px solid color-mix(in srgb,var(--color-line) 32%,transparent); font-size:max(14px,.66em); font-weight:500; color:var(--color-ink-soft) }
+.agenda-foot { margin-block-start:clamp(24px,3vw,40px); padding-block-start:12px; border-top:1px solid var(--abc-rule); font-size:max(14px,.66em); font-weight:500; color:var(--color-ink-soft) }
 .agenda-legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px }
 .agenda-legend span { display:inline-flex; align-items:center; gap:8px }
-.swatch { display:inline-block; width:10px; height:10px; flex-shrink:0 }
+.swatch { display:inline-block; width:12px; height:12px; flex-shrink:0 }
 .swatch-digital { background:var(--color-digital) }
 .swatch-paper { background:var(--color-workbook) }
+.swatch-presentation { background:var(--color-presentation) }
+
 .location { gap:10px; margin-top:clamp(8px,1vw,16px); font-weight:600; font-size:clamp(16px,1.1vw,19px); color:var(--color-ink) }
 .location>b { display:inline-grid; place-items:center; width:1.65em; height:1.65em; flex-shrink:0; background:var(--color-panel); border:1px solid var(--color-line); color:var(--color-ink); font-size:.86em; font-weight:600; line-height:1 }
 .location span { margin-left:4px; padding-left:12px; border-left:1px solid color-mix(in srgb,var(--color-line) 45%,transparent); font-size:.88em; font-weight:500; color:var(--color-digital) }
@@ -74,11 +213,7 @@ dialog::backdrop { background:rgb(23 37 43 /.42) }
 .board-goals-dialog .dialoghead .btn { flex-shrink:0 }
 dialog>p,dialog textarea,dialog label { margin:12px 0 }dialog label { display:block; font-weight:600 }dialog textarea { width:100%; padding:10px 12px; border:1px solid var(--color-line) }
 .draw-dialog { width:min(480px,92vw) }
-.toolbar .overview-extra { margin-left:-.5em }
-.agenda-context { display:none; color:var(--color-ink-soft); font-size:17px; font-weight:600 }
-.tile-presentation { --medium:var(--color-presentation) }
 .location-presentation span { color:var(--color-presentation) }
-.swatch-presentation { background:var(--color-presentation) }
 .recall-card,.tasks { display:grid; gap:10px; padding:16px 20px; background:var(--color-panel); border:2px solid var(--color-line); border-left:5px solid var(--color-digital) }
 .recall-prompt { font-weight:600 }
 .recall-cue { color:var(--color-ink-soft) }
@@ -91,23 +226,18 @@ dialog>p,dialog textarea,dialog label { margin:12px 0 }dialog label { display:bl
 .path-address,.draw-name { overflow-wrap:anywhere }
 .path-address { font-size:clamp(16px,1.2vw,20px); font-family:'IBM Plex Mono',monospace }
 .dialoghead h2,.draw-name { font-weight:600 }
-.agenda-legend .swatch { width:12px; height:12px }
 @media (max-width:760px) {
   .phases,.think-bar { grid-template-columns:1fr }
   .phases { row-gap:24px }
-  .phase { gap:12px }
   .tile { min-height:92px }
   .location { flex-wrap:wrap }
 }
-@media (max-width:680px) {
-  .identity { display:none }
-  .agenda-context { display:block }
-  .toolbar button:first-child { margin-right:auto }
-  .toolbar { padding-inline:12px }
+@media (max-width:620px) {
+  .toolbar .draw-button span, .toolbar .overview-button span { display:none }
 }
-@media (max-width:530px) { .toolbar .draw-button span { display:none } }
 @media (max-width:400px) {
-  .toolbar .overview-extra { display:none }
-  .toolbar { padding-inline:6px; gap:4px }
-  .toolbar .btn { padding-inline:5px; gap:4px; font-size:15px }
+  .toolbar-inner { padding-inline:10px }
+  .board-location { display:none }
+  .toolbar .btn { padding-inline:5px }
 }
+@media (max-width:369px) { .toolbar .goals-button span { display:none } }

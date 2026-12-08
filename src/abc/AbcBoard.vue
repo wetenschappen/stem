@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
-  PhArrowLeft, PhArrowRight, PhChalkboard, PhCornersOut, PhDeviceMobile, PhNotePencil,
+  PhArrowLeft, PhArrowRight, PhChalkboard, PhClock, PhCornersOut, PhDeviceMobile, PhNotePencil,
   PhQuestion, PhSlidersHorizontal, PhSquaresFour, PhTarget, PhTicket, PhUserSwitch,
 } from '@phosphor-icons/vue'
 import PresentationModal from '../components/modals/PresentationModal.vue'
@@ -21,6 +21,7 @@ const types = {
   reflection: { medium: 'paper', icon: PhTarget },
 }
 const order = computed(() => props.lesson.phases.flatMap(phase => phase.cards))
+const phaseRows = computed(() => 1 + Math.max(0, ...props.lesson.phases.map(phase => phase.cards.length)))
 const stage = ref(null)
 const active = computed(() => order.value.find(card => card.id === stage.value))
 const phase = computed(() => props.lesson.phases.find(item => item.cards.includes(active.value)))
@@ -140,24 +141,40 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="abc-board" :class="{ 'abc-focus': focusView }" :inert="presentationOpen">
+  <main class="abc-board" :class="{ 'abc-focus': focusView, 'abc-overview': !active }" :inert="presentationOpen">
     <header class="toolbar">
-      <button class="btn btn-ghost" aria-label="ABC-overzicht" @click="go(null)"><PhSquaresFour aria-hidden="true" /> ABC<span class="overview-extra">-overzicht</span></button>
-      <span class="identity">{{ lesson.context }}</span>
-      <button class="btn btn-ghost" @click="goalDialog.showModal()"><PhTarget aria-hidden="true" /> Doelen</button>
-      <button class="btn btn-ghost icon draw-button" aria-label="Kies leerling" title="Kies leerling" @click="openDraw"><PhUserSwitch aria-hidden="true" /><span>Kies leerling</span></button>
-      <button class="btn btn-ghost icon" aria-label="Voorbereiding" title="Voorbereiding" @click="openPreparation"><PhSlidersHorizontal aria-hidden="true" /></button>
-      <button class="btn btn-ghost icon" aria-label="Schermvullend" title="Schermvullend aan of uit" :aria-pressed="fullscreen || focusView" @click="toggleFull"><PhCornersOut aria-hidden="true" /></button>
+      <div class="toolbar-inner">
+        <div class="board-nav">
+          <span class="board-wordmark">STEM</span>
+          <span v-if="!active" class="board-location">Lesbord</span>
+          <button v-else class="btn btn-ghost overview-button" aria-label="ABC-overzicht" title="ABC-overzicht" @click="go(null)">
+            <PhSquaresFour aria-hidden="true" /><span>ABC-overzicht</span>
+          </button>
+        </div>
+        <div class="teacher-tools" role="group" aria-label="Leerkrachtbediening">
+          <button class="btn btn-ghost goals-button" aria-label="Doelen" title="Doelen" @click="goalDialog.showModal()"><PhTarget aria-hidden="true" /><span>Doelen</span></button>
+          <button class="btn btn-ghost draw-button" aria-label="Kies leerling" title="Kies leerling" @click="openDraw"><PhUserSwitch aria-hidden="true" /><span>Kies leerling</span></button>
+          <div class="view-tools">
+            <button class="btn btn-ghost icon" aria-label="Voorbereiding" title="Voorbereiding" @click="openPreparation"><PhSlidersHorizontal aria-hidden="true" /></button>
+            <button class="btn btn-ghost icon" aria-label="Schermvullend" title="Schermvullend aan of uit" :aria-pressed="fullscreen || focusView" @click="toggleFull"><PhCornersOut aria-hidden="true" /></button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <section v-if="!active" class="surface agenda">
-      <p class="agenda-context">{{ lesson.context }}</p>
-      <h1 ref="heading" tabindex="-1">{{ lesson.title }}</h1>
-      <div class="phases">
+      <header class="agenda-heading">
+        <p class="agenda-context">{{ lesson.context }}</p>
+        <h1 ref="heading" tabindex="-1">{{ lesson.title }}</h1>
+        <svg class="marker-rule" viewBox="0 0 112 10" aria-hidden="true" focusable="false">
+          <path d="M2 5.3C29 3.2 71 3.8 108 1.5l2 5.2C75 7 28 8.6 1 8.5Z" fill="currentColor" />
+        </svg>
+      </header>
+      <div class="phases" :style="{ '--phase-rows': phaseRows }">
         <section v-for="item in lesson.phases" :key="item.id" class="phase" :style="{ '--card-count': item.cards.length }">
           <div class="phasehead">
             <h2><span class="phase-letter">{{ item.id }}</span> {{ item.title }}</h2>
-            <span class="phase-time">{{ item.time }}</span>
+            <span class="phase-time"><PhClock aria-hidden="true" /><span>{{ item.time }}</span></span>
           </div>
           <button v-for="card in item.cards" :key="card.id" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />
