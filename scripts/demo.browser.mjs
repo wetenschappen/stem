@@ -48,7 +48,8 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     getComputedStyle(tile).borderInlineStartWidth))]`), ['10px'], 'Alle kaarttypes hebben dezelfde dikke kleurstrook')
   assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
   assert.equal(await text('.subject-title'), 'Fysica')
-  assert.equal(await text('.board-location'), 'Lesbord')
+  assert.equal(await text('.board-current[aria-current=page]'), 'Lesbord')
+  assert.equal(await evaluate(`document.querySelector('.board-subject').contains(document.querySelector('.board-context'))`), false, 'De tab staat los van de vaknaam')
   assert.ok(await evaluate(`!!document.querySelector('.toolbar .subject-icon[aria-hidden=true]')`), 'Fysica heeft een decoratief vakicoon')
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.toolbar button')].map(b => b.getAttribute('aria-label') || b.innerText.trim())`), ['Doelen', 'Toolbox', 'Schermvullend'])
   await hit('.toolbar [aria-label="Schermvullend"]')
@@ -101,16 +102,26 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.equal(await pickerOpen(), false)
 
   await hit('.phase:first-child .tile')
-  await resize(320, 700)
-  assert.ok(await evaluate(`(() => {
-    const buttons = [...document.querySelectorAll('.toolbar button')].map(el => el.getBoundingClientRect())
-    return buttons.length === 4 && buttons.every(b => b.right <= innerWidth && b.width >= 44 && b.height >= 44)
-  })()`), 'Ook de terugweg naar ABC past op een klein scherm')
+  assert.equal(await text('.board-back span'), 'ABC-overzicht')
+  assert.equal(await evaluate(`!!document.querySelector('.board-current')`), false)
+  for (const [width, height] of [[1280, 720], [641, 768], [640, 768], [481, 768], [480, 768], [390, 844], [320, 700]]) {
+    await resize(width, height)
+    assert.ok(await evaluate(`(() => {
+      const toolbar = document.querySelector('.toolbar').getBoundingClientRect()
+      const buttons = [...document.querySelectorAll('.toolbar button')].map(el => el.getBoundingClientRect())
+      const back = buttons[0]
+      const subject = document.querySelector('.board-subject').getBoundingClientRect()
+      const tools = document.querySelector('.board-tools').getBoundingClientRect()
+      return buttons.length === 4 && buttons.every(b => b.width >= 44 && b.height >= 44 && b.right <= toolbar.right)
+        && (${width} <= 480 ? back.top >= Math.max(subject.bottom, tools.bottom) : back.left >= subject.right && back.right <= tools.left)
+    })()`), `Terugweg en vaknaam overlappen de bediening niet bij ${width} px`)
+    if ([1280, 390, 320].includes(width)) await screenshot(`04-activiteit-${width}`)
+  }
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.abc-board')).backgroundImage`), 'none')
   await visiblePicker()
   assert.ok(![firstName, secondName].includes(await unlockPicker()), 'Dezelfde trekking loopt door binnen het lesbord')
   await hit('.name-picker [aria-label="Sluit naamkiezer"]')
-  await hit('.toolbar [aria-label="ABC-overzicht"]')
+  await hit('.toolbar .board-back')
   await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'terug op het ABC-bord')
   await resize(1280, 720)
   await hit('.phase:first-child .tile')
