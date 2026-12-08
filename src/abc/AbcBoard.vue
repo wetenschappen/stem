@@ -173,10 +173,8 @@ onUnmounted(() => {
         <section v-for="item in lesson.phases" :key="item.id" class="phase" :style="{ '--card-count': item.cards.length }">
           <div class="phasehead">
             <span class="phase-letter" aria-hidden="true">{{ item.id }}</span>
-            <div class="phase-caption">
-              <h2><span class="sr-only">{{ item.id + ' ' }}</span>{{ item.title }}</h2>
-              <p class="phase-time"><span aria-hidden="true">± {{ item.time }}</span><span class="sr-only">Ongeveer {{ item.time }}</span></p>
-            </div>
+            <h2><span class="sr-only">{{ item.id + ' ' }}</span>{{ item.title }}</h2>
+            <p class="phase-time"><span aria-hidden="true">± {{ item.time }}</span><span class="sr-only">Ongeveer {{ item.time }}</span></p>
           </div>
           <button v-for="card in item.cards" :key="card.id" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />

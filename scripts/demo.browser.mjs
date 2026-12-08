@@ -20,12 +20,9 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     return image.naturalWidth > 0
   })()`), 'Papiertextuur is geladen')
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 5 min', '± 10 min', '± 5 min'])
-  assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head => {
-    const title = head.querySelector('h2').getBoundingClientRect()
-    const time = head.querySelector('.phase-time')
-    const note = time.getBoundingClientRect()
-    return note.left === title.left && note.top >= title.bottom && getComputedStyle(time).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'
-  })`), 'Richttijd als stiftnotitie onder elke fasenaam, zonder scheidingslijn')
+  assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head =>
+    getComputedStyle(head.querySelector('.phase-time')).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'
+  )`), 'Richttijd blijft een stiftnotitie, zonder scheidingslijn')
   assert.equal(await evaluate(`document.querySelector('.agenda footer') === null`), true, 'De kaarten hebben geen extra legenda nodig')
   assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('.tile')].map(tile =>
     getComputedStyle(tile).borderInlineStartWidth))]`), ['10px'], 'Alle kaarttypes hebben dezelfde dikke kleurstrook')
@@ -42,6 +39,12 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
       const [a, b, c] = [...document.querySelectorAll('.phase')].map(p => p.getBoundingClientRect())
       return ${width} <= 760 ? (a.bottom <= b.top && b.bottom <= c.top) : (a.right <= b.left && b.right <= c.left && a.top === b.top && b.top === c.top)
     })()`), `Volgorde A–B–C bij ${width} px`)
+    assert.ok(await evaluate(`[...document.querySelectorAll('.phase')].every(phase => {
+      const title = phase.querySelector('h2').getBoundingClientRect()
+      const note = phase.querySelector('.phase-time').getBoundingClientRect()
+      const card = phase.querySelector('.tile').getBoundingClientRect()
+      return note.left >= title.right && note.top < title.bottom && Math.abs(note.right - card.right) < 1
+    })`), `Richttijd markeert de rechterrand van elke kolom bij ${width} px`)
     if (width > 760) assert.ok(await evaluate(`(() => {
       const rows = [...document.querySelectorAll('.phase')].map(phase => [...phase.querySelectorAll('.tile')].map(tile => tile.getBoundingClientRect().top))
       return rows.every(row => row.every((top, index) => Math.abs(top - rows[0][index]) < 1))

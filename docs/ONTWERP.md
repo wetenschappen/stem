@@ -48,12 +48,12 @@ Het ABC-overzicht krijgt de uitstraling van een lesblad: een zachtgroene,
 lichtvezelige achtergrond zonder raster en een titel met stiftstreep. De donkere
 schoolbordgroene strook is uitsluitend de vaste bediening, geen leesvlak. De
 lesvraag, A/B/C-letters en richttijden krijgen Kalam Bold (lokaal geladen,
-zie [SIL OFL](../public/fonts/OFL-Kalam.txt)). De richttijd staat als korte
-notitie onder de fasenaam, niet als timer. Witruimte groepeert de kaarten per
-fase, zonder scheidingslijnen. Witte kaarten blijven rechthoekig met een even
-brede zijstrook (10 px) in de kleur van het medium. De kaartlabels maken een
-aparte legenda overbodig. De
-vezelstructuur en stiftstijl blijven beperkt tot het overzicht. De kopbalk
+zie [SIL OFL](../public/fonts/OFL-Kalam.txt)). De richttijd is een korte
+notitie aan de rechterrand van de fasekolom, niet een timer. Witruimte groepeert
+de kaarten per fase, zonder scheidingslijnen. Witte kaarten blijven
+rechthoekig met een even brede zijstrook (10 px) in de kleur van het medium.
+De kaartlabels maken een aparte legenda overbodig. De vezelstructuur en
+stiftstijl blijven beperkt tot het overzicht. De kopbalk
 behoudt voorlopig STEM; bij echte lessen komt daar de vaknaam. Boven de lesvraag
 staat geen tweede vaklabel.
 
