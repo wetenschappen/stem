@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhTarget, PhToolbox } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhPlanet, PhTarget, PhToolbox } from '@phosphor-icons/vue'
 
 defineProps({
   subject: { type: String, required: true },
@@ -20,14 +20,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
         :aria-label="inActivity ? 'ABC-overzicht' : undefined"
         @click="inActivity && $emit('overview')"
       >
-        <svg v-if="subject === 'Fysica'" class="subject-sketch" viewBox="0 0 42 46" aria-hidden="true" focusable="false">
-          <!-- Krijtschets: ophangpunt, ruststand en uitgeslagen slinger. -->
-          <path d="M5 6h27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          <path d="M16 11v26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 4" />
-          <path d="m16 7 11 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          <circle cx="16" cy="7" r="2.3" fill="currentColor" />
-          <circle cx="29.5" cy="34" r="5.1" fill="none" stroke="currentColor" stroke-width="2" />
-        </svg>
+        <PhPlanet v-if="subject === 'Fysica'" class="subject-icon" aria-hidden="true" focusable="false" />
         <span class="subject-copy">
           <span class="subject-title">{{ subject }}</span>
           <span v-if="inActivity" class="board-location"><PhArrowLeft aria-hidden="true" /> ABC-overzicht</span>
@@ -61,7 +54,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 }
 .toolbar-inner { display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:1440px; min-height:72px; margin-inline:auto; padding:8px var(--abc-inset) }
 .board-nav { display:flex; align-items:center; gap:clamp(8px,1vw,14px); min-height:48px; text-align:left }
-.subject-sketch { width:42px; height:46px; flex:none; color:var(--chalk-note) }
+.subject-icon { width:42px; height:42px; flex:none; color:var(--chalk-note) }
 .subject-copy { display:grid; justify-items:start; gap:1px }
 .subject-title { color:var(--chalk); font-family:var(--abc-marker-font); font-size:clamp(25px,2.6vw,35px); font-weight:700; line-height:1 }
 .board-location { display:flex; align-items:center; gap:5px; font-size:16px; font-weight:550; line-height:1.2; color:var(--chalk-note) }
@@ -76,9 +69,9 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .full-toggle { align-self:stretch; padding-inline:8px }
 @media (max-width:560px) {
   .toolbar-inner { min-height:64px; gap:6px; padding-inline:12px }
-  .subject-sketch { width:30px; height:33px }
+  .subject-icon { width:30px; height:30px }
   .board-location { font-size:14px }
   .header-action { flex-direction:column; gap:3px; padding:4px 7px; font-size:13px }
 }
-@media (max-width:350px) { .board-back .subject-sketch { display:none } }
+@media (max-width:350px) { .board-back .subject-icon { display:none } }
 </style>

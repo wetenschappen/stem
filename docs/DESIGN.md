@@ -34,7 +34,7 @@ stilzwijgend te hertekenen.
 ## Ter beoordeling: de kopbalk
 
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. Links
-staat de vaknaam in stiftstijl met een kleine krijtschets voor Fysica en
+staat de vaknaam in stiftstijl met het Phosphor-planeeticoon voor Fysica en
 daaronder **Lesbord** of de terugweg **ABC-overzicht**. De uitlijning volgt het
 lesblad. Rechts alleen **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.

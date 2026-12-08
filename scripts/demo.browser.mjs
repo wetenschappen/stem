@@ -49,7 +49,7 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
   assert.equal(await text('.subject-title'), 'Fysica')
   assert.equal(await text('.board-location'), 'Lesbord')
-  assert.ok(await evaluate(`!!document.querySelector('.toolbar .subject-sketch[aria-hidden=true]')`), 'Fysica heeft een eigen, decoratieve slingerschets')
+  assert.ok(await evaluate(`!!document.querySelector('.toolbar .subject-icon[aria-hidden=true]')`), 'Fysica heeft een decoratief vakicoon')
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.toolbar button')].map(b => b.getAttribute('aria-label') || b.innerText.trim())`), ['Doelen', 'Toolbox', 'Schermvullend'])
   await hit('.toolbar [aria-label="Schermvullend"]')
   await waitFor(() => evaluate(`document.querySelector('.full-toggle')?.getAttribute('aria-pressed') === 'true'`), 'schermvullende modus of CSS-fallback')

@@ -42,7 +42,7 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 
 [DESIGN.md](DESIGN.md) is de nieuwe basis; eerdere ontwerpregels uit
 Willebroek of eerdere STEM-versies gelden niet als afspraak. Het goedgekeurde
-ABC-overzicht staat vast, de donkere kopbalk met vakteken is een voorstel.
+ABC-overzicht staat vast, de donkere kopbalk met planeeticoon is een voorstel.
 
 - `BoardHeader.vue` toont `lesson.subject`, de context/terugweg, Doelen,
   Toolbox en Schermvullend. `BoardToolbox.vue` leest `lesson.tools`: links
