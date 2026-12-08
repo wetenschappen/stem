@@ -1,14 +1,15 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
-  PhArrowLeft, PhArrowRight, PhChalkboard, PhCornersOut, PhDeviceMobile, PhNotePencil,
-  PhQuestion, PhSlidersHorizontal, PhSquaresFour, PhTarget, PhTicket, PhUserSwitch,
+  PhArrowLeft, PhArrowRight, PhChalkboard, PhDeviceMobile, PhNotePencil,
+  PhQuestion, PhTarget, PhTicket,
 } from '@phosphor-icons/vue'
 import PresentationModal from '../components/modals/PresentationModal.vue'
 import { enterBrowserFullscreen, exitBrowserFullscreen } from '../composables/useBrowserFullscreen.js'
 import MathText from '../guided/MathText.vue'
 import LessonGoals from './LessonGoals.vue'
-import { cleanNames, createNamePicker, NAMES_KEY } from './names.js'
+import BoardHeader from './BoardHeader.vue'
+import BoardToolbox from './BoardToolbox.vue'
 
 const props = defineProps({ lesson: { type: Object, required: true } })
 const captions = { digital: 'Digitaal', paper: 'Schrift / bundel', presentation: 'Presentatie' }
@@ -31,19 +32,14 @@ const pathUrl = computed(() => active.value?.kind === 'guided'
   ? new URL(import.meta.env.BASE_URL + active.value.path, window.location.origin).href
   : '')
 const heading = ref(null)
-const goalDialog = ref(null), prepDialog = ref(null), drawDialog = ref(null)
+const goalDialog = ref(null), toolbox = ref(null)
 const presentationOpen = ref(false)
-const revealed = ref(false), copied = ref(''), speaker = ref('')
+const revealed = ref(false), copied = ref('')
 const secondsLeft = ref(0), running = ref(false)
 const duration = computed(() => active.value?.thinkSeconds ?? 40)
 const clock = computed(() => `${Math.floor(secondsLeft.value / 60)}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
 let timer
 const focusView = ref(false), fullscreen = ref(false)
-const namesInput = ref(''), drawnName = ref(''), storageNotice = ref(false)
-let names = []
-try { names = cleanNames(localStorage.getItem(NAMES_KEY) ?? '') } catch { /* De naamkiezer kan ook zonder opslag. */ }
-let drawName = createNamePicker(names)
-
 function stopTimer() {
   clearInterval(timer)
   running.value = false
@@ -51,15 +47,6 @@ function stopTimer() {
 function resetTimer() {
   stopTimer()
   secondsLeft.value = duration.value
-  speaker.value = ''
-}
-function pickSpeaker() {
-  speaker.value = drawName() || 'Kies zelf een leerling.'
-}
-function pickNow() {
-  stopTimer()
-  secondsLeft.value = 0
-  pickSpeaker()
 }
 function toggleTimer() {
   if (running.value) return stopTimer()
@@ -68,7 +55,7 @@ function toggleTimer() {
   running.value = true
   timer = setInterval(() => {
     secondsLeft.value = Math.max(0, Math.ceil((end - Date.now()) / 1000))
-    if (secondsLeft.value === 0) pickNow()
+    if (secondsLeft.value === 0) stopTimer()
   }, 100)
 }
 async function go(card, openSlides = true) {
@@ -96,26 +83,6 @@ async function copyPath() {
     if (url === pathUrl.value) copied.value = 'Kopiëren lukte niet. Kopieer het adres bij de link hierboven.'
   }
 }
-function openPreparation() {
-  if (drawDialog.value.open) drawDialog.value.close()
-  namesInput.value = names.join('\n')
-  storageNotice.value = false
-  prepDialog.value.showModal()
-}
-function saveNames() {
-  names = cleanNames(namesInput.value)
-  drawName = createNamePicker(names)
-  speaker.value = ''
-  try {
-    if (names.length) localStorage.setItem(NAMES_KEY, names.join('\n'))
-    else localStorage.removeItem(NAMES_KEY)
-    prepDialog.value.close()
-  } catch { storageNotice.value = true }
-}
-function openDraw() {
-  drawnName.value = drawName()
-  drawDialog.value.showModal()
-}
 function syncFull() { fullscreen.value = Boolean(document.fullscreenElement) }
 async function toggleFull() {
   if (fullscreen.value) await exitBrowserFullscreen()
@@ -126,7 +93,7 @@ async function toggleFull() {
   }
 }
 function onEscape(event) {
-  if (event.key === 'Escape' && !presentationOpen.value && ![goalDialog, prepDialog, drawDialog].some(el => el.value?.open)) focusView.value = false
+  if (event.key === 'Escape' && !presentationOpen.value && !document.querySelector('dialog:modal')) focusView.value = false
 }
 onMounted(() => {
   document.addEventListener('fullscreenchange', syncFull)
@@ -142,25 +109,15 @@ onUnmounted(() => {
 
 <template>
   <main class="abc-board" :class="{ 'abc-focus': focusView, 'abc-overview': !active }" :inert="presentationOpen">
-    <header class="toolbar">
-      <div class="toolbar-inner">
-        <div class="board-nav">
-          <span class="board-wordmark">STEM</span>
-          <span v-if="!active" class="board-location">Lesbord</span>
-          <button v-else class="btn btn-ghost overview-button" aria-label="ABC-overzicht" title="ABC-overzicht" @click="go(null)">
-            <PhSquaresFour aria-hidden="true" /><span>ABC-overzicht</span>
-          </button>
-        </div>
-        <div class="teacher-tools" role="group" aria-label="Leerkrachtbediening">
-          <button class="btn btn-ghost goals-button" aria-label="Doelen" title="Doelen" @click="goalDialog.showModal()"><PhTarget aria-hidden="true" /><span>Doelen</span></button>
-          <button class="btn btn-ghost draw-button" aria-label="Kies leerling" title="Kies leerling" @click="openDraw"><PhUserSwitch aria-hidden="true" /><span>Kies leerling</span></button>
-          <div class="view-tools">
-            <button class="btn btn-ghost icon" aria-label="Voorbereiding" title="Voorbereiding" @click="openPreparation"><PhSlidersHorizontal aria-hidden="true" /></button>
-            <button class="btn btn-ghost icon" aria-label="Schermvullend" title="Schermvullend aan of uit" :aria-pressed="fullscreen || focusView" @click="toggleFull"><PhCornersOut aria-hidden="true" /></button>
-          </div>
-        </div>
-      </div>
-    </header>
+    <BoardHeader
+      :subject="lesson.subject"
+      :in-activity="Boolean(active)"
+      :fullscreen="fullscreen || focusView"
+      @overview="go(null)"
+      @goals="goalDialog.showModal()"
+      @toolbox="toolbox.open()"
+      @fullscreen="toggleFull"
+    />
 
     <section v-if="!active" class="surface agenda">
       <header class="agenda-heading">
@@ -198,19 +155,12 @@ onUnmounted(() => {
         </div>
         <div v-if="active.kind === 'recall'" class="think-bar" :class="{ 'is-running': running }">
           <div class="think-timer">
-            <div class="think-clock"><span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span><span class="think-status">{{ running ? 'Denktijd loopt' : secondsLeft === 0 ? 'Denktijd voorbij' : 'Denktijd' }}</span></div>
+            <div class="think-clock"><span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span><span class="think-status" aria-live="polite">{{ running ? 'Denktijd loopt' : secondsLeft === 0 ? 'Denktijd voorbij' : 'Denktijd' }}</span></div>
             <div class="think-rail" aria-hidden="true"><div class="think-fill" :style="{ width: `${secondsLeft / duration * 100}%` }"></div></div>
             <div class="think-controls">
               <button class="btn btn-primary" @click="toggleTimer">{{ running ? 'Pauzeer' : secondsLeft === 0 ? 'Opnieuw' : secondsLeft < duration ? 'Hervat' : 'Start denktijd' }}</button>
               <button v-if="running || secondsLeft < duration" class="btn btn-ghost" @click="resetTimer">Reset</button>
             </div>
-          </div>
-          <div class="think-speaker">
-            <div aria-live="polite">
-              <template v-if="speaker"><p class="think-kicker">Aan het woord</p><p class="think-name">{{ speaker }}</p></template>
-              <p v-else class="think-wait">Laat iedereen eerst zelf nadenken. Na de denktijd kiest het bord een naam als je een lijst hebt ingevuld.</p>
-            </div>
-            <button class="btn btn-ghost" @click="pickNow">{{ speaker ? 'Andere naam' : 'Kies nu een naam' }}</button>
           </div>
         </div>
         <ol v-else class="choices">
@@ -250,25 +200,11 @@ onUnmounted(() => {
       </nav>
     </section>
 
-    <dialog ref="goalDialog" class="board-goals-dialog" aria-labelledby="goals-title">
+    <dialog ref="goalDialog" class="board-goals-dialog" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
       <div class="dialoghead"><h2 id="goals-title">Onze lesdoelen</h2><button class="btn btn-ghost" autofocus @click="goalDialog.close()">Sluit doelen</button></div>
       <LessonGoals :objectives="lesson.objectives" />
     </dialog>
-    <dialog ref="drawDialog" class="draw-dialog" aria-labelledby="draw-title">
-      <div class="dialoghead"><h2 id="draw-title">Naamkiezer</h2><button class="btn btn-ghost" autofocus @click="drawDialog.close()">Sluiten</button></div>
-      <p v-if="drawnName" class="draw-name" role="status"><strong>{{ drawnName }}</strong></p>
-      <p v-else>Er staan nog geen voornamen in de lijst.</p>
-      <button v-if="drawnName" class="btn btn-ghost" @click="drawnName = drawName()">Andere naam</button>
-      <button v-else class="btn btn-primary" @click="openPreparation">Naar voorbereiding</button>
-    </dialog>
-    <dialog ref="prepDialog" aria-labelledby="prep-title">
-      <div class="dialoghead"><h2 id="prep-title">Vóór de les</h2><button class="btn btn-ghost" @click="prepDialog.close()">Sluiten</button></div>
-      <label for="names">Aanwezige voornamen</label>
-      <p id="names-hint">Vul één voornaam per regel in. De lijst blijft in deze browser en wordt niet doorgestuurd. Sla een lege lijst op om ze te wissen.</p>
-      <textarea id="names" v-model="namesInput" aria-describedby="names-hint" rows="5" autocomplete="off" autofocus></textarea>
-      <button class="btn btn-primary" @click="saveNames">Gebruik deze lijst</button>
-      <p v-if="storageNotice" role="status">Dit apparaat laat geen opslag toe. De lijst werkt zolang het tabblad openblijft.</p>
-    </dialog>
+    <BoardToolbox ref="toolbox" :tools="lesson.tools" />
   </main>
   <PresentationModal :is-open="presentationOpen" :slides="active?.slides ?? []" @close="closePresentation" />
 </template>

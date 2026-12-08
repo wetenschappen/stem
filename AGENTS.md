@@ -3,7 +3,8 @@
 Lees [`docs/ONTWERP.md`](docs/ONTWERP.md) vóór wijzigingen aan lesinhoud of de
 leerlingflow. ABC stuurt de klas, het leerpad stuurt één individuele opdracht
 per scherm en de presentatiemodal blijft de plek voor klassikale uitleg.
-Behoud de lichte projectorhuisstijl. Voeg geen schoolgegevens, klaslijsten of
+Volg [`docs/DESIGN.md`](docs/DESIGN.md), niet de oude Willebroek-regels.
+Het goedgekeurde ABC-overzicht staat vast. Voeg geen schoolgegevens, klaslijsten of
 niet-publiek lesmateriaal toe. Bewaar voortgang uitsluitend in de browser en
 gebruik voor elke route een eigen sleutel binnen `stem:`.
 

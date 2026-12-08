@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { board, lesson, steps, STORAGE_KEY } from '../src/lessons/boyle.js'
-import { cleanNames, createNamePicker, NAMES_KEY } from '../src/abc/names.js'
+import { createNamePicker } from '../src/teacher/names.js'
+import { demoNames, demoPickerPassword } from '../src/data/demo-roster.js'
 import { questionFeedback } from '../src/guided/feedback.js'
 import { parseMathText } from '../src/guided/math.js'
 import { createProgressSystem } from '../src/guided/progress.js'
@@ -17,13 +18,16 @@ test('ABC: drie fasen met unieke kaarten, een presentatie en een directe leerlin
   const path = cards.find(card => card.kind === 'guided').path
   assert.equal(path, 'leerpaden/boyle/')
   assert.ok(board.objectives.every(goal => goal.goal && goal.evidence))
+  assert.equal(board.subject, 'Fysica')
+  assert.ok(board.tools.links.every(link => new URL(link.href).protocol === 'https:'))
 })
 
 test('namen blijven ontdubbeld, zonder herhaling per ronde; opslag is onafhankelijk', () => {
-  const draw = createNamePicker(cleanNames('Test A\nTest B, Test A; Test C'), () => 0)
+  const draw = createNamePicker(['Test A', 'Test B', ' Test A ', '', 'Test C'], () => 0)
   assert.deepEqual([draw(), draw(), draw(), draw()], ['Test A', 'Test B', 'Test C', 'Test A'])
   assert.equal(createNamePicker([])(), '')
-  assert.equal(NAMES_KEY, 'stem:lesbord:voornamen')
+  assert.equal(new Set(demoNames).size, demoNames.length)
+  assert.ok(demoPickerPassword)
   assert.equal(STORAGE_KEY, 'stem:leerpad:boyle-demo-v1')
 })
 
@@ -59,7 +63,7 @@ test('geleide tekst: strikte formules leveren MathML, gewone tekst blijft tekst'
     if (typeof data === 'string') yield data
     else if (data && typeof data === 'object') for (const value of Object.values(data)) yield * strings(value)
   }
-  const parts = [...strings({ lesson, steps })].flatMap(parseMathText)
-  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 3)
+  const parts = [...strings({ lesson, steps, tools: board.tools })].flatMap(parseMathText)
+  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 4)
   assert.deepEqual(parseMathText('<strong>tekst</strong>'), [{ type: 'text', value: '<strong>tekst</strong>' }])
 })

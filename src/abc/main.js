@@ -1,6 +1,6 @@
-import { createApp } from 'vue'
+import { mountPage } from '../mount-page.js'
 import '../style.css'
 import AbcBoard from './AbcBoard.vue'
 import { board } from '../lessons/boyle.js'
 
-createApp(AbcBoard, { lesson: board }).mount('#app')
+mountPage(AbcBoard, { lesson: board })

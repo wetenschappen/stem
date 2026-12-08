@@ -38,28 +38,27 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
   `vite.config.js` en de smoketest. Zet leerlingnamen noch gesloten materiaal
   in lesbestanden of publiceerbare assets.
 
-## Huisstijl en praktijk
+## Bediening en ontwerp
 
-Projectorleesbaarheid eerst: donker leesbare tekst op lichte vlakken, IBM Plex
-Sans/Mono voor alle gewone leesinformatie en bediening. Kleur is het medium en
-heeft een tekstlabel: blauw digitaal, rood presentatie, groen papier.
+[DESIGN.md](DESIGN.md) is de nieuwe basis; eerdere ontwerpregels uit
+Willebroek of eerdere STEM-versies gelden niet als afspraak. Het goedgekeurde
+ABC-overzicht staat vast, de nieuwe lichte kopbalk is een voorstel.
 
-Het ABC-overzicht krijgt de uitstraling van een lesblad: een zachtgroene,
-lichtvezelige achtergrond zonder raster en een titel met stiftstreep. De donkere
-schoolbordgroene strook is uitsluitend de vaste bediening, geen leesvlak. De
-lesvraag, A/B/C-letters en richttijden krijgen Kalam Bold (lokaal geladen,
-zie [SIL OFL](../public/fonts/OFL-Kalam.txt)). De richttijd is een korte
-notitie aan de rechterrand van de fasekolom, niet een timer. Witruimte groepeert
-de kaarten per fase, zonder scheidingslijnen. Witte kaarten blijven
-rechthoekig met een even brede zijstrook (10 px) in de kleur van het medium.
-De kaartlabels maken een aparte legenda overbodig. De vezelstructuur en
-stiftstijl blijven beperkt tot het overzicht. De kopbalk
-behoudt voorlopig STEM; bij echte lessen komt daar de vaknaam. Boven de lesvraag
-staat geen tweede vaklabel.
-
-Binnen het slidecanvas geldt de vaste rood-wit/marineblauwe stijl met
-`--color-slide-*`, zonder logo, schoolnaam of slidefooter. De leerkrachtbediening
-staat buiten het canvas. Gebruik de gedeelde tokens en knoppen in `src/style.css`.
+- `BoardHeader.vue` toont `lesson.subject`, de context/terugweg, Doelen,
+  Toolbox en Schermvullend. `BoardToolbox.vue` leest `lesson.tools`: links
+  naar bijvoorbeeld GeoGebra en een optionele publiek toonbare voorbeeldcorrectie.
+  Voor een echte gesloten correctiesleutel: gebruik een externe link met eigen
+  toegangsbeheer, geen bestand of geheime URL in deze publieke build.
+- `src/mount-page.js` koppelt dezelfde naamkiezer aan bord, activiteit,
+  presentatie en zelfstandige leerlingingang. **N** opent de dialoog, behalve
+  bij typen in een tekstveld. De demo vraagt bij elk openen opnieuw het
+  wachtwoord. Na ontgrendelen: trek zonder herhaling binnen dezelfde pagina tot
+  de ronde op is; quiz of diapositief verandert niet door sluiten met Escape.
+  De denktimer telt alleen af, er verschijnt niet automatisch een naam.
+- `src/data/demo-roster.js` bevat uitsluitend fictieve voornamen en een
+  publiek demowachtwoord. Dit schermslot is een drempel tegen toevallig openen,
+  geen toegangscontrole: alles in de JS-bundel is uitleesbaar. Zet geen echte
+  klaslijst of herbruikbaar geheim in deze publieke repo of build.
 
 Voor een echte volgende les: bepaal bron en doelgroep, kies het papierwerk vóór
 je schermen ontwerpt en probeer de overgang van projectie naar zelfstandige

@@ -18,7 +18,9 @@ fysica over druk en volume, geen kopie van een schoolplanner of heel lespakket.
 
 Wat niet meegaat: de oude vak-/klasplanner, schoolbranding, klassen en
 klaslinks, opgeslagen voortgang, oude lessen en toets- of uitgeversmateriaal.
-De naamkiezer start leeg. Voorbereiding kun je lokaal invullen en weer wissen.
+De verborgen naamkiezer opent met **N** en bevat alleen fictieve voornamen
+(`src/data/demo-roster.js`). Het demowachtwoord is een schermdrempel, geen
+bescherming van gegevens in de publieke build.
 Leerpadvoortgang blijft in de browser onder een afzonderlijke `stem:`-sleutel.
 Die balk telt doorlopen stappen en is geen cijfer. Er is geen account, backend
 of koppeling tussen leerlingvoortgang en het projectiebord. Publiek gebouwde
@@ -39,4 +41,5 @@ npm run test:browser # optioneel, na de build: Chrome; CHROME_PATH indien nodig
 
 GitHub Actions bouwt en publiceert `main` op `/stem/`. De oude URL bevat alleen
 een doorverwijzing: als Willebroek later verdwijnt, blijft `/stem/` werken.
-De lesdata, opzet en grenzen staan in [`docs/ONTWERP.md`](docs/ONTWERP.md).
+Zie [`docs/ONTWERP.md`](docs/ONTWERP.md) voor de opzet en
+[`docs/DESIGN.md`](docs/DESIGN.md) voor de nieuwe ontwerpafspraken.

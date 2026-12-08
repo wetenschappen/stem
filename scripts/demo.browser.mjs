@@ -1,11 +1,31 @@
 import assert from 'node:assert/strict'
 import { runBrowser } from './lib/browser-harness.mjs'
+import { demoNames, demoPickerPassword } from '../src/data/demo-roster.js'
 
 await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click, waitFor, visit, screenshot, exceptions }) => {
   const resize = (width, height) => command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   const text = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).innerText`)
   const hit = selector => action(`document.querySelector(${JSON.stringify(selector)}).click()`)
   const key = value => action(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(value)}, bubbles: true }))`)
+  const pickerOpen = () => evaluate('!!document.querySelector(".name-picker:modal")')
+  const enterPassword = password => action(`(() => {
+    const field = document.querySelector('#picker-pass')
+    field.value = ${JSON.stringify(password)}
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+  const unlockPicker = async () => {
+    await enterPassword(demoPickerPassword)
+    await click('Ontgrendel naamkiezer')
+    const name = await text('.picked-name')
+    assert.ok(demoNames.includes(name))
+    return name
+  }
+  const visiblePicker = async () => {
+    await key('n')
+    assert.ok(await pickerOpen(), 'N opent de vergrendelde naamkiezer')
+    assert.equal(await evaluate('document.activeElement.id'), 'picker-pass')
+    assert.equal(await evaluate('!!document.querySelector(".picked-name")'), false)
+  }
   await resize(1280, 720)
   await command('Page.navigate', { url: origin })
   await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'ABC-bord')
@@ -27,7 +47,12 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('.tile')].map(tile =>
     getComputedStyle(tile).borderInlineStartWidth))]`), ['10px'], 'Alle kaarttypes hebben dezelfde dikke kleurstrook')
   assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
-  assert.equal(await text('.board-wordmark'), 'STEM')
+  assert.equal(await text('.subject-title'), 'Fysica')
+  assert.equal(await text('.board-location'), 'Lesbord')
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.toolbar button')].map(b => b.getAttribute('aria-label') || b.innerText.trim())`), ['Doelen', 'Toolbox', 'Schermvullend'])
+  await hit('.toolbar [aria-label="Schermvullend"]')
+  await waitFor(() => evaluate(`document.querySelector('.full-toggle')?.getAttribute('aria-pressed') === 'true'`), 'schermvullende modus of CSS-fallback')
+  await hit('.toolbar [aria-label="Schermvullend"]')
   for (const [width, height] of [[320, 700], [390, 844], [680, 768], [768, 1024], [1024, 768], [1920, 1080], [1280, 720]]) {
     await resize(width, height)
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `Bord past bij ${width} px`)
@@ -55,19 +80,35 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   const goals = await text('dialog[open] .goal-list')
   assert.match(goals, /Zo toon ik het/)
   await click('Sluit doelen')
-  await hit('.toolbar [aria-label="Voorbereiding"]')
-  await action('const input=document.querySelector("#names"); input.value="Test A\\nTest B"; input.dispatchEvent(new Event("input", {bubbles:true}))')
-  await click('Gebruik deze lijst')
-  await hit('.toolbar [aria-label="Kies leerling"]')
-  const firstName = await text('.draw-name')
-  await click('Sluiten')
+  await click('Toolbox')
+  assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), true)
+  assert.equal(await evaluate('document.querySelector(".toolbox-dialog a").href'), 'https://www.geogebra.org/graphing')
+  await hit('.tool-solution summary')
+  assert.ok(await evaluate('document.querySelector(".tool-solution[open] math")'))
+  await key('Escape')
+  assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), false)
+  await visiblePicker()
+  await enterPassword('verkeerd')
+  await click('Ontgrendel naamkiezer')
+  assert.equal(await text('.name-picker [role=alert]'), 'Onjuist wachtwoord.')
+  assert.equal(await evaluate('!!document.querySelector(".picked-name")'), false)
+  const firstName = await unlockPicker()
+  await click('Andere naam')
+  const secondName = await text('.picked-name')
+  assert.notEqual(secondName, firstName)
+  await key('Escape')
+  assert.equal(await pickerOpen(), false)
+
   await hit('.phase:first-child .tile')
   await resize(320, 700)
   assert.ok(await evaluate(`(() => {
     const buttons = [...document.querySelectorAll('.toolbar button')].map(el => el.getBoundingClientRect())
-    return buttons.length === 5 && buttons.every(b => b.right <= innerWidth)
+    return buttons.length === 4 && buttons.every(b => b.right <= innerWidth && b.width >= 44 && b.height >= 44)
   })()`), 'Ook de terugweg naar ABC past op een klein scherm')
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.abc-board')).backgroundImage`), 'none')
+  await visiblePicker()
+  assert.ok(![firstName, secondName].includes(await unlockPicker()), 'Dezelfde trekking loopt door binnen het lesbord')
+  await hit('.name-picker [aria-label="Sluit naamkiezer"]')
   await hit('.toolbar [aria-label="ABC-overzicht"]')
   await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'terug op het ABC-bord')
   await resize(1280, 720)
@@ -75,14 +116,23 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.equal(await text('.think-digits'), '0:40')
   await click('Start denktijd')
   await click('Pauzeer')
-  await click('Kies nu een naam')
-  assert.notEqual(await text('.think-name'), firstName)
   await click('Toon antwoord')
   assert.match(await text('.feedback-answer'), /verdubbelt/)
+  const nativeFullscreen = await command('Runtime.evaluate', {
+    expression: 'document.documentElement.requestFullscreen().then(() => true, () => false)',
+    userGesture: true, awaitPromise: true, returnByValue: true,
+  }).then(response => response.result.value === true)
   await click('Verklaar het met het deeltjesmodel')
   await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'presentatie')
   assert.ok(await evaluate('document.querySelector(".abc-board").inert'))
   assert.match(await text('.ppt-stage'), /Druk en volume/)
+  await visiblePicker()
+  await unlockPicker()
+  await key('ArrowRight')
+  assert.match(await text('.ppt-stage'), /Druk en volume/, 'Pijltjes in naamkiezer bedienen de presentatie niet')
+  await key('Escape')
+  assert.equal(await pickerOpen(), false)
+  assert.match(await text('.ppt-stage'), /Druk en volume/, 'Escape sluit alleen de naamkiezer')
   await key('ArrowRight')
   await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h3")'), 'stappendia')
   assert.doesNotMatch(await text('.ppt-stage'), /aantal deeltjes blijft gelijk/)
@@ -98,6 +148,10 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await click('Open presentatie')
   assert.match(await text('.ppt-stage'), /Druk en volume/)
   await hit('[aria-label="Presentatie"] [aria-label="Sluiten"]')
+  if (nativeFullscreen) {
+    assert.equal(await evaluate('Boolean(document.fullscreenElement)'), true, 'Naamkiezer en presentatie laten bestaande fullscreen intact')
+    await hit('.toolbar [aria-label="Schermvullend"]')
+  }
   await click('Teken de twee toestanden')
   assert.match(await text('.tasks'), /je schrift/)
   await click('Oefen stap voor stap')
@@ -114,6 +168,11 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await resize(320, 700)
   await visit('leerpaden/boyle/')
   await click('Start het leerpad')
+  await visiblePicker()
+  await unlockPicker()
+  await key('Escape')
+  assert.equal(await pickerOpen(), false)
+  assert.match(await text('.guided-step-intro h1'), /Zoek wat gelijk blijft/, 'Naamkiezer pauzeert het leerpad niet')
   assert.ok(await evaluate('document.querySelector(".guided-sheet math")'))
   await click('Naar de begripsvraag')
   await hit('.guided-option:nth-of-type(1) input')

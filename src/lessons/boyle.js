@@ -1,5 +1,16 @@
 // Zelfgeschreven compacte voorbeeldles; geen handboek of klaslijst nodig.
 export const board = {
+  subject: 'Fysica',
+  tools: {
+    links: [{ label: 'GeoGebra · grafische rekenmachine', href: 'https://www.geogebra.org/graphing' }],
+    solution: {
+      title: 'Correctiesleutel · voorbeeld',
+      paragraphs: [
+        'In het leerpad neemt het volume af van 90 mL tot 60 mL. Bij dezelfde temperatuur en hoeveelheid gas neemt de absolute druk toe.',
+        String.raw`\(p_2 = 120\,\mathrm{kPa} \cdot \frac{90\,\mathrm{mL}}{60\,\mathrm{mL}} = 180\,\mathrm{kPa}\).`,
+      ],
+    },
+  },
   title: 'Wat gebeurt er met de druk als je een gas samendrukt?',
   objectives: [
     { title: 'Verklaren', goal: 'Ik kan verklaren waarom samendrukken bij gelijke temperatuur de gasdruk verhoogt.', evidence: 'Ik vergelijk de botsingen tegen de wand in twee schetsen.' },
