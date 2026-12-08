@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
-  PhArrowLeft, PhArrowRight, PhChalkboard, PhClock, PhCornersOut, PhDeviceMobile, PhNotePencil,
+  PhArrowLeft, PhArrowRight, PhChalkboard, PhCornersOut, PhDeviceMobile, PhNotePencil,
   PhQuestion, PhSlidersHorizontal, PhSquaresFour, PhTarget, PhTicket, PhUserSwitch,
 } from '@phosphor-icons/vue'
 import PresentationModal from '../components/modals/PresentationModal.vue'
@@ -172,8 +172,11 @@ onUnmounted(() => {
       <div class="phases" :style="{ '--phase-rows': phaseRows }">
         <section v-for="item in lesson.phases" :key="item.id" class="phase" :style="{ '--card-count': item.cards.length }">
           <div class="phasehead">
-            <h2><span class="phase-letter">{{ item.id }}</span> {{ item.title }}</h2>
-            <span class="phase-time"><PhClock aria-hidden="true" /><span>{{ item.time }}</span></span>
+            <span class="phase-letter" aria-hidden="true">{{ item.id }}</span>
+            <div class="phase-caption">
+              <h2><span class="sr-only">{{ item.id + ' ' }}</span>{{ item.title }}</h2>
+              <p class="phase-time"><span aria-hidden="true">± {{ item.time }}</span><span class="sr-only">Ongeveer {{ item.time }}</span></p>
+            </div>
           </div>
           <button v-for="card in item.cards" :key="card.id" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />
@@ -184,11 +187,6 @@ onUnmounted(() => {
           </button>
         </section>
       </div>
-      <footer class="agenda-foot">
-        <div class="agenda-legend" aria-label="Betekenis van de kleuren">
-          <span v-for="(label, medium) in captions" :key="medium"><i :class="['swatch', `swatch-${medium}`]" aria-hidden="true"></i>{{ label }}</span>
-        </div>
-      </footer>
     </section>
 
     <section v-else :key="active.id" class="surface">

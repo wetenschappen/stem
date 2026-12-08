@@ -9,7 +9,7 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await resize(1280, 720)
   await command('Page.navigate', { url: origin })
   await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'ABC-bord')
-  assert.deepEqual(await evaluate('[...document.querySelectorAll(".phase h2")].map(e => e.innerText.trim().replace(/\\s+/g, " "))'), ['A Instap', 'B Verwerken', 'C Afsluiting'])
+  assert.deepEqual(await evaluate('[...document.querySelectorAll(".phase h2")].map(e => e.textContent.trim().replace(/\\s+/g, " "))'), ['A Instap', 'B Verwerken', 'C Afsluiting'])
   assert.ok(await evaluate(`document.fonts.load('700 36px Kalam').then(fonts => fonts.some(font => font.status === 'loaded'))`), 'Kalam is lokaal geladen')
   assert.ok(await evaluate(`(async () => {
     const bg = getComputedStyle(document.querySelector('.abc-overview')).backgroundImage
@@ -19,7 +19,14 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     await image.decode()
     return image.naturalWidth > 0
   })()`), 'Papiertextuur is geladen')
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time span')].map(e => e.textContent.trim())`), ['5 min', '10 min', '5 min'])
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 5 min', '± 10 min', '± 5 min'])
+  assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head => {
+    const title = head.querySelector('h2').getBoundingClientRect()
+    const time = head.querySelector('.phase-time')
+    const note = time.getBoundingClientRect()
+    return note.left === title.left && note.top >= title.bottom && getComputedStyle(time).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'
+  })`), 'Richttijd als stiftnotitie onder elke fasenaam, zonder scheidingslijn')
+  assert.equal(await evaluate(`document.querySelector('.agenda footer') === null`), true, 'De kaarten hebben geen extra legenda nodig')
   assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('.tile')].map(tile =>
     getComputedStyle(tile).borderInlineStartWidth))]`), ['10px'], 'Alle kaarttypes hebben dezelfde dikke kleurstrook')
   assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
