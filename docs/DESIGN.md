@@ -33,9 +33,10 @@ stilzwijgend te hertekenen.
 
 ## Ter beoordeling: de kopbalk
 
-Een lichte, vaste navigatiestrook met dezelfde uitlijning als het lesblad.
-Links een vakblok met daaronder **Lesbord** of de terugweg **ABC-overzicht**.
-Rechts alleen **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
+Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. Links
+staat de vaknaam in stiftstijl met een kleine krijtschets voor Fysica en
+daaronder **Lesbord** of de terugweg **ABC-overzicht**. De uitlijning volgt het
+lesblad. Rechts alleen **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De inhoud van de
 presentaties en de leerlingingang van het leerpad veranderen niet mee.
