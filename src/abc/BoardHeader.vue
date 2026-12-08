@@ -38,6 +38,8 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   --chalkboard: #192d27;
   --chalk: #f7faf1;
   --chalk-note: #cbdccc;
+  --tab-paper: #d6e3d1;
+  --tab-hover: #e2ecde;
   --tool-surface: #30483e;
   --tool-active: #3c594c;
   position: sticky;
@@ -53,7 +55,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   align-items:center;
   column-gap:clamp(12px,2vw,28px);
   max-width:1440px;
-  min-height:72px;
+  min-height:62px;
   margin-inline:auto;
   padding-inline:var(--abc-inset);
 }
@@ -67,31 +69,38 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   display:flex;
   align-items:center;
   gap:8px;
+  position:relative;
+  isolation:isolate;
+  min-height:48px;
   padding-inline:14px;
+  padding-block-end:10px;
   font-size:16px;
   font-weight:600;
   line-height:1.2;
   color:var(--chalkboard);
   white-space:nowrap;
 }
-/* De huidige pagina sluit aan op het lichte papier; de terugknop staat los. */
-.board-current {
-  min-height:56px;
-  padding-block-end:10px;
-  background:var(--abc-sheet);
+/* Knip alleen het papieren vlak af, niet het klikvlak of de focusrand. */
+.board-context::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:var(--tab-paper);
   clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
 }
-.board-back { align-self:center; min-height:44px; background:var(--chalk-note); cursor:pointer }
-.board-back:hover { background:var(--chalk) }
+.board-back { cursor:pointer }
+.board-back:hover::before { background:var(--tab-hover) }
 .board-back svg { width:18px; height:18px; flex:none }
 .board-tools { grid-area:tools; justify-self:end; display:flex; align-items:center; gap:clamp(4px,.75vw,10px) }
 .header-action { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:8px 12px; background:var(--tool-surface); color:var(--chalk); cursor:pointer; font-size:16px; font-weight:600; line-height:1.15 }
 .header-action:is(:hover,[aria-pressed='true']) { background:var(--tool-active) }
 .toolbar button:focus-visible { outline:3px solid var(--chalk); outline-offset:2px; box-shadow:none }
+.toolbar .board-back:focus-visible { outline-color:var(--chalkboard); outline-offset:-5px }
 .header-action svg { width:20px; height:20px; flex:none }
 .full-toggle { align-self:stretch; padding-inline:8px }
 @media (max-width:640px) {
-  .toolbar-inner { min-height:64px; column-gap:8px }
+  .toolbar-inner { min-height:60px; column-gap:8px }
   .subject-icon { width:30px; height:30px }
   .board-context { padding-inline:10px; font-size:14px }
   .header-action { flex-direction:column; gap:3px; padding:4px 7px; font-size:13px }
@@ -100,9 +109,9 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   .toolbar-inner {
     grid-template-areas:'subject tools' 'context context';
     grid-template-columns:1fr auto;
-    grid-template-rows:58px auto;
+    grid-template-rows:54px auto;
   }
-  .board-current { min-height:34px; padding-block-end:0 }
-  .board-back { margin-block-end:4px }
+  .board-context { min-height:44px; padding-block-end:0 }
+  .board-current { min-height:36px }
 }
 </style>

@@ -34,10 +34,11 @@ stilzwijgend te hertekenen.
 ## Ter beoordeling: de kopbalk
 
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
-in stiftstijl en het Phosphor-planeeticoon vormen een zelfstandig vakblok.
-**Lesbord** is een papieren tab die op het overzicht aansluit. In een activiteit
-staat op dezelfde plek een losse knop **← ABC-overzicht**. Op smalle schermen
-krijgt de tab of terugknop een eigen rij zonder in te korten. Rechts staan alleen
+in stiftstijl en het Phosphor-planeeticoon vormen een zelfstandig vakblok. De
+kopbalk blijft compact door minder verticale witruimte, niet door kleinere tekst.
+De zachtgroene papiertab sluit aan op de inhoud. Op het overzicht toont ze
+**Lesbord**; in een activiteit is dezelfde tab de terugknop **← ABC-overzicht**.
+Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De inhoud van de

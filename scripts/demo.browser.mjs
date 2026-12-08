@@ -8,6 +8,10 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   const hit = selector => action(`document.querySelector(${JSON.stringify(selector)}).click()`)
   const key = value => action(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(value)}, bubbles: true }))`)
   const pickerOpen = () => evaluate('!!document.querySelector(".name-picker:modal")')
+  const paperTabStyle = () => evaluate(`(() => {
+    const paper = getComputedStyle(document.querySelector('.board-context'), '::before')
+    return { color: paper.backgroundColor, shape: paper.clipPath }
+  })()`)
   const enterPassword = password => action(`(() => {
     const field = document.querySelector('#picker-pass')
     field.value = ${JSON.stringify(password)}
@@ -49,6 +53,8 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
   assert.equal(await text('.subject-title'), 'Fysica')
   assert.equal(await text('.board-current[aria-current=page]'), 'Lesbord')
+  const normalPaperTab = await paperTabStyle()
+  assert.notEqual(normalPaperTab.shape, 'none', 'De papiertab heeft een afgesneden hoek')
   assert.equal(await evaluate(`document.querySelector('.board-subject').contains(document.querySelector('.board-context'))`), false, 'De tab staat los van de vaknaam')
   assert.ok(await evaluate(`!!document.querySelector('.toolbar .subject-icon[aria-hidden=true]')`), 'Fysica heeft een decoratief vakicoon')
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.toolbar button')].map(b => b.getAttribute('aria-label') || b.innerText.trim())`), ['Doelen', 'Toolbox', 'Schermvullend'])
@@ -58,6 +64,11 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   for (const [width, height] of [[320, 700], [390, 844], [680, 768], [768, 1024], [1024, 768], [1920, 1080], [1280, 720]]) {
     await resize(width, height)
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `Bord past bij ${width} px`)
+    assert.ok(await evaluate(`(() => {
+      const toolbar = document.querySelector('.toolbar').getBoundingClientRect()
+      const tab = document.querySelector('.board-current').getBoundingClientRect()
+      return toolbar.height <= (${width} <= 480 ? 90 : 62) && Math.abs(tab.bottom - toolbar.bottom) < 1
+    })()`), `Compacte kopbalk met aansluitende papiertab bij ${width} px`)
     assert.ok(await evaluate(`[...document.querySelectorAll(".toolbar button")].every(b => {
       const r = b.getBoundingClientRect()
       return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth
@@ -103,6 +114,7 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
 
   await hit('.phase:first-child .tile')
   assert.equal(await text('.board-back span'), 'ABC-overzicht')
+  assert.deepEqual(await paperTabStyle(), normalPaperTab, 'De terugknop behoudt kleur en vorm van de papiertab')
   assert.equal(await evaluate(`!!document.querySelector('.board-current')`), false)
   for (const [width, height] of [[1280, 720], [641, 768], [640, 768], [481, 768], [480, 768], [390, 844], [320, 700]]) {
     await resize(width, height)
@@ -113,6 +125,7 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
       const subject = document.querySelector('.board-subject').getBoundingClientRect()
       const tools = document.querySelector('.board-tools').getBoundingClientRect()
       return buttons.length === 4 && buttons.every(b => b.width >= 44 && b.height >= 44 && b.right <= toolbar.right)
+        && toolbar.height <= (${width} <= 480 ? 98 : 62) && Math.abs(back.bottom - toolbar.bottom) < 1
         && (${width} <= 480 ? back.top >= Math.max(subject.bottom, tools.bottom) : back.left >= subject.right && back.right <= tools.left)
     })()`), `Terugweg en vaknaam overlappen de bediening niet bij ${width} px`)
     if ([1280, 390, 320].includes(width)) await screenshot(`04-activiteit-${width}`)
