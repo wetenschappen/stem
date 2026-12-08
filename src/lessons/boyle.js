@@ -1,6 +1,5 @@
 // Zelfgeschreven compacte voorbeeldles; geen handboek of klaslijst nodig.
 export const board = {
-  context: 'Fysica · Voorbeeldles',
   title: 'Wat gebeurt er met de druk als je een gas samendrukt?',
   objectives: [
     { title: 'Verklaren', goal: 'Ik kan verklaren waarom samendrukken bij gelijke temperatuur de gasdruk verhoogt.', evidence: 'Ik vergelijk de botsingen tegen de wand in twee schetsen.' },

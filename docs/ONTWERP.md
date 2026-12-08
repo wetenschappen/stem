@@ -49,8 +49,10 @@ lichtvezelige achtergrond zonder raster en een titel met stiftstreep. De donkere
 schoolbordgroene strook is uitsluitend de vaste bediening, geen leesvlak. De
 lesvraag en A/B/C-letters krijgen Kalam Bold (lokaal geladen, zie
 [SIL OFL](../public/fonts/OFL-Kalam.txt)); de tijden blijven gezet in IBM Plex Mono. Witte kaarten blijven rechthoekig,
-met een 10 px blauwe zijstrook bij digitaal werk en een 5 px strook voor de
-andere media. De vezelstructuur en stiftstijl blijven beperkt tot het overzicht.
+met een even brede zijstrook (10 px) in de kleur van het medium. De
+vezelstructuur en stiftstijl blijven beperkt tot het overzicht. De kopbalk
+behoudt voorlopig STEM; bij echte lessen komt daar de vaknaam. Boven de lesvraag
+staat geen tweede vaklabel.
 
 Binnen het slidecanvas geldt de vaste rood-wit/marineblauwe stijl met
 `--color-slide-*`, zonder logo, schoolnaam of slidefooter. De leerkrachtbediening

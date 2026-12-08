@@ -164,7 +164,6 @@ onUnmounted(() => {
 
     <section v-if="!active" class="surface agenda">
       <header class="agenda-heading">
-        <p class="agenda-context">{{ lesson.context }}</p>
         <h1 ref="heading" tabindex="-1">{{ lesson.title }}</h1>
         <svg class="marker-rule" viewBox="0 0 112 10" aria-hidden="true" focusable="false">
           <path d="M2 5.3C29 3.2 71 3.8 108 1.5l2 5.2C75 7 28 8.6 1 8.5Z" fill="currentColor" />

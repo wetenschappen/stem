@@ -81,16 +81,9 @@
 /* Titel als lesvraag, met één stiftstreep in de marge. */
 .agenda { padding-block-start: clamp(24px, 3vw, 44px) }
 .agenda-heading { margin-block-end: clamp(24px, 3vw, 40px) }
-.agenda-context {
-  font-family: 'IBM Plex Mono', monospace;
-  color: var(--abc-marker);
-  font-size: clamp(14px, 1.25vw, 17px);
-  font-weight: 600;
-  letter-spacing: .035em;
-}
 .agenda h1 {
   max-width: 37ch;
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--abc-marker);
   font-family: var(--abc-marker-font);
   font-size: clamp(34px, 4.2vw, 64px);
@@ -147,24 +140,22 @@
 .phase-time svg { width:1.1em; height:1.1em; flex:none }
 .tile {
   --medium: var(--color-digital);
-  --rail-width: 10px;
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.5vw, 20px);
   width: 100%;
   min-height: clamp(104px, 8.5vw, 128px);
   padding: 16px clamp(12px, 1.55vw, 24px);
-  padding-inline-start: calc(clamp(12px, 1.55vw, 24px) + 10px - var(--rail-width));
   background: var(--color-panel);
   border: 1px solid var(--abc-rule);
-  border-inline-start: var(--rail-width) solid var(--medium);
+  border-inline-start: 10px solid var(--medium);
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-.tile-paper { --medium:var(--color-workbook); --rail-width:5px }
-.tile-presentation { --medium:var(--color-presentation); --rail-width:5px }
+.tile-paper { --medium:var(--color-workbook) }
+.tile-presentation { --medium:var(--color-presentation) }
 .tile-symbol { width:1.6em; height:1.6em; flex-shrink:0; color:var(--medium) }
 .tile-copy { display:grid; gap:5px; min-width:0; flex:1 }
 .tile strong { font-size:clamp(18px,1.5vw,23px); font-weight:600; line-height:1.25; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }

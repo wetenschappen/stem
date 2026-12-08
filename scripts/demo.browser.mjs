@@ -20,7 +20,10 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     return image.naturalWidth > 0
   })()`), 'Papiertextuur is geladen')
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time span')].map(e => e.textContent.trim())`), ['5 min', '10 min', '5 min'])
-  assert.ok(await evaluate(`parseFloat(getComputedStyle(document.querySelector('.tile-digital')).borderInlineStartWidth) >= 9`), 'Dikke digitale kleurstrook')
+  assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('.tile')].map(tile =>
+    getComputedStyle(tile).borderInlineStartWidth))]`), ['10px'], 'Alle kaarttypes hebben dezelfde dikke kleurstrook')
+  assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
+  assert.equal(await text('.board-wordmark'), 'STEM')
   for (const [width, height] of [[320, 700], [390, 844], [680, 768], [768, 1024], [1024, 768], [1920, 1080], [1280, 720]]) {
     await resize(width, height)
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `Bord past bij ${width} px`)
