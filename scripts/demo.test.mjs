@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { board, lesson, steps, STORAGE_KEY } from '../src/lessons/boyle.js'
+import { cleanNames, createNamePicker, NAMES_KEY } from '../src/abc/names.js'
+import { questionFeedback } from '../src/guided/feedback.js'
+import { parseMathText } from '../src/guided/math.js'
+import { createProgressSystem } from '../src/guided/progress.js'
+
+const progress = createProgressSystem(lesson, steps, STORAGE_KEY)
+
+test('ABC: drie fasen met unieke kaarten, een presentatie en een directe leerlingingang', async () => {
+  assert.deepEqual(board.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])
+  const cards = board.phases.flatMap(p => p.cards)
+  assert.equal(new Set(cards.map(card => card.id)).size, cards.length)
+  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'paper', 'guided', 'exit', 'reflection'])
+  assert.ok(cards.find(card => card.kind === 'presentation').slides.some(slide => slide.layout === 'steps' && slide.steps.length > 1))
+  const path = cards.find(card => card.kind === 'guided').path
+  assert.equal(path, 'leerpaden/boyle/')
+  assert.ok(board.objectives.every(goal => goal.goal && goal.evidence))
+})
+
+test('namen blijven ontdubbeld, zonder herhaling per ronde; opslag is onafhankelijk', () => {
+  const draw = createNamePicker(cleanNames('Test A\nTest B, Test A; Test C'), () => 0)
+  assert.deepEqual([draw(), draw(), draw(), draw()], ['Test A', 'Test B', 'Test C', 'Test A'])
+  assert.equal(createNamePicker([])(), '')
+  assert.equal(NAMES_KEY, 'stem:lesbord:voornamen')
+  assert.equal(STORAGE_KEY, 'stem:leerpad:boyle-demo-v1')
+})
+
+test('leerpad: feedback op gekozen misvatting, eerste poging en zelfbevestigd schriftwerk', () => {
+  let state = progress.advance(progress.freshProgress())
+  const quiz = steps[1]
+  assert.equal(progress.advance(state), state)
+  state = progress.answerQuestion(state, quiz, 0)
+  assert.match(questionFeedback(quiz, state.responses[quiz.id]), /vier keer zo klein/)
+  assert.equal(progress.advance(state), state)
+  state = progress.answerQuestion(state, quiz, quiz.answer)
+  assert.equal(state.responses[quiz.id].first, 0)
+  state = progress.advance(state)
+  assert.deepEqual(state.completed, ['model', 'begrip'])
+  assert.equal(progress.advance(state).current, steps.length)
+})
+
+test('leerpad: hervatten, reset en geblokkeerde browseropslag', () => {
+  const entries = new Map([['willebroek:test', 'ongewijzigd']])
+  const storage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) }
+  const state = progress.advance(progress.freshProgress())
+  progress.saveProgress(storage, state)
+  assert.deepEqual(progress.loadProgress(storage).state, state)
+  progress.saveProgress(storage, progress.freshProgress())
+  assert.deepEqual(progress.loadProgress(storage).state, progress.freshProgress())
+  assert.equal(entries.get('willebroek:test'), 'ongewijzigd')
+  assert.equal(progress.loadProgress(undefined).available, false)
+  assert.equal(progress.saveProgress(undefined, state), false)
+})
+
+test('geleide tekst: strikte formules leveren MathML, gewone tekst blijft tekst', () => {
+  function * strings(data) {
+    if (typeof data === 'string') yield data
+    else if (data && typeof data === 'object') for (const value of Object.values(data)) yield * strings(value)
+  }
+  const parts = [...strings({ lesson, steps })].flatMap(parseMathText)
+  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 3)
+  assert.deepEqual(parseMathText('<strong>tekst</strong>'), [{ type: 'text', value: '<strong>tekst</strong>' }])
+})

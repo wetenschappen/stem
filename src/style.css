@@ -1,0 +1,656 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+:root {
+    /* STEM design tokens — an 8px rhythm with a calm field-notebook feel. */
+    --color-paper: #f5f7f6;
+    --color-panel: #ffffff;
+    --color-panel-muted: #edf2f1;
+    --color-ink: #17252b;
+    --color-ink-soft: #34474e;
+    /* Projectorregel: geen fletse tekst in de lesinterface. Er is bewust géén
+       --color-ink-muted: een lichtere grijstint haalt de contrastdrempel niet
+       op een beamer tegen een witte muur. Gebruik --color-ink of --color-ink-soft. */
+    --color-line: #52636a;
+    --color-line-strong: #263a42;
+    --color-digital: #075985;
+    --color-digital-soft: #e3f1f5;
+    --color-presentation: #b4232f;
+    --color-presentation-soft: #fde8e9;
+    --color-workbook: #237a4b;
+    --color-workbook-soft: #e7f2ea;
+    --color-physics: #176b87;
+    --color-physics-soft: #e3f1f5;
+    --color-biology: #397553;
+    --color-biology-soft: #e7f2ea;
+    --color-action: #b65b2d;
+    --color-action-soft: #fbede5;
+    /* Deck-only exception: inspired by the reference UA slides, not app UI.
+       Red is for large/bold emphasis only (4.25:1 on white); navy for reading. */
+    --color-slide-paper: #ffffff;
+    --color-slide-ink: #0b3267;
+    --color-slide-red: #ea2d3b;
+    --color-slide-red-soft: #fff0f1;
+    --color-slide-soft: #f2f5f9;
+    --color-slide-line: #526b89;
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --shadow-rest: 0 1px 2px rgb(23 37 43 / 0.06), 0 8px 24px rgb(23 37 43 / 0.04);
+    --shadow-dialog: 0 20px 50px rgb(23 37 43 / 0.18);
+    --focus-ring: 0 0 0 3px rgb(23 107 135 / 0.24);
+}
+
+@layer base {
+    html {
+        background: var(--color-paper);
+    }
+
+    body {
+        min-width: 320px;
+        background: var(--color-paper);
+        color: var(--color-ink);
+        font-family: 'IBM Plex Sans', sans-serif;
+        font-synthesis: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+    }
+
+    ::selection {
+        background: var(--color-digital-soft);
+        color: var(--color-ink);
+    }
+}
+
+@layer components {
+    /* --- BADGES --- */
+    .badge {
+        @apply inline-flex items-center px-2 py-1 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase border;
+        border-radius: 6px;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .badge-neutral {
+        background: var(--color-panel-muted);
+        color: var(--color-ink-soft);
+        border-color: var(--color-line);
+    }
+
+    .badge-digital {
+        background: var(--color-digital-soft);
+        color: var(--color-digital);
+        border-color: var(--color-digital);
+    }
+
+    .badge-paper {
+        background: var(--color-workbook-soft);
+        color: var(--color-workbook);
+        border-color: var(--color-workbook);
+    }
+
+    .badge-class {
+        background: var(--color-presentation-soft);
+        color: var(--color-presentation);
+        border-color: var(--color-presentation);
+    }
+
+    .badge-check {
+        background: var(--color-digital-soft);
+        color: var(--color-digital);
+        border-color: var(--color-digital);
+    }
+
+    /* --- UI ELEMENTS --- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer;
+        min-height: 40px;
+        border-radius: var(--radius-control);
+        transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .btn-primary {
+        color: var(--color-panel);
+        background: var(--color-ink);
+        box-shadow: 0 1px 2px rgb(23 37 43 / 0.12);
+    }
+
+    .btn-primary:hover {
+        background: #263a42;
+    }
+
+    .btn-ghost {
+        color: var(--color-ink-soft);
+        background: transparent;
+    }
+
+    .btn-ghost:hover {
+        color: var(--color-ink);
+        background: var(--color-panel-muted);
+    }
+
+    .btn-close {
+        padding: 8px;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        transition: color 160ms ease, background-color 160ms ease;
+    }
+
+    .btn-close {
+        color: var(--color-ink-soft);
+    }
+
+    .btn-close:hover {
+        color: var(--color-ink);
+        background: var(--color-panel-muted);
+    }
+
+    .modal-fullscreen {
+        @apply fixed inset-0 z-[9999] flex flex-col overflow-hidden;
+        width: 100vw;
+        height: 100vh;
+        color: var(--color-ink);
+        background: var(--color-paper);
+        border-radius: 0;
+    }
+
+    /* --- FULLSCREEN SHELL: balk, body, voet ---
+       Projectorregel: altijd licht. Een donker scherm is onleesbaar tegen een
+       witte muur. Elk scherm dat het volledige beeld vult (ticket, presentatie,
+       activiteit) bouwt op .modal-fullscreen + deze drie delen. --- */
+    .fullscreen-bar {
+        @apply flex shrink-0 items-center gap-4 px-6 md:px-8;
+        min-height: 72px;
+        background: var(--color-panel);
+        border-bottom: 3px solid var(--color-line-strong);
+    }
+
+    .fullscreen-body {
+        @apply flex-1 overflow-y-auto;
+        padding: 32px 24px;
+    }
+
+    .ticket-option {
+        color: var(--color-ink-soft);
+        background: var(--color-panel);
+        border-color: var(--color-line-strong);
+        transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .ticket-option:hover {
+        border-color: var(--color-digital);
+        background: var(--color-panel-muted);
+    }
+
+    .ticket-option.ticket-option-selected {
+        color: var(--color-ink);
+        background: var(--color-digital-soft);
+        border-color: var(--color-digital);
+    }
+
+    .ticket-option:has(.ticket-option-radio:focus-visible) {
+        outline: 3px solid var(--color-action);
+        outline-offset: 3px;
+    }
+
+    .ticket-option-radio {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--color-digital);
+        cursor: pointer;
+    }
+
+    @media (min-width: 768px) {
+        .fullscreen-body {
+            padding: 32px 48px;
+        }
+    }
+
+    .fullscreen-foot {
+        @apply flex shrink-0 flex-wrap items-center justify-end gap-3 px-6 md:px-8;
+        min-height: 72px;
+        background: var(--color-panel);
+        border-top: 2px solid var(--color-line-strong);
+    }
+
+    /* Het activiteitstype bepaalt de ankerbalk van de shell. */
+    .fullscreen-bar-digital { border-bottom-color: var(--color-digital); }
+    .fullscreen-bar-paper { border-bottom-color: var(--color-workbook); }
+    .fullscreen-bar-class { border-bottom-color: var(--color-presentation); }
+
+    .fullscreen-title {
+        color: var(--color-ink);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .fullscreen-label {
+        color: var(--color-ink-soft);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .fullscreen-progress {
+        height: 4px;
+        background: var(--color-panel-muted);
+    }
+
+    .fullscreen-progress span {
+        display: block;
+        height: 100%;
+        background: var(--color-digital);
+    }
+
+    .slide-viewport {
+        @apply relative flex items-center justify-center overflow-hidden;
+        width: 100%;
+        height: 100%;
+        flex: 1;
+        /* Licht, niet zwart: een donkere letterbox is onleesbaar tegen een
+           witte muur en geeft een zwarte band rond elke slide. */
+        background: var(--color-slide-paper);
+    }
+
+    /* --- Presentatielaag ---------------------------------------------------
+       De slides staan op een vast 1920x1080-canvas (.ppt-stage) dat naar het
+       scherm geschaald wordt: ca. 0,72x op een 14" laptop en 0,60x op een 12"
+       chromebook. Alles binnen dat canvas wordt dus nog eens verkleind.
+
+       Daarom mag een slide GEEN app-schermmaat hergebruiken: `.badge` is 11px
+       op een gewoon scherm maar 8px op een slide, en dat is onleesbaar vanachter
+       in de klas. Onderstaande klassen horen bij het canvas en zijn in
+       canvas-px. Gebruik ze in plaats van `.badge`, `.fullscreen-label` en
+       losse tekstmaten. Zie docs/DESIGN-SYSTEM.md §15. */
+    .slide-label {
+        @apply inline-flex items-center font-mono font-semibold uppercase;
+        font-size: 30px;
+        letter-spacing: 0.08em;
+        padding: 10px 20px;
+        border-radius: 6px;
+        border: 2px solid;
+    }
+
+    /* Red headline replaces the old accent bar. No category labels or footer. */
+    .slide-header-compact {
+        margin-bottom: 64px;
+    }
+
+    .slide-kicker {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-slide-red);
+    }
+
+    /* Rood: de presentatie is het enige activiteitstype in deze laag. */
+    .slide-label {
+        background: var(--color-slide-red-soft);
+        color: var(--color-slide-red);
+        border-color: var(--color-slide-red);
+    }
+
+    /* Kleurloze variant voor een neutrale vermelding zoals 'Einde van de les'. */
+    .slide-label-neutral {
+        background: var(--color-slide-soft);
+        color: var(--color-slide-ink);
+        border-color: var(--color-slide-line);
+    }
+
+    /* Klein monodetail binnen een slide: 'SPATIE' of contextlabel.
+       Blijft bewust groot genoeg om te lezen (21px op een 14" laptop). */
+    .slide-meta {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-slide-ink);
+    }
+
+    /* Ankerbalk van het presentatietype, in canvas-px. */
+    .slide-anchor {
+        background: var(--color-slide-red);
+    }
+
+    /* Panels remain for figures, revealed answers and step-by-step solutions. */
+    .slide-panel {
+        background: var(--color-slide-paper);
+        border: 2px solid var(--color-slide-line);
+        border-radius: var(--radius-card);
+    }
+
+    .slide-panel-muted {
+        background: var(--color-slide-soft);
+        border: 2px solid var(--color-slide-line);
+        border-radius: var(--radius-card);
+    }
+
+    /* Toegestane nadrukrand, bijvoorbeeld het opvallendste paneel van de slide. */
+    .slide-panel-strong {
+        border-color: var(--color-slide-ink);
+    }
+
+    /* Onthuld antwoord: het presentatietype in zijn eigen kleur, altijd met een
+       tekstlabel erbij zodat kleur nooit de enige betekenis draagt. */
+    .slide-panel-answer {
+        background: var(--color-slide-red-soft);
+        border: 2px solid var(--color-slide-red);
+        border-radius: var(--radius-card);
+    }
+
+    /* Nummerbadge bij een stap of vraag. */
+    .slide-number {
+        @apply inline-flex items-center justify-center shrink-0;
+        width: 76px;
+        height: 76px;
+        border-radius: var(--radius-control);
+        background: var(--color-slide-ink);
+        color: #ffffff;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 34px;
+        font-weight: 600;
+    }
+
+    /* Knop op een slide. De maten zijn canvas-px, net als de tekst. */
+    .slide-btn {
+        @apply inline-flex items-center justify-center gap-4 font-semibold;
+        padding: 20px 36px;
+        font-size: 30px;
+        border-radius: var(--radius-control);
+        border: 2px solid var(--color-slide-ink);
+        background: var(--color-slide-paper);
+        color: var(--color-slide-ink);
+        cursor: pointer;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .slide-btn:hover {
+        background: var(--color-slide-soft);
+    }
+
+    /* Navy controls, not white-on-red small reading text. */
+    .slide-btn-primary {
+        background: var(--color-slide-ink);
+        border-color: var(--color-slide-ink);
+        color: #ffffff;
+    }
+
+    .slide-btn-primary:hover {
+        background: var(--color-slide-ink);
+        color: #ffffff;
+    }
+
+    /* Donkere foto met een licht tekstvlak erover: het tekstvlak draagt de
+       leesbaarheid, de foto is alleen beeld. Zonder zo'n vlak mag dit niet,
+       zie docs/DESIGN-SYSTEM.md §15. */
+    .slide-photo-scrim {
+        background: rgb(23 37 43 / 0.4);
+    }
+
+    /* Invoerhint zoals 'Druk op SPATIE'. */
+    .slide-hint {
+        @apply inline-flex items-center gap-4;
+        font-size: 30px;
+        color: var(--color-slide-ink);
+    }
+
+    .slide-key {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        padding: 6px 14px;
+        border-radius: var(--radius-control);
+        border: 2px solid var(--color-slide-ink);
+        background: var(--color-slide-paper);
+        color: var(--color-slide-ink);
+    }
+
+    /* --- Tekst-eerst slideprimitieven --------------------------------------
+       Een inhoudsslide is een cursuspagina, geen dashboard: vloeiende tekst,
+       echte opsommingstekens en regelscheidingen in plaats van losse kaartjes.
+       Vier reuzeboxen op een slide leveren alleen visuele ruis op. */
+
+    /* Reference-style square bullets: red first level, navy second level.
+       Consequences use an arrow. Also supports nested lists in lesson HTML. */
+    .slide-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .slide-list > li {
+        position: relative;
+        padding-left: 46px;
+        margin-bottom: 26px;
+    }
+
+    .slide-list > li::before {
+        content: '\25AA';
+        position: absolute;
+        left: 4px;
+        top: -0.08em;
+        font-weight: 700;
+        color: var(--color-slide-red);
+    }
+
+    .slide-list > li.slide-arrow::before {
+        content: '\2794';
+    }
+
+    .slide-list > li > ul,
+    .slide-list ul {
+        list-style: none;
+        margin-top: 14px;
+        padding: 0;
+    }
+
+    .slide-list > li > ul > li,
+    .slide-list ul > li {
+        position: relative;
+        padding-left: 40px;
+        margin-bottom: 14px;
+    }
+
+    .slide-list > li > ul > li::before,
+    .slide-list ul > li::before {
+        content: '\25AA';
+        position: absolute;
+        left: 4px;
+        font-weight: 700;
+        color: var(--color-slide-ink);
+    }
+
+    /* Label-waarderijen: vervangt het kaartjesraster voor eigenschappen en
+       formulegrootheden. Label in de presentatiekleur, waarde in inkt, met
+       een zichtbare regelscheiding zoals in een cursustabel. */
+    .slide-rows {
+        border-top: 2px solid var(--color-slide-line);
+    }
+
+    .slide-row {
+        display: flex;
+        gap: 56px;
+        align-items: baseline;
+        padding: 22px 8px;
+        border-bottom: 2px solid var(--color-slide-line);
+    }
+
+    .slide-row-label {
+        flex-shrink: 0;
+        width: 380px;
+        font-weight: 700;
+        color: var(--color-slide-red);
+    }
+
+    .slide-row-value {
+        flex: 1;
+        min-width: 0;
+        color: var(--color-slide-ink);
+    }
+
+    .ppt-stage {
+        @apply relative flex-shrink-0 origin-center bg-white;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        color: var(--color-slide-ink);
+        /* Compatibility for inline lesson HTML; overrides stay inside canvas. */
+        --color-ink: var(--color-slide-ink);
+        --color-ink-soft: var(--color-slide-ink);
+        --color-presentation: var(--color-slide-red);
+        --color-presentation-soft: var(--color-slide-red-soft);
+        --color-digital: var(--color-slide-ink);
+        --color-action: var(--color-slide-red);
+    }
+
+    /* Content slide: reference-like white margins and red headline. Controls
+       live outside the canvas; bottom space keeps them clear of the text. */
+    .slide-page {
+        padding: 96px 100px 128px;
+        background: var(--color-slide-paper);
+        color: var(--color-slide-ink);
+    }
+
+    /* Preserve working space for the step-by-step layouts. */
+    .slide-page-solution {
+        padding-top: 64px;
+        padding-bottom: 96px;
+    }
+
+    .slide-page-solution .slide-header-compact {
+        margin-bottom: 40px;
+    }
+
+    .slide-copy :where(strong, b) {
+        color: var(--color-slide-red);
+    }
+
+    .slide-copy :where(ul:not([class])) {
+        list-style-type: square;
+        padding-left: 46px;
+    }
+
+    /* Title/statement exception: a red field in a white margin, with one
+       rounded lower-left corner, like the reference. No institution branding. */
+    .slide-statement {
+        padding: 100px;
+        background: var(--color-slide-paper);
+    }
+
+    .slide-statement-field {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 80px;
+        border-bottom-left-radius: 40px;
+        background: var(--color-slide-red);
+        color: var(--color-slide-paper);
+        text-align: center;
+        /* Existing inline lesson emphasis must also stay white on red. */
+        --color-ink: var(--color-slide-paper);
+        --color-ink-soft: var(--color-slide-paper);
+        --color-digital: var(--color-slide-paper);
+        --color-presentation: var(--color-slide-paper);
+        --color-workbook: var(--color-slide-paper);
+        --color-action: var(--color-slide-paper);
+    }
+
+    .slide-statement-field :where(strong, b, .katex) {
+        color: inherit;
+    }
+
+    .slide-enter-active,
+    .slide-leave-active,
+    .slide-back-enter-active,
+    .slide-back-leave-active {
+        @apply absolute inset-0 transition-transform duration-300 ease-in-out;
+    }
+
+    .slide-enter-from { transform: translateX(100%); }
+    .slide-leave-to { transform: translateX(-100%); }
+    .slide-back-enter-from { transform: translateX(-100%); }
+    .slide-back-leave-to { transform: translateX(100%); }
+
+    .fade-enter-active,
+    .fade-leave-active { @apply transition-opacity duration-200; }
+    .fade-enter-from,
+    .fade-leave-to { @apply opacity-0; }
+
+}
+
+/* Discipline slide: orange highlighted keywords (global for Teleport/v-html support). */
+.discipline-rule strong {
+    color: var(--color-action) !important;
+    font-weight: 700;
+}
+
+.valkuil-badge {
+    padding: 0.2rem 0.8rem;
+    color: white;
+    background: #b94236;
+    border-radius: 6px;
+    font-size: 0.8em;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    text-transform: uppercase;
+}
+
+.ppt-stage svg,
+.ppt-stage svg * {
+    shape-rendering: geometricPrecision;
+    text-rendering: geometricPrecision;
+}
+
+.ppt-stage {
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KATEX & WISKUNDE TYPOGRAFIE
+   ══════════════════════════════════════════════════════════════════════════ */
+.katex {
+    font-size: 1.05em;
+    text-rendering: geometricPrecision;
+}
+
+.ppt-stage .katex {
+    font-size: 1.15em;
+}
+
+.equation-formula .katex {
+    font-size: 2.8rem !important;
+    line-height: 1.1;
+}

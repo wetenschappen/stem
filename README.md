@@ -1,0 +1,42 @@
+# STEM · ABC-lesbord en leerpaden
+
+Schoolonafhankelijk werkproject om de onderdelen die in Willebroek werkten te
+bewaren en verder uit te proberen. De startversie is één eigen voorbeeldles
+fysica over druk en volume, geen kopie van een schoolplanner of heel lespakket.
+
+- [ABC-lesbord voor projectie](https://wetenschappen.github.io/stem/)
+- [Rechtstreekse leerlinglink: druk en volume](https://wetenschappen.github.io/stem/leerpaden/boyle/)
+- [Doorverwijzing vanuit Willebroek](https://wetenschappen.github.io/willebroek/stem/)
+
+## Wat gaat mee?
+
+| Uit Willebroek | Afspraak in STEM |
+| --- | --- |
+| [Het klassikale 6DF-bord](https://wetenschappen.github.io/willebroek/6df/) | A Instap, B Verwerken, C Afsluiting op één rustig projectiebord. Vaste kopbalk, denktimer, naamkiezer zonder herhaling, doelen en succescriteria aan begin en eind. De leerkracht bepaalt wanneer de klas doorgaat. |
+| Begeleide leerpaden | Eén opdracht per scherm, een korte begripscheck met uitleg bij de gekozen misvatting, en gelegenheid om te pauzeren en te hervatten. Het B-spoor geeft een rechtstreeks deelbare leerlinglink; geen ABC-keuzemenu op de leerlingingang. De eigenlijke uitwerking blijft op papier. |
+| Presentatiemodal | Rechtstreeks openen vanaf een rode kaart. Rood-wit/marineblauw canvas, schaalbaar 16:9 en dezelfde stapsgewijze opbouw. Spatie/→ onthult of gaat verder, ← neemt een stap terug, Escape of × sluit. `S` onthult oefenantwoorden op oefenslides; dit is klasbediening, geen beveiliging. |
+
+Wat niet meegaat: de oude vak-/klasplanner, schoolbranding, klassen en
+klaslinks, opgeslagen voortgang, oude lessen en toets- of uitgeversmateriaal.
+De naamkiezer start leeg. Voorbereiding kun je lokaal invullen en weer wissen.
+Leerpadvoortgang blijft in de browser onder een afzonderlijke `stem:`-sleutel.
+Die balk telt doorlopen stappen en is geen cijfer. Er is geen account, backend
+of koppeling tussen leerlingvoortgang en het projectiebord. Publiek gebouwde
+lesdata is niet geschikt voor vertrouwelijke antwoorden of toetsen.
+
+## Lokaal ontwikkelen
+
+Node 22+ en npm. Werk in deze repo, niet in de oude Willebroek-repo.
+
+```sh
+npm ci
+npm run dev         # http://localhost:5173/stem/
+npm run check
+npm run build
+npm run smoke       # test de twee gebouwde HTML-ingangen en hun assets
+npm run test:browser # optioneel, na de build: Chrome; CHROME_PATH indien nodig
+```
+
+GitHub Actions bouwt en publiceert `main` op `/stem/`. De oude URL bevat alleen
+een doorverwijzing: als Willebroek later verdwijnt, blijft `/stem/` werken.
+De lesdata, opzet en grenzen staan in [`docs/ONTWERP.md`](docs/ONTWERP.md).
