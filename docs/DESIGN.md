@@ -31,12 +31,12 @@ Deze afspraken beschrijven dit bord, geen verplichte stijl voor alle nieuwe
 schermen. Bouw een nieuw ontwerpvoorstel naast het bord, niet door het
 stilzwijgend te hertekenen.
 
-## Ter beoordeling: de kopbalk
+## Vast: de kopbalk
 
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
 in stiftstijl en het Phosphor-planeeticoon vormen een zelfstandig vakblok. De
 kopbalk blijft compact door minder verticale witruimte, niet door kleinere tekst.
-De zachtgroene papiertab staat helemaal binnen de kopbalk, met donker groen
+De zachtgroene papiertab staat helemaal binnen de kopbalk, met donkergroen
 boven en onder. Op het overzicht toont ze **Lesbord**; in een activiteit is
 ze de terugknop **← ABC-overzicht**.
 Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan alleen
@@ -44,3 +44,14 @@ Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan all
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De inhoud van de
 presentaties en de leerlingingang van het leerpad veranderen niet mee.
+
+## Start en leskeuze
+
+De navigatie voelt als hetzelfde lesblad. `src/paper-theme.css` deelt het
+papier, de vezels, de stiftstijl, de uitlijning en het kopbalkpalet met ABC.
+Links staan **STEM** en de ingebedde tab **Start** of **← Klas en vak**.
+Op deze pagina’s staan geen lesknoppen in de kopbalk. De leerling kiest klas en
+vak op één blad en ziet daarna een korte lijst met passende leskaarten. Witte
+kaarten, neutrale randen en vertrouwde iconen; geen mediumkleuren voor klassen,
+vakken of leslinks. Op mobiel staan de keuzes onder elkaar. Het ABC-bord zelf
+behoudt zijn uiterlijk en bediening.

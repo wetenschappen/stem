@@ -1,20 +1,7 @@
-@font-face {
-  font-family: Kalam;
-  src: url('./assets/kalam-700-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
 /* Vast lesblad: de vezels zitten alleen op het overzicht. */
 .abc-board {
   --radius-card: 0px;
   --radius-control: 0px;
-  --abc-inset: clamp(16px, 3.5vw, 52px);
-  --abc-sheet: #edf5e6;
-  --abc-rule: #8a9e89;
-  --abc-marker: #203d34;
-  --abc-marker-font: Kalam, 'IBM Plex Sans', sans-serif;
   min-height: 100dvh;
   color: var(--color-ink);
   background: var(--color-paper);
@@ -23,7 +10,7 @@
 }
 .abc-overview {
   background-color: var(--abc-sheet);
-  background-image: url('./assets/papiervezels.svg');
+  background-image: var(--abc-fibres);
 }
 .surface { max-width: 1440px; margin-inline: auto; padding-inline: var(--abc-inset) }
 .surface { padding-block: 20px 32px }

@@ -1,0 +1,127 @@
+:global(body:has(.navigation-page)) { min-width: 0 }
+
+.navigation-page {
+  min-height: 100dvh;
+  background: var(--abc-sheet) var(--abc-fibres);
+  color: var(--color-ink);
+  font-size: clamp(19px, 1.65vw, 26px);
+  line-height: 1.4;
+}
+.navigation-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--chalkboard);
+  color: var(--chalk);
+}
+.navigation-toolbar-inner, .navigation-sheet {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--abc-inset);
+}
+.navigation-toolbar-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(12px, 2vw, 28px);
+  min-height: 62px;
+  padding-block: 6px;
+}
+.navigation-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+  font: 700 clamp(25px, 2.6vw, 35px)/1 var(--abc-marker-font);
+}
+.navigation-brand svg { width: 42px; height: 42px; color: var(--chalk-note); flex: none }
+.navigation-tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 14px;
+  color: var(--chalkboard);
+  font-size: 16px;
+  font-weight: 600;
+}
+.navigation-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tab-paper);
+  clip-path: var(--tab-cut);
+}
+a.navigation-tab:hover::before { background: var(--tab-hover) }
+.navigation-tab svg { width: 18px; height: 18px; flex: none }
+a.navigation-tab:focus-visible { outline: 3px solid var(--chalkboard); outline-offset: -5px; box-shadow: none }
+.navigation-sheet { padding-block: clamp(24px, 3vw, 44px) 32px }
+.navigation-sheet h1 {
+  margin: 0;
+  color: var(--abc-marker);
+  font: 700 clamp(34px, 4.2vw, 64px)/1.18 var(--abc-marker-font);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.navigation-rule {
+  display: block;
+  width: clamp(74px, 8vw, 112px);
+  height: auto;
+  margin-block-start: 2px;
+  color: #63846b;
+}
+.navigation-content { max-width: 49rem; margin-block-start: clamp(24px, 3vw, 40px) }
+.choice-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px clamp(22px, 2.8vw, 40px) }
+.choice-fields fieldset { min-width: 0 }
+.choice-fields legend, .selection-context { margin-block-end: 12px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600 }
+.choice-options, .lesson-list { display: grid; gap: 12px }
+.navigation-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 16px;
+  background: var(--color-panel);
+  border: 1px solid var(--abc-rule);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.navigation-card > svg { width: 27px; height: 27px; flex: none; color: var(--abc-marker) }
+.navigation-card strong { flex: 1; font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; overflow-wrap: anywhere }
+.choice-card:has(input:checked) { border-color: var(--abc-marker); box-shadow: inset 0 0 0 1px var(--abc-marker) }
+.choice-card input { width: 20px; height: 20px; margin-inline-start: auto; accent-color: var(--abc-marker); flex: none; cursor: pointer }
+.navigation-card:hover { background: var(--color-panel-muted); border-color: var(--abc-marker) }
+.choice-card:has(input:focus-visible), .navigation-sheet :is(a, button):focus-visible {
+  outline: 3px solid var(--color-digital);
+  outline-offset: 3px;
+}
+.choice-card input:focus-visible { box-shadow: none }
+.navigation-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 24px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--chalkboard);
+  color: var(--chalk);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.navigation-next:hover { background: var(--abc-marker) }
+.navigation-next svg { width: 18px; height: 18px; flex: none }
+.lesson-card { max-width: 31rem; min-height: 92px }
+.lesson-copy { display: grid; flex: 1; min-width: 0; gap: 4px }
+.lesson-copy span { color: var(--color-ink-soft); font-size: 16px }
+.lesson-card > .lesson-arrow { width: 20px; height: 20px }
+.lesson-card:hover strong { text-decoration: underline; text-underline-offset: .16em }
+@media (max-width: 640px) {
+  .navigation-toolbar-inner { min-height: 60px }
+  .navigation-brand svg { width: 30px; height: 30px }
+  .navigation-tab { padding-inline: 10px; font-size: 14px }
+  .choice-fields { grid-template-columns: minmax(0, 1fr) }
+}

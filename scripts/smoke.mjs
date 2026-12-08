@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:net'
 import { preview } from 'vite'
+import { lessons } from '../src/data/catalog.js'
 
 const probe = createServer()
 await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve))
@@ -9,7 +10,13 @@ await new Promise(resolve => probe.close(resolve))
 const server = await preview({ preview: { host: '127.0.0.1', port, strictPort: true } })
 const base = `http://127.0.0.1:${port}/stem/`
 try {
-  for (const [path, title] of [['', 'STEM · ABC-lesbord'], ['leerpaden/boyle/', 'Druk en volume · STEM-leerpad']]) {
+  const routes = [
+    ['', 'STEM · Kies je klas en vak'],
+    ['lessen/', 'STEM · Kies een les'],
+    ...lessons.map(lesson => [lesson.path, 'STEM · ABC-lesbord']),
+    ['leerpaden/boyle/', 'Druk en volume · STEM-leerpad'],
+  ]
+  for (const [path, title] of routes) {
     const response = await fetch(base + path)
     assert.equal(response.status, 200)
     const html = await response.text()

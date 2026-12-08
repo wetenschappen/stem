@@ -4,9 +4,14 @@ Schoolonafhankelijk werkproject om de onderdelen die in Willebroek werkten te
 bewaren en verder uit te proberen. De startversie is één eigen voorbeeldles
 fysica over druk en volume, geen kopie van een schoolplanner of heel lespakket.
 
-- [ABC-lesbord voor projectie](https://wetenschappen.github.io/stem/)
+- [Start: kies klas en vak](https://wetenschappen.github.io/stem/)
+- [Rechtstreeks naar het ABC-lesbord: druk en volume](https://wetenschappen.github.io/stem/lessen/druk-en-volume/)
 - [Rechtstreekse leerlinglink: druk en volume](https://wetenschappen.github.io/stem/leerpaden/boyle/)
 - [Doorverwijzing vanuit Willebroek](https://wetenschappen.github.io/willebroek/stem/)
+
+Kies klas en vak op één scherm en open daarna een les. Voorlopig is er alleen
+**Demoklas · Fysica**, met de eigen voorbeeldles **Druk en volume**. De rechtstreekse
+bordlink slaat de keuze over; de leerlinglink slaat ook het bord over.
 
 ## Wat gaat mee?
 
@@ -16,7 +21,7 @@ fysica over druk en volume, geen kopie van een schoolplanner of heel lespakket.
 | Begeleide leerpaden | Eén opdracht per scherm, een korte begripscheck met uitleg bij de gekozen misvatting, en gelegenheid om te pauzeren en te hervatten. Het B-spoor geeft een rechtstreeks deelbare leerlinglink; geen ABC-keuzemenu op de leerlingingang. De eigenlijke uitwerking blijft op papier. |
 | Presentatiemodal | Rechtstreeks openen vanaf een rode kaart. Rood-wit/marineblauw canvas, schaalbaar 16:9 en dezelfde stapsgewijze opbouw. Spatie/→ onthult of gaat verder, ← neemt een stap terug, Escape of × sluit. `S` onthult oefenantwoorden op oefenslides; dit is klasbediening, geen beveiliging. |
 
-Wat niet meegaat: de oude vak-/klasplanner, schoolbranding, klassen en
+Wat niet meegaat: de oude vak-/klasplanner, schoolbranding, echte klassen en
 klaslinks, opgeslagen voortgang, oude lessen en toets- of uitgeversmateriaal.
 De verborgen naamkiezer opent met **N** en bevat alleen fictieve voornamen
 (`src/data/demo-roster.js`). Het demowachtwoord is een schermdrempel, geen
@@ -35,7 +40,7 @@ npm ci
 npm run dev         # http://localhost:5173/stem/
 npm run check
 npm run build
-npm run smoke       # test de twee gebouwde HTML-ingangen en hun assets
+npm run smoke       # test de gebouwde HTML-ingangen en hun assets
 npm run test:browser # optioneel, na de build: Chrome; CHROME_PATH indien nodig
 ```
 

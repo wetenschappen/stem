@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { board, lesson, steps, STORAGE_KEY } from '../src/lessons/boyle.js'
+import { classes, subjects, lessons, lessonsFor, readSelection } from '../src/data/catalog.js'
 import { createNamePicker } from '../src/teacher/names.js'
 import { demoNames, demoPickerPassword } from '../src/data/demo-roster.js'
 import { questionFeedback } from '../src/guided/feedback.js'
@@ -8,6 +9,24 @@ import { parseMathText } from '../src/guided/math.js'
 import { createProgressSystem } from '../src/guided/progress.js'
 
 const progress = createProgressSystem(lesson, steps, STORAGE_KEY)
+
+test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
+  const { group, subject } = readSelection('?klas=demoklas&vak=fysica')
+  assert.equal(group.label, 'Demoklas')
+  assert.equal(subject.label, board.subject)
+  assert.deepEqual(lessonsFor(group.id, subject.id).map(item => item.path), ['lessen/druk-en-volume/'])
+  assert.deepEqual(lessonsFor('andere-klas', subject.id), [])
+  assert.deepEqual(lessonsFor(group.id, 'ander-vak'), [])
+  assert.deepEqual(readSelection('?klas=bestaat-niet'), { group: undefined, subject: undefined })
+  assert.deepEqual(readSelection('?vak=fysica'), { group: undefined, subject })
+  assert.equal(new Set(lessons.map(item => item.path)).size, lessons.length)
+  assert.equal(new Set(lessons.map(item => item.id)).size, lessons.length)
+  for (const item of lessons) {
+    assert.match(item.path, /^lessen\/[a-z0-9-]+\/$/)
+    assert.ok(subjects.some(option => option.id === item.subjectId))
+    assert.ok(item.classIds.length && item.classIds.every(id => classes.some(option => option.id === id)))
+  }
+})
 
 test('ABC: drie fasen met unieke kaarten, een presentatie en een directe leerlingingang', async () => {
   assert.deepEqual(board.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])

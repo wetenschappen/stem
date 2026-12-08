@@ -35,11 +35,6 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 
 <style scoped>
 .toolbar {
-  --chalkboard: #192d27;
-  --chalk: #f7faf1;
-  --chalk-note: #cbdccc;
-  --tab-paper: #d6e3d1;
-  --tab-hover: #e2ecde;
   --tool-surface: #30483e;
   --tool-active: #3c594c;
   position: sticky;
@@ -85,7 +80,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   inset:0;
   z-index:-1;
   background:var(--tab-paper);
-  clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  clip-path:var(--tab-cut);
 }
 .board-back { cursor:pointer }
 .board-back:hover::before { background:var(--tab-hover) }

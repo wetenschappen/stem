@@ -1,0 +1,23 @@
+@font-face {
+  font-family: Kalam;
+  src: url('./abc/assets/kalam-700-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Eén papier, stift en kopbalkpalet voor de leskeuze en het lesbord. */
+:root {
+  --abc-inset: clamp(16px, 3.5vw, 52px);
+  --abc-sheet: #edf5e6;
+  --abc-fibres: url('./abc/assets/papiervezels.svg');
+  --abc-rule: #8a9e89;
+  --abc-marker: #203d34;
+  --abc-marker-font: Kalam, 'IBM Plex Sans', sans-serif;
+  --chalkboard: #192d27;
+  --chalk: #f7faf1;
+  --chalk-note: #cbdccc;
+  --tab-paper: #d6e3d1;
+  --tab-hover: #e2ecde;
+  --tab-cut: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+}
