@@ -9,7 +9,7 @@
     "check": "node --test scripts/*.test.mjs",
     "build": "vite build",
     "smoke": "node scripts/smoke.mjs",
-    "test:browser": "node scripts/demo.browser.mjs",
+    "test:browser": "node scripts/demo.browser.mjs && node scripts/variants.browser.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

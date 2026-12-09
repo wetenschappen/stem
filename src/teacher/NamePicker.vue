@@ -4,14 +4,16 @@ import { demoNames, demoPickerPassword } from '../data/demo-roster.js'
 import { createNamePicker } from './names.js'
 import './dialog.css'
 
+const props = defineProps({ names: { type: Array, default: () => demoNames } })
 const dialog = ref(null)
 const field = ref(null)
 const again = ref(null)
+const closeButton = ref(null)
 const password = ref('')
 const invalid = ref(false)
 const unlocked = ref(false)
 const name = ref('')
-const draw = createNamePicker(demoNames)
+const draw = createNamePicker(props.names)
 
 function openWithN(event) {
   if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.key?.toLowerCase() !== 'n') return
@@ -41,7 +43,8 @@ async function unlock() {
   unlocked.value = true
   name.value = draw()
   await nextTick()
-  again.value?.focus()
+  const nextButton = again.value ?? closeButton.value
+  nextButton?.focus()
 }
 
 function closePicker() { dialog.value?.close() }
@@ -61,7 +64,7 @@ onUnmounted(() => window.removeEventListener('keydown', openWithN, true))
     >
       <header class="teacher-dialog-head">
         <h2 id="picker-title">Naamkiezer</h2>
-        <button type="button" class="btn btn-ghost" aria-label="Sluit naamkiezer" @click="closePicker">Sluiten</button>
+        <button ref="closeButton" type="button" class="btn btn-ghost" aria-label="Sluit naamkiezer" @click="closePicker">Sluiten</button>
       </header>
       <form v-if="!unlocked" @submit.prevent="unlock">
         <label for="picker-pass">Wachtwoord</label>
@@ -70,7 +73,7 @@ onUnmounted(() => window.removeEventListener('keydown', openWithN, true))
         <button type="submit" class="btn btn-primary">Ontgrendel naamkiezer</button>
       </form>
       <template v-else>
-        <p class="picked-name" role="status">{{ name || 'Geen namen beschikbaar.' }}</p>
+        <p class="picked-name" :class="{ empty: !name }" role="status">{{ name || 'Geen namen beschikbaar.' }}</p>
         <button v-if="name" ref="again" type="button" class="btn btn-primary" @click="name = draw()">Andere naam</button>
       </template>
     </dialog>
@@ -83,4 +86,5 @@ onUnmounted(() => window.removeEventListener('keydown', openWithN, true))
 .name-picker input { width:100%; min-height:44px; padding:8px 12px; border:2px solid var(--color-line) }
 .name-picker form p { color:var(--color-presentation); font-weight:600 }
 .picked-name { margin-block:12px 20px; font-size:clamp(34px,6vw,64px); font-weight:700; overflow-wrap:anywhere }
+.picked-name.empty { font-size: inherit; font-weight: 500 }
 </style>

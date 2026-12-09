@@ -14,12 +14,12 @@ async function freePort() {
   return port
 }
 
-export async function runBrowser(name, test) {
+export async function runBrowser(name, test, { dev = false } = {}) {
   const artifacts = await mkdtemp(join(tmpdir(), `${name}-browser-`))
   const profile = join(artifacts, 'profile')
   const port = await freePort(), chromePort = await freePort()
   const origin = `http://127.0.0.1:${port}/stem/`
-  const preview = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' })
+  const preview = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), ...(dev ? [] : ['preview']), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' })
   const chrome = spawn(process.env.CHROME_PATH || (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "google-chrome"), ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${chromePort}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'pipe' })
   let socket, nextId = 0, launchError
   const pending = new Map(), exceptions = []
@@ -47,8 +47,11 @@ export async function runBrowser(name, test) {
     return result.result.value
   }
   async function action(expression) { await evaluate(expression); await delay(60) }
-  async function screenshot(filename) {
-    const result = await command('Page.captureScreenshot', { format: 'png' })
+  async function screenshot(filename, fullPage = false) {
+    const clip = fullPage ? (await command('Page.getLayoutMetrics')).cssContentSize : null
+    const result = await command('Page.captureScreenshot', {
+      format: 'png', ...(clip && { clip: { ...clip, scale: 1 }, captureBeyondViewport: true }),
+    })
     await writeFile(join(artifacts, `${filename}.png`), Buffer.from(result.data, 'base64'))
   }
   async function click(text) {

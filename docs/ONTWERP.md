@@ -41,7 +41,8 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 
 - `src/abc/AbcBoard.vue` ontvangt een lesobject met doelen en drie geordende
   fasen. Kaarten krijgen een stabiele `id` en `kind`. Types: `recall`,
-  `presentation`, `paper`, `guided`, `exit`, `reflection`.
+  `presentation`, `paper`, `guided`, `exit`, `reflection`. De kaart `reflection`
+  opent hetzelfde doelenvenster als de knop **Doelen**, geen afzonderlijk scherm.
 - `src/components/modals/PresentationModal.vue` en `src/components/presentation/`
   bevatten de overgenomen modal en slidelayouts. Alleen eigen, vertrouwde
   lesdata: slidetekst kan HTML bevatten. Grafiekrendering laadt pas als een

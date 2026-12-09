@@ -25,6 +25,7 @@ const order = computed(() => props.lesson.phases.flatMap(phase => phase.cards))
 const phaseRows = computed(() => 1 + Math.max(0, ...props.lesson.phases.map(phase => phase.cards.length)))
 const stage = ref(null)
 const active = computed(() => order.value.find(card => card.id === stage.value))
+const isTicket = computed(() => ['recall', 'exit'].includes(active.value?.kind))
 const phase = computed(() => props.lesson.phases.find(item => item.cards.includes(active.value)))
 const index = computed(() => order.value.indexOf(active.value))
 const next = computed(() => order.value[index.value + 1])
@@ -36,6 +37,13 @@ const goalDialog = ref(null), toolbox = ref(null)
 const presentationOpen = ref(false)
 const revealed = ref(false), copied = ref('')
 const secondsLeft = ref(0), running = ref(false)
+const timerStarted = ref(false)
+const timerToggle = ref(null)
+const timerStatus = computed(() => {
+  if (running.value) return 'Denktijd loopt'
+  if (secondsLeft.value === 0) return 'Denktijd voorbij'
+  return timerStarted.value ? 'Denktijd gepauzeerd' : 'Denktijd'
+})
 const duration = computed(() => active.value?.thinkSeconds ?? 40)
 const clock = computed(() => `${Math.floor(secondsLeft.value / 60)}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
 let timer
@@ -46,19 +54,29 @@ function stopTimer() {
 }
 function resetTimer() {
   stopTimer()
+  timerStarted.value = false
   secondsLeft.value = duration.value
 }
 function toggleTimer() {
   if (running.value) return stopTimer()
   if (secondsLeft.value === 0) resetTimer()
   const end = Date.now() + secondsLeft.value * 1000
+  timerStarted.value = true
   running.value = true
   timer = setInterval(() => {
     secondsLeft.value = Math.max(0, Math.ceil((end - Date.now()) / 1000))
     if (secondsLeft.value === 0) stopTimer()
   }, 100)
 }
+function openGoals() { goalDialog.value.showModal() }
 async function go(card, openSlides = true) {
+  if (card?.kind === 'reflection') {
+    // Ook na het exitticket sluit het doelenvenster terug naar de kaart op het bord.
+    if (active.value) await go(null)
+    document.getElementById(`abc-card-${card.id}`)?.focus()
+    openGoals()
+    return
+  }
   stage.value = card?.id ?? null
   resetTimer()
   revealed.value = false
@@ -114,7 +132,7 @@ onUnmounted(() => {
       :in-activity="Boolean(active)"
       :fullscreen="fullscreen || focusView"
       @overview="go(null)"
-      @goals="goalDialog.showModal()"
+      @goals="openGoals"
       @toolbox="toolbox.open()"
       @fullscreen="toggleFull"
     />
@@ -133,7 +151,8 @@ onUnmounted(() => {
             <h2><span class="sr-only">{{ item.id + ' ' }}</span>{{ item.title }}</h2>
             <p class="phase-time"><span aria-hidden="true">± {{ item.time }}</span><span class="sr-only">Ongeveer {{ item.time }}</span></p>
           </div>
-          <button v-for="card in item.cards" :key="card.id" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
+          <button v-for="card in item.cards" :key="card.id" :id="`abc-card-${card.id}`"
+            :aria-haspopup="card.kind === 'reflection' ? 'dialog' : undefined" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />
             <span class="tile-copy">
               <strong>{{ card.title }}</strong>
@@ -144,42 +163,41 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-else :key="active.id" class="surface">
+    <section v-else :key="active.id" class="surface" :class="{ ticket: isTicket, 'activity-sheet': active.kind !== 'presentation' }">
       <div :class="['location', `location-${types[active.kind].medium}`]"><b>{{ phase.id }}</b>{{ phase.title }}<span>{{ captions[types[active.kind].medium] }}</span></div>
       <h1 ref="heading" tabindex="-1">{{ active.title }}</h1>
 
-      <template v-if="active.kind === 'recall' || active.kind === 'exit'">
-        <div class="recall-card">
-          <p class="recall-prompt"><MathText :text="active.prompt" /></p>
-          <p v-if="active.cue" class="recall-cue">{{ active.cue }}</p>
-        </div>
-        <div v-if="active.kind === 'recall'" class="think-bar" :class="{ 'is-running': running }">
-          <div class="think-timer">
-            <div class="think-clock"><span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span><span class="think-status" aria-live="polite">{{ running ? 'Denktijd loopt' : secondsLeft === 0 ? 'Denktijd voorbij' : 'Denktijd' }}</span></div>
+      <div v-if="isTicket" class="recall-card">
+        <p class="recall-prompt"><MathText :text="active.prompt" /></p>
+        <p v-if="active.cue" class="recall-cue">{{ active.cue }}</p>
+
+        <div v-if="active.kind === 'recall'" class="think-bar">
+          <div class="think-clock">
+            <span class="think-status" aria-live="polite">{{ timerStatus }}</span>
+            <span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span>
             <div class="think-rail" aria-hidden="true"><div class="think-fill" :style="{ width: `${secondsLeft / duration * 100}%` }"></div></div>
-            <div class="think-controls">
-              <button class="btn btn-primary" @click="toggleTimer">{{ running ? 'Pauzeer' : secondsLeft === 0 ? 'Opnieuw' : secondsLeft < duration ? 'Hervat' : 'Start denktijd' }}</button>
-              <button v-if="running || secondsLeft < duration" class="btn btn-ghost" @click="resetTimer">Reset</button>
-            </div>
+          </div>
+          <div class="think-controls">
+            <button ref="timerToggle" class="btn" :class="!timerStarted && !revealed ? 'btn-primary' : 'btn-ghost'" @click="toggleTimer">{{ running ? 'Pauzeer' : secondsLeft === 0 ? 'Opnieuw' : timerStarted ? 'Hervat' : 'Start denktijd' }}</button>
+            <button v-if="timerStarted" class="btn btn-ghost" @click="resetTimer(); timerToggle.focus()">Reset</button>
           </div>
         </div>
         <ol v-else class="choices">
           <li v-for="(option, i) in active.options" :key="option" :class="{ 'choice-correct': revealed && i === active.answerIndex }">
-            <b>{{ i + 1 }}</b><MathText :text="option" /><span v-if="revealed && i === active.answerIndex" class="choice-mark">Juist</span>
+            <b aria-hidden="true">{{ i + 1 }}</b>
+            <div><MathText :text="option" /><strong v-if="revealed && i === active.answerIndex" class="choice-mark">Juist</strong></div>
           </li>
         </ol>
-        <div class="actions">
-          <button class="btn btn-ghost" :aria-expanded="revealed" @click="revealed = !revealed">{{ revealed ? 'Verberg antwoord' : 'Toon antwoord' }}</button>
+        <button class="btn ticket-reveal" :class="!revealed && (active.kind === 'exit' || timerStarted) ? 'btn-primary' : 'btn-ghost'" :aria-expanded="revealed" aria-controls="ticket-answer" @click="revealed = !revealed">{{ revealed ? 'Verberg antwoord' : 'Toon antwoord' }}</button>
+        <div id="ticket-answer" aria-live="polite">
+          <p v-if="revealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="active.answer" /></p>
         </div>
-        <div aria-live="polite">
-          <div v-if="revealed" class="feedback feedback-answer"><MathText :text="active.answer" /></div>
-        </div>
-      </template>
+      </div>
       <button v-else-if="active.kind === 'presentation'" type="button" class="btn btn-primary" @click="presentationOpen = true">Open presentatie</button>
-      <ol v-else-if="active.kind === 'paper'" class="tasks">
+      <ol v-else-if="active.kind === 'paper'" class="activity-panel paper-panel tasks">
         <li v-for="instruction in active.instructions" :key="instruction"><MathText :text="instruction" /></li>
       </ol>
-      <template v-else-if="active.kind === 'guided'">
+      <div v-else-if="active.kind === 'guided'" class="activity-panel">
         <p class="lead">{{ active.prompt }}</p>
         <div class="actions">
           <a class="btn btn-primary" :href="pathUrl" target="_blank" rel="noopener noreferrer">Open leerpad (nieuw tabblad)</a>
@@ -187,21 +205,16 @@ onUnmounted(() => {
         </div>
         <p class="path-address">{{ pathUrl }}</p>
         <p role="status">{{ copied }}</p>
-      </template>
-      <template v-else-if="active.kind === 'reflection'">
-        <p class="lead">{{ active.prompt }}</p>
-        <LessonGoals :objectives="lesson.objectives" />
-        <p class="thumb-strip"><strong>Duim omhoog:</strong> lukt zelfstandig <strong>Opzij:</strong> lukt met hulp <strong>Omlaag:</strong> nog oefenen</p>
-      </template>
+      </div>
 
       <nav class="stepnav" aria-label="Lesbediening">
         <button class="btn btn-ghost" @click="go(order[index - 1], false)"><PhArrowLeft aria-hidden="true" /> Terug</button>
-        <button class="btn btn-primary" @click="go(next)">{{ next?.title ?? 'Naar overzicht' }} <PhArrowRight aria-hidden="true" /></button>
+        <button class="btn" :class="(isTicket && !revealed) || active.kind === 'guided' ? 'btn-ghost' : 'btn-primary'" @click="go(next)">{{ next?.title ?? 'Naar overzicht' }} <PhArrowRight aria-hidden="true" /></button>
       </nav>
     </section>
 
-    <dialog ref="goalDialog" class="board-goals-dialog" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
-      <div class="dialoghead"><h2 id="goals-title">Onze lesdoelen</h2><button class="btn btn-ghost" autofocus @click="goalDialog.close()">Sluit doelen</button></div>
+    <dialog ref="goalDialog" class="teacher-dialog board-goals-dialog" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
+      <div class="teacher-dialog-head"><h2 id="goals-title">Onze lesdoelen</h2><button class="btn btn-ghost" autofocus @click="goalDialog.close()">Sluit doelen</button></div>
       <LessonGoals :objectives="lesson.objectives" />
     </dialog>
     <BoardToolbox ref="toolbox" :tools="lesson.tools" />

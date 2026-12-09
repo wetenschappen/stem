@@ -14,7 +14,7 @@
 }
 .surface { max-width: 1440px; margin-inline: auto; padding-inline: var(--abc-inset) }
 .surface { padding-block: 20px 32px }
-.dialoghead,.actions,.stepnav,.location { display:flex; align-items:center; gap:12px }
+.actions,.stepnav,.location { display:flex; align-items:center; gap:12px }
 .abc-board .btn { border-radius:0; min-height:44px; font-size:17px; box-shadow:none }
 .abc-board .btn-ghost { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
 .abc-board button:focus-visible,.abc-board a:focus-visible { outline:3px solid var(--color-digital); outline-offset:2px }
@@ -108,42 +108,68 @@
 .location span { margin-left:4px; padding-left:12px; border-left:1px solid color-mix(in srgb,var(--color-line) 45%,transparent); font-size:.88em; font-weight:500; color:var(--color-digital) }
 .location-paper span { color:var(--color-workbook) }
 .lead { margin:18px 0; font-size:clamp(17px,1.12vw,21px); color:var(--color-ink-soft) }
-.choice-mark { margin-left:auto; font-size:max(14px,.72em); font-weight:700; color:var(--color-workbook) }
-.feedback-answer { border-left-color:var(--color-workbook); background:color-mix(in srgb,var(--color-workbook-soft) 55%,var(--color-panel)) }
-.thumb-strip { display:flex; flex-wrap:wrap; gap:8px 24px; padding:12px 18px; margin:0 0 14px; background:var(--color-panel); border:1px solid color-mix(in srgb,var(--color-line) 42%,transparent); font-size:clamp(15px,.98vw,17px); color:var(--color-ink-soft) }
-.thumb-strip strong { color:var(--color-ink) }
-.think-bar { max-width:32rem; margin:14px 0 }
-.think-timer { display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:14px clamp(16px,1.5vw,22px); background:var(--color-panel); border:1px solid color-mix(in srgb,var(--color-line) 48%,transparent) }
-.think-clock { display:flex; align-items:baseline; justify-content:space-between; gap:12px }
-.think-digits { font-size:clamp(26px,2.2vw,36px); font-weight:650; line-height:1; font-variant-numeric:tabular-nums; color:var(--color-ink) }
-.think-status { font-size:max(15px,.7em); font-weight:500; color:var(--color-ink-soft) }
-.think-rail { height:5px; width:100%; background:var(--color-panel-muted); overflow:hidden }
-.think-fill { height:100%; background:var(--color-digital) }
-.think-bar.is-running .think-fill { transition:width .95s linear }
-.think-controls { display:flex; flex-wrap:wrap; gap:8px }
 .actions,.stepnav { flex-wrap:wrap; gap:10px; margin:14px 0 }
 .stepnav { justify-content:space-between; margin-top:clamp(18px,2.2vw,32px); padding-top:14px; border-top:1px solid color-mix(in srgb,var(--color-line) 32%,transparent) }
-.feedback { padding:14px 18px; margin:14px 0; background:var(--color-panel); border:1px solid color-mix(in srgb,var(--color-line) 48%,transparent); border-left:5px solid var(--color-digital); font-size:clamp(17px,1.1vw,20px); color:var(--color-ink) }
 .abc-focus { position:fixed; inset:0; overflow:auto; z-index:20 }
-.board-goals-dialog { position:fixed; inset:0; margin:auto; width:min(740px,92vw); max-height:90dvh; overflow:auto; padding:24px 28px; background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line-strong) }
-.board-goals-dialog::backdrop { background:rgb(23 37 43 /.42) }
-.dialoghead { justify-content:space-between; padding-bottom:14px; border-bottom:1px solid color-mix(in srgb,var(--color-line) 32%,transparent) }
-.board-goals-dialog { width:min(1280px,95vw); max-width:none; padding:clamp(12px,1.8vw,28px); max-height:94dvh }
-.board-goals-dialog h2 { min-width:0; overflow-wrap:anywhere; font-size:clamp(23px,3vw,42px); line-height:1.15 }
-.board-goals-dialog .dialoghead .btn { flex-shrink:0 }
+.board-goals-dialog { --dialog-width: 62rem }
 .location-presentation span { color:var(--color-presentation) }
-.recall-card,.tasks { display:grid; gap:10px; padding:16px 20px; background:var(--color-panel); border:2px solid var(--color-line); border-left:5px solid var(--color-digital) }
-.recall-prompt { font-weight:600 }
-.recall-cue { color:var(--color-ink-soft) }
-.tasks { border-left-color:var(--color-workbook); list-style:decimal inside }
-.choices { display:grid; gap:10px; margin:18px 0 }
-.choices li { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; width:min(100%,44em); padding:12px 16px; background:var(--color-panel); border:2px solid var(--color-line); border-left:5px solid var(--color-digital) }
-.choices b { color:var(--color-digital) }
-.choices li.choice-correct { background:var(--color-workbook-soft); border-color:var(--color-workbook) }
-.choice-mark { margin-left:auto }
+/* Individuele activiteiten op het klassikale lesbord. */
+.activity-sheet { max-width: 68rem }
+.activity-sheet .location > b {
+  width: auto;
+  height: auto;
+  background: transparent;
+  border: 0;
+  color: var(--abc-marker);
+  font: 700 1.65em/1 var(--abc-marker-font);
+}
+.activity-sheet h1 { font-size: clamp(28px, 3vw, 46px); margin-block: 10px 20px }
+.recall-card, .activity-panel {
+  background: var(--color-panel);
+  border-inline-start: 10px solid var(--color-digital);
+  padding: clamp(16px, 2.4vw, 34px);
+}
+.paper-panel { border-inline-start-color: var(--color-workbook) }
+.activity-panel .lead { margin: 0 0 18px; font-size: inherit; color: var(--color-ink) }
+.tasks { list-style: decimal outside; padding-inline-start: clamp(48px, 5vw, 80px) }
+.tasks li { padding-inline-start: 6px; max-width: 64ch }
+.tasks li + li { margin-top: 16px }
+.tasks li::marker { font-weight: 700; color: var(--color-workbook) }
+.activity-panel [role=status]:not(:empty) { margin-top: 8px; font-weight: 600 }
+.recall-prompt { max-width: 58ch; font-size: clamp(21px, 1.85vw, 32px); line-height: 1.35; font-weight: 600 }
+.recall-cue { margin-top: 10px; color: var(--color-ink-soft) }
+.think-bar, .choices { margin-block: clamp(16px, 2vw, 26px) }
+.think-bar, .think-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.think-bar { gap: 12px 24px }
+.think-clock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: min(100%, 13rem);
+}
+.think-digits { font-size: 1.35em; line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums }
+.think-status { color: var(--color-ink-soft); font-size: 16px }
+.think-rail { grid-column: 1 / -1; height: 4px; background: var(--color-panel-muted) }
+.think-fill { height: 100%; background: var(--color-digital) }
+.choices { display: grid; gap: 8px }
+.choices li { display: grid; grid-template-columns: 1.6em 1fr; gap: 10px; align-items: baseline }
+.choices b { background: var(--color-digital-soft); color: var(--color-digital); text-align: center }
+.choice-mark { display: inline-block; margin-inline-start: .5em; color: var(--color-ink); font-size: .85em }
+.feedback-answer {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--color-digital-soft);
+  font-size: clamp(18px, 1.4vw, 24px);
+}
+.feedback-answer strong { display: block; margin-bottom: 4px }
+.activity-sheet .stepnav { border: 0; padding: 0 }
+.activity-sheet .stepnav .btn { max-width: 100%; text-align: start }
+@media (max-width: 480px) {
+  .activity-sheet .stepnav { align-items: start; flex-direction: column }
+}
 .path-address { overflow-wrap:anywhere }
 .path-address { font-size:clamp(16px,1.2vw,20px); font-family:'IBM Plex Mono',monospace }
-.dialoghead h2 { font-weight:600 }
 @media (max-width:760px) {
   .phases { grid-template-columns:1fr }
   .phases { row-gap:clamp(26px,5vw,36px) }

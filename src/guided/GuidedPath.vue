@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { PhArrowLeft, PhArrowRight, PhArrowsIn, PhArrowsOut, PhCheckCircle, PhPause, PhXCircle } from '@phosphor-icons/vue'
 import { enterBrowserFullscreen, exitBrowserFullscreen } from '../composables/useBrowserFullscreen.js'
+import '../paper-theme.css'
 import { createProgressSystem } from './progress.js'
 import MathText from './MathText.vue'
 import { questionFeedback } from './feedback.js'
@@ -22,6 +23,14 @@ const state = ref(loaded.state)
 const storageAvailable = ref(loaded.available)
 const started = ref(false)
 const resetConfirm = ref(false)
+const resetButton = ref(null)
+const cancelButton = ref(null)
+async function showResetConfirm(show) {
+  resetConfirm.value = show
+  await nextTick()
+  const target = show ? cancelButton.value : resetButton.value
+  target?.focus()
+}
 const selected = ref(null)
 const helpConfirmed = ref(false)
 const submitted = ref(false)
@@ -39,6 +48,7 @@ const checks = computed({
 const finished = computed(() => state.value.completed.length === steps.length)
 const response = computed(() => state.value.responses[step.value?.id])
 const quizLocked = computed(() => Boolean(response.value && (step.value?.diagnostic || response.value.last === step.value?.answer || response.value.assisted)))
+const helpAvailable = computed(() => step.value?.type === 'quiz' && !step.value.diagnostic && response.value?.count >= 2 && !quizLocked.value)
 const progress = computed(() => Math.round(state.value.completed.length / steps.length * 100))
 const entryResult = computed(() => firstTrySummary(state.value, item => item.diagnostic))
 const finalResult = computed(() => firstTrySummary(state.value, item => item.final))
@@ -52,7 +62,8 @@ watch(state, value => { storageAvailable.value = saveProgress(storage, value) },
 async function focusScreen() {
   await nextTick()
   body.value?.scrollTo({ top: 0 })
-  heading.value?.focus()
+  heading.value?.focus({ preventScroll: true })
+  body.value?.closest('.guided-shell')?.scrollTo({ top: 0 })
 }
 function prepareScreen() {
   selected.value = response.value?.last ?? null
@@ -80,6 +91,7 @@ async function toggleFullscreen() {
 function start() {
   if (finished.value) state.value = { ...state.value, current: steps.length }
   started.value = true
+  resetConfirm.value = false
   enterBrowserFullscreen()
   prepareScreen()
 }
@@ -115,13 +127,13 @@ function acceptHelp() {
 
 <template>
   <div class="modal-fullscreen guided-shell" @keydown.esc="started && pause()">
-    <header class="fullscreen-bar" :class="started && bookStep ? 'fullscreen-bar-paper' : 'fullscreen-bar-digital'">
+    <header class="fullscreen-bar">
       <div class="guided-header">
         <strong class="fullscreen-title"><MathText :text="lesson.headerTitle" /></strong>
         <span class="guided-class"><MathText :text="lesson.headerContext" /></span>
       </div>
       <div class="guided-header-actions">
-        <button v-if="started && canFullscreen" type="button" class="btn btn-ghost guided-fs-btn" :aria-pressed="isFullscreen" @click="toggleFullscreen">
+        <button v-if="started && canFullscreen" type="button" class="btn btn-ghost guided-fs-btn" :aria-label="isFullscreen ? 'Normaal scherm' : 'Volledig scherm'" :aria-pressed="isFullscreen" @click="toggleFullscreen">
           <PhArrowsIn v-if="isFullscreen" aria-hidden="true" :size="20" />
           <PhArrowsOut v-else aria-hidden="true" :size="20" />
           <span>{{ isFullscreen ? 'Normaal scherm' : 'Volledig scherm' }}</span>
@@ -132,7 +144,7 @@ function acceptHelp() {
 
     <div class="guided-progress-copy">
       <span v-if="started && step">Stap {{ state.current + 1 }} van {{ steps.length }} · <MathText :text="step.section" /></span>
-      <span v-else><MathText :text="finished ? 'Deze les is afgerond' : lesson.title" /></span>
+      <span v-else>{{ finished ? 'Deze les is afgerond' : 'Voortgang' }}</span>
       <span>{{ state.completed.length }} / {{ steps.length }} afgerond</span>
     </div>
     <div class="fullscreen-progress guided-progress" role="progressbar" aria-label="Afgeronde stappen in deze les" :aria-valuenow="state.completed.length" :aria-valuemax="steps.length" aria-valuemin="0">
@@ -140,7 +152,7 @@ function acceptHelp() {
     </div>
 
     <main ref="body" class="fullscreen-body" :class="{ 'guided-body-wide': wideStep }">
-      <div class="guided-sheet" :class="{ 'guided-sheet-wide': wideStep }">
+      <div class="guided-sheet" :class="{ 'guided-sheet-wide': wideStep, 'guided-sheet-paper': started && bookStep }">
         <p v-if="!storageAvailable" class="guided-notice" role="status">Je browser kan je voortgang niet bewaren. Je kunt verder werken, maar houd dit tabblad open.</p>
 
         <template v-if="!started">
@@ -157,11 +169,11 @@ function acceptHelp() {
             <PhArrowRight aria-hidden="true" :size="22" />
           </button>
           <div v-if="state.completed.length || Object.keys(state.responses).length" class="guided-reset">
-            <button v-if="!resetConfirm" class="btn btn-ghost" @click="resetConfirm = true">Opnieuw beginnen</button>
+            <button v-if="!resetConfirm" ref="resetButton" class="btn btn-ghost" @click="showResetConfirm(true)">Opnieuw beginnen</button>
             <div v-else class="guided-notice">
               <p>Je wist daarmee alle voortgang en antwoorden van deze les in deze browser. Zeker?</p>
               <button class="btn btn-primary" @click="restart">Ja, opnieuw beginnen</button>
-              <button class="btn btn-ghost" @click="resetConfirm = false">Annuleren</button>
+              <button ref="cancelButton" class="btn btn-ghost" @click="showResetConfirm(false)">Annuleren</button>
             </div>
           </div>
         </template>
@@ -170,7 +182,7 @@ function acceptHelp() {
           <div class="guided-step-intro" :class="{ 'guided-step-intro-wide': wideStep }">
             <div class="guided-source">
               <span class="badge" :class="bookStep ? 'badge-paper' : 'badge-digital'">{{ bookStep ? lesson.workLabel || 'Boek / bundel' : 'Digitaal' }}</span>
-              <span><MathText :text="step.source" /></span>
+              <span v-if="step.source"><MathText :text="step.source" /></span>
             </div>
             <h1 ref="heading" tabindex="-1"><MathText :text="step.title" /></h1>
             <p v-if="step.diagnostic" class="guided-small">Kies eerst uit je hoofd. Dit is een opfrissing, geen toets op punten.</p>
@@ -219,11 +231,11 @@ function acceptHelp() {
                   {{ response.last === step.answer ? 'Juist' : step.diagnostic ? 'Even opfrissen' : response.assisted ? 'Met hulp verder' : 'Nog niet juist' }}
                 </strong>
                 <p><MathText :text="questionFeedback(step, response)" /></p>
-                <p v-if="!step.diagnostic && !quizLocked"><MathText :text="lesson.retryAdvice || 'Raadpleeg je boek. Kies daarna opnieuw en controleer je antwoord.'" /></p>
+                <p v-if="!quizLocked && !helpAvailable"><MathText :text="lesson.retryAdvice || 'Kies opnieuw.'" /></p>
               </div>
             </div>
           </form>
-          <div v-if="step.type === 'quiz' && !step.diagnostic && response?.count >= 2 && !quizLocked" class="guided-notice">
+          <div v-if="helpAvailable" class="guided-notice">
             <p><strong>Loop je vast?</strong> Roep je leerkracht erbij en bespreek de vraag. Daarna kun je met hulp verder.</p>
             <label class="guided-help"><input v-model="helpConfirmed" type="checkbox" /> Ik heb deze vraag met mijn leerkracht besproken.</label>
             <button class="btn btn-ghost" :disabled="!helpConfirmed" @click="acceptHelp">Verder met hulp mogelijk maken</button>
@@ -252,7 +264,7 @@ function acceptHelp() {
       <span v-else></span>
       <div class="guided-forward">
         <span v-if="step?.type === 'work' && !workReady" class="guided-small">Maak het boekwerk en vink het aan.</span>
-        <span v-else-if="step?.type === 'quiz' && !ready" class="guided-small">{{ response ? "Probeer opnieuw of vraag hulp." : "Beantwoord eerst de vraag." }}</span>
+        <span v-else-if="step?.type === 'quiz' && !response" class="guided-small">Beantwoord eerst de vraag.</span>
         <button v-if="step" class="btn btn-primary guided-primary" :disabled="!ready" @click="next">
           <MathText :text="step.next || (state.current === steps.length - 1 ? 'Bekijk mijn afronding' : 'Verder')" />
           <PhArrowRight aria-hidden="true" :size="22" />
@@ -264,15 +276,34 @@ function acceptHelp() {
 </template>
 
 <style scoped>
-.guided-shell { height: 100dvh; }
+.guided-shell { height: 100dvh; --radius-control: 0px }
+.guided-shell .btn, .guided-shell summary { min-height: 44px }
+.guided-shell :is(button, summary, a):focus-visible { outline: 3px solid var(--color-digital); outline-offset: 2px }
+.guided-shell .fullscreen-bar {
+  min-height: 58px;
+  padding-block: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border: 0;
+  background: var(--chalkboard);
+  color: var(--chalk);
+}
+.guided-header .fullscreen-title { color: inherit; font: 700 clamp(23px, 2.2vw, 32px)/1.15 var(--abc-marker-font) }
+.guided-header .guided-class { color: var(--chalk-note) }
+.guided-header-actions .btn { min-width: 44px; color: var(--chalk); background: transparent }
+.guided-header-actions .btn:hover { background: var(--abc-marker) }
+.guided-header-actions .btn:focus-visible { outline-color: var(--chalk) }
+.guided-shell .fullscreen-body { min-height: 0; padding: clamp(12px, 2vw, 32px) }
+.guided-shell .fullscreen-foot { border-top: 1px solid var(--color-line) }
 .guided-header { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
 .guided-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .guided-class, .guided-small { color: var(--color-ink-soft); font-size: 1rem; line-height: 1.5; }
-.guided-progress-copy { display: flex; flex-shrink: 0; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 16px 32px; font-size: 1rem; font-weight: 600; background: var(--color-panel); }
-.guided-progress { height: 8px; flex-shrink: 0; border-bottom: 2px solid var(--color-line); }
+.guided-progress-copy { display: flex; flex-shrink: 0; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 6px clamp(16px,2.5vw,32px); font-size: 1rem; font-weight: 600; background: var(--color-panel); }
+.guided-progress { height: 4px; flex-shrink: 0; }
 .guided-body-wide { padding-top: 12px; padding-bottom: 12px; }
-.guided-sheet { max-width: 760px; margin: 0 auto; padding: 16px 0 32px; font-size: 1.25rem; line-height: 1.65; }
-.guided-sheet-wide { max-width: 1240px; padding: 0; font-size: 1rem; line-height: 1.45; }
+.guided-sheet { max-width: 54rem; margin: 0 auto; background: var(--color-panel); border-inline-start: 8px solid var(--color-digital); padding: clamp(16px, 2.4vw, 36px); font-size: clamp(18px, 1.5vw, 24px); line-height: 1.5; }
+.guided-sheet-paper { border-color: var(--color-workbook) }
+.guided-sheet-wide { max-width: 1240px; font-size: 1rem; line-height: 1.45; }
 .guided-step-intro-wide { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--color-line); }
 .guided-sheet-wide h1 { margin: 4px 0 6px; font-size: clamp(1.25rem, 2vw, 1.55rem); }
 .guided-sheet-wide p { margin-bottom: 6px; }
@@ -285,11 +316,11 @@ function acceptHelp() {
 .guided-reference { padding-left: 16px; border-left: 6px solid var(--color-workbook); font-weight: 600; }
 .guided-source { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; font-size: 1.0625rem; font-weight: 600; }
 .guided-source .badge { font-size: 0.8125rem; }
-.guided-notice { margin: 24px 0; padding: 16px 24px; border: 2px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-panel); font-size: 1.0625rem; }
+.guided-notice { margin: 24px 0; padding: 16px 24px; border-inline-start: 3px solid var(--color-digital); background: var(--color-digital-soft); font-size: 1.0625rem; }
 .guided-notice p:last-child { margin-bottom: 0; }
 .guided-question { min-width: 0; margin: 0 0 24px; }
 .guided-question legend { margin-bottom: 24px; font-size: 1.375rem; font-weight: 600; line-height: 1.5; }
-.guided-option { display: flex; gap: 16px; align-items: flex-start; padding: 16px 24px; border-width: 2px; border-style: solid; border-radius: var(--radius-control); margin-bottom: 12px; cursor: pointer; }
+.guided-option { display: flex; gap: 16px; align-items: flex-start; padding: 16px 24px; border-width: 1px; border-style: solid; border-radius: var(--radius-control); margin-bottom: 12px; cursor: pointer; }
 .guided-option input { margin-top: 6px; flex-shrink: 0; }
 .guided-question:disabled .guided-option { cursor: default; }
 .guided-strategy { margin: 24px 0; padding-left: 16px; border-left: 6px solid var(--color-workbook); }
@@ -307,16 +338,17 @@ function acceptHelp() {
 .guided-feedback p { margin: 12px 0 0; }
 .guided-primary { min-height: 48px; padding: 12px 24px; font-size: 1.0625rem; }
 .guided-reset { margin-top: 24px; }
-.guided-support { margin: 24px 0; padding: 16px 24px; border: 2px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-panel); font-size: 1.0625rem; }
-.guided-support summary { cursor: pointer; font-weight: 600; }
-.guided-support p { margin: 16px 0 0; }
+.guided-support { margin: 16px 0; padding: 0 12px; background: var(--color-panel-muted); font-size: 1.0625rem; }
+.guided-support summary { padding-block: 10px; cursor: pointer; font-weight: 600; }
+.guided-support p { margin: 0; padding-bottom: 12px; }
 .guided-links a { display: block; padding: 8px 0; color: var(--color-digital); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
 .guided-footer { justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .guided-forward { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 24px; }
 button:disabled { cursor: not-allowed; background: var(--color-panel-muted); color: var(--color-ink-soft); border: 2px solid var(--color-line); box-shadow: none; }
 @media (max-width: 640px) {
-  .guided-progress-copy { padding: 12px 24px; }
-  .guided-sheet { font-size: 1.125rem; padding-top: 0; }
+  .guided-progress-copy { padding: 4px 12px; font-size: .9rem }
+  .guided-shell .fullscreen-bar, .guided-footer { padding-inline: 12px; gap: 8px }
+  .guided-sheet { font-size: 1.125rem; }
   .guided-header { flex-direction: column; gap: 4px; }
   .guided-fs-btn span { display: none; }
   .guided-class { font-size: 0.875rem; }
@@ -325,5 +357,9 @@ button:disabled { cursor: not-allowed; background: var(--color-panel-muted); col
   .guided-forward { flex: 1; }
   .guided-forward .guided-small { width: 100%; text-align: right; }
   .guided-primary { padding: 12px 16px; }
+}
+@media (max-height: 500px) {
+  .guided-shell { overflow-y: auto }
+  .guided-shell .fullscreen-body { flex: 1 0 auto; overflow: visible }
 }
 </style>

@@ -49,7 +49,7 @@ export const board = {
         options: ['Ja, een half volume geeft altijd dubbele druk.', 'Nee, de temperatuur blijft niet gelijk.'], answerIndex: 1,
         answer: 'De wet van Boyle geldt alleen bij dezelfde temperatuur en hoeveelheid gas. Je kunt uit die wet dus niet besluiten dat de druk precies verdubbelt.',
       },
-      { id: 'terugblik', kind: 'reflection', title: 'Terug naar de doelen', prompt: 'Wijs in je schrift aan waar je de druk verklaart en waar je ze berekent. Geef daarna aan wat al zelfstandig lukt.' },
+      { id: 'terugblik', kind: 'reflection', title: 'Terug naar de doelen' },
     ] },
   ],
 }
@@ -62,7 +62,7 @@ export const lesson = {
   homeDescription: 'Gebruik het model op het scherm. De berekening maak je in je schrift.',
   reference: 'Nodig: schrift en pen.',
   workLabel: 'Schrift', workHeading: 'Je werk in het schrift',
-  retryAdvice: 'Kijk terug naar het model in stap 1. Kies daarna opnieuw en controleer je antwoord.',
+  retryAdvice: 'Kies opnieuw met het model uit stap 1.',
   homeFinished: 'Je uitwerking staat in je schrift.',
   completion: {
     eyebrow: 'Afsluiting', title: 'Hou je uitwerking klaar',
@@ -91,7 +91,7 @@ export const steps = [
     feedbackByOption: ['Als druk én volume halveren, wordt het product vier keer zo klein. Dat kan niet in dit model.', 'Deeltjes bewegen gemiddeld even snel, maar in minder ruimte botsen ze vaker tegen een stukje wand. De druk blijft dus niet gelijk.', null],
   },
   {
-    id: 'toepassing', type: 'work', completion: 'button', section: 'Toepassing', source: 'In je schrift', title: 'Bereken de einddruk',
+    id: 'toepassing', type: 'work', completion: 'button', section: 'Toepassing', title: 'Bereken de einddruk',
     instructions: ['Een cilinder bevat 90 mL gas bij 120 kPa absolute druk. Bij dezelfde temperatuur en hoeveelheid gas gaat het volume naar 60 mL.', 'Voorspel eerst de richting van de drukverandering. Bereken dan de einddruk met eenheid en controleer of ze bij je voorspelling past.'],
     support: [String.raw`Gebruik \(p_2 = p_1 \cdot V_1/V_2\). Beide volumes staan in dezelfde eenheid; de verhouding heeft geen eenheid.`],
     next: 'Gemaakt, verder',

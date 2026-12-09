@@ -498,7 +498,7 @@ function resolveImageUrl(url) {
                 <!-- Voetnavigatie: bediening voor de leerkracht, dus echte
                      schermpunten. Groot genoeg om te raken, klein genoeg om
                      niet met de slide te wedijveren. -->
-                <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-[80] bg-white rounded-control" style="border: 2px solid var(--color-line-strong);">
+                <div class="absolute bottom-5 left-5 flex items-center gap-2 z-[80] bg-white rounded-control" style="border: 2px solid var(--color-line-strong);">
                     <button @click.stop="prevSlide" class="btn-close" :disabled="!canGoBack" aria-label="Vorige slide">
                         <PhCaretLeft class="text-xl" />
                     </button>

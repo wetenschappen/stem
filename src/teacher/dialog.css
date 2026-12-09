@@ -2,18 +2,19 @@
   position: fixed;
   inset: 0;
   margin: auto;
-  max-width: min(520px, calc(100% - 32px));
+  max-width: min(var(--dialog-width, 36rem), calc(100% - 24px));
   width: 100%;
   max-height: calc(100dvh - 32px);
   overflow: auto;
   padding: clamp(16px, 3vw, 28px);
-  border: 2px solid var(--color-line-strong);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 12px 48px rgb(23 37 43 / .16);
   background: var(--color-panel);
   color: var(--color-ink);
   font-size: clamp(16px, 1.35vw, 20px);
 }
 .teacher-dialog::backdrop { background: rgb(23 37 43 / .46) }
-.teacher-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-block-end:16px }
+.teacher-dialog-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-block-end:clamp(16px,2vw,28px) }
 .teacher-dialog h2 { font-size:clamp(23px,3vw,34px); font-weight:650; line-height:1.2 }
 .teacher-dialog .btn { min-height:44px; border-radius:0; font-size:1rem }
 .teacher-dialog .btn-ghost { border:1px solid var(--color-line); color:var(--color-ink) }

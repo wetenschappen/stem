@@ -42,7 +42,7 @@ defineExpose({ open })
 .tool-links a { display:flex; justify-content:space-between; align-items:center; min-height:48px; gap:8px; padding:8px 12px; color:var(--color-digital); background:var(--color-paper); font-weight:650 }
 .tool-links a:hover { text-decoration:underline; text-underline-offset:.18em }
 .tool-links svg { width:20px; height:20px; flex:none }
-.tool-solution { margin-block-start:12px; padding:0 12px; background:var(--color-paper) }
-.tool-solution summary { padding-block:12px; cursor:pointer; font-weight:650 }
+.tool-solution { margin-block-start:12px; padding:0 12px; border-inline-start:3px solid var(--color-digital) }
+.tool-solution summary { min-height:44px; padding-block:12px; cursor:pointer; font-weight:650 }
 .tool-solution p { padding-block-end:12px }
 </style>
