@@ -31,6 +31,15 @@ Nieuwe schermen volgen dezelfde ontwerpprincipes, niet letterlijk de
 ABC-kolommen. Bouw een voorstel naast het bord, niet door het stilzwijgend
 te hertekenen. De referentie voor bord, kopbalk en navigatie samen is `88e6412`.
 
+Gebruik één herkenbaar lijnicoon per kaarttype, vastgelegd in
+`src/abc/AbcBoard.vue`: denkballon voor **Wat weet je nog?**, projectiescherm voor
+presentatie, schrift met potlood voor boek- of schriftwerk, monitor voor het
+leerpad (geen gsm), ticket voor het exitticket en doelwit voor de doelen.
+**Wat weet je nog?** is de vaste instapkaart; op het opdrachtblad staat de
+concrete titel, bijvoorbeeld **Voorspel de druk**. Dezelfde denkballon
+staat naast de situatieschets. Alleen die beschrijving springt in; de
+vraag begint aan dezelfde linkermarge als de titel en de bediening.
+
 ## Vast: de kopbalk
 
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
@@ -42,8 +51,10 @@ ze de terugknop **← ABC-overzicht**.
 Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
-De naamkiezer is een aparte sneltoets, geen primaire knop. De inhoud van de
-presentaties en de leerlingingang van het leerpad veranderen niet mee.
+De naamkiezer is een aparte sneltoets, geen primaire knop. De presentatie
+neemt het scherm over. Het zelfstandige leerpad gebruikt dezelfde donkere
+kopbalkstijl en papierbasis, maar houdt zijn eigen bediening voor pauzeren,
+schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over.
 
 ## Start en leskeuze
 
@@ -59,10 +70,27 @@ behoudt zijn uiterlijk en bediening.
 ## Activiteiten en nieuwe schermen
 
 Het [activiteitenwerkplan](ACTIVITEITEN-WERKPLAN.md) is de ingang voor bestaande
-én toekomstige schermen. Leen de uitlijning, typografische hiërarchie,
-leesbare bediening en mediumkleuren van het lesbord. Gebruik geen vezels onder
-lange leestekst, formules of interactieve inhoud. Toon één hoofdtaak, onderscheid
-actie van terugweg, en behoud herkenbare feedback in tekst. Het bestaande
-presentatiecanvas blijft 16:9 met zijn eigen rood-wit/marineblauwe stijl;
-alleen de bediening eromheen deelt de appstijl. Een nieuw scherm krijgt de
-controles uit het werkplan vóór het als af geldt.
+én toekomstige schermen. **Wissel de inhoud, niet het lesbord.** Kopbalk, terugtab,
+papier met vezels en linkermarge blijven; de activiteit staat rechtstreeks op
+het blad. Gebruik een wit leesvlak alleen als het helpt, bijvoorbeeld voor
+antwoordkeuzes of onthulde feedback. Maak de hoofdvraag in tekst herkenbaar,
+groepeer met witruimte en maak duidelijk wat de volgende actie is.
+
+Herhaal de mediumlabels van de ABC-kaarten niet op het activiteitsscherm als ze
+geen actie verduidelijken. Schrijf bijvoorbeeld wél waar het schriftwerk moet
+gebeuren. Afspraken over denktijd of stemmen die de leerkracht mondeling geeft,
+hoeven niet nog eens op het klassikale bord. Laat antwoordkeuzes wel genummerd.
+Het zelfstandige leerpad geeft één opdracht per scherm en behoudt de opdracht-,
+hulp- en feedbackteksten die leerlingen nodig hebben zonder mondelinge uitleg.
+
+Doelen blijven één venster bovenop het bord. De doelendialoog en de Toolbox
+gebruiken hetzelfde papier, een stifttitel met het vaste icoon en een korte
+streep. Geen tweede donkere kopbalk: zolang het venster open is, vervaagt het
+lesbord en wordt het met een neutrale laag donkerder. Het venster blijft licht.
+Doelen staan onder elkaar met witruimte; hulpmiddelen krijgen herkenbare witte
+klikrijen. De voorbeeldcorrectie begint ingeklapt. De naamkiezer heeft een
+andere rol en blijft ongewijzigd.
+
+Het presentatiecanvas blijft 16:9 met zijn eigen rood-wit/marineblauwe stijl en
+navigatie linksonder. Een nieuw scherm krijgt de controles uit het werkplan
+vóór het als af geldt.

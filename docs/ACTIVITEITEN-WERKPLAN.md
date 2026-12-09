@@ -1,6 +1,8 @@
 # Werkplan: alle STEM-schermen in de stijl van het ABC-lesbord
 
-**Status:** W0 en W1 goedgekeurd. W2–W4 en W6 (exclusief slides) lokaal in proef. **W5 is ingetrokken: verander de presentatiemodal, dia’s en grafiekcomponent niet zonder nieuwe opdracht.** Inventaris op basis
+**Status:** het ABC-overzicht, de kopbalk en de nieuwe instap zijn goedgekeurd.
+Het papier loopt door naar de klassikale activiteiten en het zelfstandige leerpad.
+De twee nieuwe papiervensters (Doelen en Toolbox) zijn lokaal in proef. **W5 is ingetrokken: verander de presentatiemodal, dia’s en grafiekcomponent niet zonder nieuwe opdracht.** Inventaris op basis
 van `88e6412`. Met *actief* bedoelen we bereikbaar via de publieke voorbeeldles
 of haar leerlinglink; met *voorbereid* bedoelen we een ondersteunde variant die
 geen publieke les gebruikt. Dat laatste is geen bewijs dat de variant werkt.
@@ -33,11 +35,12 @@ leerpad en een slide doen verschillend werk.
   `src/style.css` voor leesvlakken, accentkleuren, knoppen en focus. Scope nieuwe
   CSS lokaal. Als je iets deelt, hergebruik wat rol en gedrag deelt; geen
   vervanging van alle generieke `.btn`, `.badge` of `.modal-fullscreen`-regels.
-- Zacht papier met vezels blijft bij de navigatie en het bord. Binnen schermen
-  met opdrachten en dialogen: rustig effen licht, witte leesvlakken, donkere
-  tekst; geen nieuw kader om elk blok. De **drager** bepaalt het accent, niet
-  het vak of de fase: digitaal blauw, presentatie rood, schrift/bundel groen.
-  Juiste of onjuiste feedback krijgt altijd tekst en zo nodig een icoon.
+- Zacht papier met vezels loopt door van de navigatie en het bord naar alle
+  activiteiten en het zelfstandige leerpad. Een dialoog blijft een licht vlak
+  bovenop het bord. Witte vlakken zijn functioneel (bijvoorbeeld keuzes of
+  feedback), geen kader rond de volledige opdracht. De **drager** bepaalt het
+  accent: digitaal blauw, presentatie rood, schrift/bundel groen. Feedback
+  krijgt altijd tekst en zo nodig een icoon.
 - De presentatie heeft een eigen 16:9-canvas met rood, wit en marineblauw.
   Laat dat canvas een presentatie blijven: geen papiervezels, ABC-header,
   logo of appnavigatie *op* de slides. De leerkrachtbediening eromheen volgt
@@ -48,11 +51,11 @@ leerpad en een slide doen verschillend werk.
 | Pakket | Scherm/familie | Bron en ingang | Te bekijken en te behouden |
 | --- | --- | --- | --- |
 | **W0** | Start, leskeuze, ABC-overzicht en kopbalk | `src/navigation/`, `src/abc/AbcBoard.vue`, `BoardHeader.vue`, `board.css`; zie de routes hieronder | Bevroren referenties. Geen herontwerp; alleen vergelijken en regressie testen. |
-| **W1** | Instapticket `recall` en exitticket `exit` | `src/abc/AbcBoard.vue` (`.recall-card`, `.think-bar`, `.choices`, `.feedback`, `.stepnav`), `src/abc/board.css`, `src/lessons/boyle.js`; **Voorspel de druk**, **Beantwoord het exitticket** | Vraag, instructie en belangrijkste actie vóór antwoordfeedback; timer klaar/loopt/pauze/opnul/reset; antwoord verborgen/getoond; antwoordopties op 320 px. Exitticket is klassikaal: geen formulier toevoegen. Digitale strook blijft blauw. |
+| **W1** | Instapticket `recall` en exitticket `exit` | `src/abc/AbcBoard.vue` (`.recall-card`, `.think-bar`, `.choices`, `.feedback`, `.stepnav`), `src/abc/board.css`, `src/lessons/boyle.js`; **Wat weet je nog?** (opdracht **Voorspel de druk**), **Beantwoord het exitticket** | Vraag, instructie en belangrijkste actie vóór antwoordfeedback; timer klaar/loopt/pauze/opnul/reset; antwoord verborgen/getoond; antwoordopties op 320 px. Exitticket is klassikaal: genummerde keuzes, geen formulier en geen mondelinge steminstructie op het bord. |
 | **W2** | Boek-/schriftopdracht `paper`, leerlinglink `guided`, terugblik `reflection` | Zelfde ABC-component; **Teken de twee toestanden**, **Oefen stap voor stap**, **Terug naar de doelen** | Genummerde opdracht en verwijzing naar het schrift; zichtbaar onderscheid tussen openen en kopiëren van leerlinglink; kopieerresultaat en leesbare URL; doelenkaart als snelkoppeling naar dezelfde dialoog als de kopbalk, geen apart terugblikscherm; houd vorige/volgende en terugtab gescheiden. |
-| **W3** | Doelen, Toolbox en naamkiezer | `src/abc/LessonGoals.vue` (doelen én terugblik), doelen-`dialog` in `AbcBoard.vue`; `src/abc/BoardToolbox.vue`; `src/teacher/NamePicker.vue`, `src/teacher/dialog.css`, `src/mount-page.js` | Eén lichte dialoogtaal: titel, sluitknop, witruimte, geen verschillende stapels kaders. Toolbox: GeoGebra, correctie dicht/open, lege staat. Naamkiezer: vergrendeld, fout wachtwoord, naam, volgende trekking, lege lijst alleen als testvariant. Geen zichtbare knop voor de naamkiezer op het bord. |
+| **W3** | Doelen, Toolbox en naamkiezer | `src/abc/LessonGoals.vue` (gedeelde doelendialoog), doelen-`dialog` in `AbcBoard.vue`; `src/abc/BoardToolbox.vue`; `src/teacher/NamePicker.vue`, `src/teacher/dialog.css`, `src/mount-page.js` | Doelen en Toolbox zijn papiervensters met stifttitel, icoon en sluitknop. Doelen onder elkaar; witte hulpmiddelrijen, correctie standaard dicht. Test GeoGebra, uitklappen, heropenen en lege staat. Naamkiezer: vergrendeld, fout wachtwoord, naam, volgende trekking, lege lijst alleen als testvariant. Geen zichtbare knop voor de naamkiezer op het bord. |
 | **W4** | Zelfstandig leerlingpad | `src/guided/GuidedPath.vue`, `src/guided/boyle-main.js`, `src/guided/MathText.vue`, `src/guided/progress.js`, `src/guided/feedback.js`, relevante `.fullscreen-*` en `.ticket-option*` in `src/style.css` | Start/hervat, opslagwaarschuwing, reset en annulering; model, begripsvraag, misvatting en juiste feedback, schriftwerk en open/dichte hulp; pauze, fullscreen, vorige, einde. Varianten zonder actieve data: zie hieronder. Leerlingpad blijft een eigen ingang, geen ABC-balk of klaskeuze inlezen. |
-| **W5** | Presentatiemodal en drie gebruikte layouts | `src/components/modals/PresentationModal.vue`, `src/components/presentation/SlideTitle.vue`, `SlideSteps.vue`, `SlidePredict.vue`, slidegedeelte `src/style.css`; **Verklaar het met het deeltjesmodel** | Geen herontwerp. Behoud de volledige oorspronkelijke versie (`38cb42b`), inclusief bediening en onthullen op de dia. |
+| **W5** | Presentatiemodal en drie gebruikte layouts | `src/components/modals/PresentationModal.vue`, `src/components/presentation/SlideTitle.vue`, `SlideSteps.vue`, `SlidePredict.vue`, slidegedeelte `src/style.css`; **Verklaar het met het deeltjesmodel** | Geen herontwerp. Behoud het bestaande canvas, de onthulbediening op de dia en de navigatie linksonder. |
 | **W6** | Voorbereide varianten en toekomstige schermen | Zie twee lijsten hieronder; `src/components/activities/MathGraphSvg.vue` is alleen een hulprenderer bij bepaalde slides, geen publiek lab op het bord | Geen nieuwe publieke lespagina’s. Per variant vastleggen: lokaal gecontroleerd, te herwerken, of uitgesteld met concrete reden. Niet als goedgekeurd tellen omdat de component compileert. |
 
 ### Voorbereid, niet actief in Boyle
@@ -142,9 +145,12 @@ voeg de vindplaats en bediening toe aan de inventaris en één testbare situatie
 voor fout/lege toestand indien relevant. Een scherm is niet af zonder
 mobiele, toetsenbord- en visuele controle naast de bevroren referentie.
 
-W0 en W1 zijn **goedgekeurd** na beoordeling van de [nulmeting en ticketproef](proef-w0-w1/README.md).
-W2, W3, W4 en W6 (exclusief slides) staan op **in proef**. W5 is **ingetrokken**. De [lokale oplevering per pakket](activiteiten/README.md)
-bevat de beelden, testresultaten, gewijzigde bestanden en grenzen van de controle.
+W0 en de instap van W1 zijn **goedgekeurd**. De klasbladen voor het exitticket
+(W1) en de schriftopdracht en leerlinglink (W2), en de papierstijl van het
+zelfstandige leerpad (W4), delen hetzelfde papier. De doelendialoog en Toolbox
+(W3) zijn **lokaal in proef**. Naamkiezer en presentatie (W5) blijven ongewijzigd.
+De [nulmeting en ticketproef](proef-w0-w1/README.md) en de
+[eerste oplevering per pakket](activiteiten/README.md) documenteren eerdere rondes.
 Werk de voortgang van dit plan bij
 met `gepland`, `in proef`, `goedgekeurd` of `uitgesteld`, met bewijs of reden. Publiceer geen bundel veranderingen vóór de
 afgesproken beoordeling. Documenteer echte beamer- en klastests pas nadat ze

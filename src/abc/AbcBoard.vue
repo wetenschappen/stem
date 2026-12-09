@@ -1,26 +1,30 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
-  PhArrowLeft, PhArrowRight, PhChalkboard, PhDeviceMobile, PhNotePencil,
-  PhQuestion, PhTarget, PhTicket,
+  PhArrowLeft, PhArrowRight, PhMonitor, PhNotePencil,
+  PhProjectorScreen, PhTarget, PhTicket,
 } from '@phosphor-icons/vue'
+import PaperMarker from '../components/PaperMarker.vue'
 import PresentationModal from '../components/modals/PresentationModal.vue'
 import { enterBrowserFullscreen, exitBrowserFullscreen } from '../composables/useBrowserFullscreen.js'
 import MathText from '../guided/MathText.vue'
 import LessonGoals from './LessonGoals.vue'
 import BoardHeader from './BoardHeader.vue'
 import BoardToolbox from './BoardToolbox.vue'
+import BoardDialogHeader from './BoardDialogHeader.vue'
+import ThoughtBubbleIcon from './ThoughtBubbleIcon.vue'
 
 const props = defineProps({ lesson: { type: Object, required: true } })
 const captions = { digital: 'Digitaal', paper: 'Schrift / bundel', presentation: 'Presentatie' }
 const types = {
-  recall: { medium: 'digital', icon: PhQuestion },
-  presentation: { medium: 'presentation', icon: PhChalkboard },
+  recall: { medium: 'digital', icon: ThoughtBubbleIcon, label: 'Wat weet je nog?' },
+  presentation: { medium: 'presentation', icon: PhProjectorScreen },
   paper: { medium: 'paper', icon: PhNotePencil },
-  guided: { medium: 'digital', icon: PhDeviceMobile },
+  guided: { medium: 'digital', icon: PhMonitor },
   exit: { medium: 'digital', icon: PhTicket },
   reflection: { medium: 'paper', icon: PhTarget },
 }
+const cardLabel = card => types[card.kind].label ?? card.title
 const order = computed(() => props.lesson.phases.flatMap(phase => phase.cards))
 const phaseRows = computed(() => 1 + Math.max(0, ...props.lesson.phases.map(phase => phase.cards.length)))
 const stage = ref(null)
@@ -126,7 +130,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="abc-board" :class="{ 'abc-focus': focusView, 'abc-overview': !active }" :inert="presentationOpen">
+  <main class="abc-board lesson-paper" :class="{ 'abc-focus': focusView, 'abc-overview': !active }" :inert="presentationOpen">
     <BoardHeader
       :subject="lesson.subject"
       :in-activity="Boolean(active)"
@@ -140,9 +144,7 @@ onUnmounted(() => {
     <section v-if="!active" class="surface agenda">
       <header class="agenda-heading">
         <h1 ref="heading" tabindex="-1">{{ lesson.title }}</h1>
-        <svg class="marker-rule" viewBox="0 0 112 10" aria-hidden="true" focusable="false">
-          <path d="M2 5.3C29 3.2 71 3.8 108 1.5l2 5.2C75 7 28 8.6 1 8.5Z" fill="currentColor" />
-        </svg>
+        <PaperMarker />
       </header>
       <div class="phases" :style="{ '--phase-rows': phaseRows }">
         <section v-for="item in lesson.phases" :key="item.id" class="phase" :style="{ '--card-count': item.cards.length }">
@@ -155,7 +157,7 @@ onUnmounted(() => {
             :aria-haspopup="card.kind === 'reflection' ? 'dialog' : undefined" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />
             <span class="tile-copy">
-              <strong>{{ card.title }}</strong>
+              <strong>{{ cardLabel(card) }}</strong>
               <span class="tile-foot">{{ captions[types[card.kind].medium] }}</span>
             </span>
           </button>
@@ -163,12 +165,17 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-else :key="active.id" class="surface" :class="{ ticket: isTicket, 'activity-sheet': active.kind !== 'presentation' }">
-      <div :class="['location', `location-${types[active.kind].medium}`]"><b>{{ phase.id }}</b>{{ phase.title }}<span>{{ captions[types[active.kind].medium] }}</span></div>
+    <section v-else :key="active.id" class="surface activity-sheet" :class="{ ticket: isTicket }">
+      <div class="location"><b>{{ phase.id }}</b>{{ phase.title }}</div>
       <h1 ref="heading" tabindex="-1">{{ active.title }}</h1>
+      <PaperMarker />
 
-      <div v-if="isTicket" class="recall-card">
-        <p class="recall-prompt"><MathText :text="active.prompt" /></p>
+      <div v-if="isTicket" class="activity-copy recall-card">
+        <div :class="{ 'activity-with-icon': active.situation }">
+          <component v-if="active.situation" :is="types[active.kind].icon" class="activity-icon situation-icon" aria-hidden="true" focusable="false" />
+          <p v-if="active.situation" class="recall-situation"><MathText :text="active.situation" /></p>
+          <p class="recall-prompt"><MathText :text="active.prompt" /></p>
+        </div>
         <p v-if="active.cue" class="recall-cue">{{ active.cue }}</p>
 
         <div v-if="active.kind === 'recall'" class="think-bar">
@@ -182,7 +189,7 @@ onUnmounted(() => {
             <button v-if="timerStarted" class="btn btn-ghost" @click="resetTimer(); timerToggle.focus()">Reset</button>
           </div>
         </div>
-        <ol v-else class="choices">
+        <ol v-else class="choices" role="list">
           <li v-for="(option, i) in active.options" :key="option" :class="{ 'choice-correct': revealed && i === active.answerIndex }">
             <b aria-hidden="true">{{ i + 1 }}</b>
             <div><MathText :text="option" /><strong v-if="revealed && i === active.answerIndex" class="choice-mark">Juist</strong></div>
@@ -194,11 +201,17 @@ onUnmounted(() => {
         </div>
       </div>
       <button v-else-if="active.kind === 'presentation'" type="button" class="btn btn-primary" @click="presentationOpen = true">Open presentatie</button>
-      <ol v-else-if="active.kind === 'paper'" class="activity-panel paper-panel tasks">
-        <li v-for="instruction in active.instructions" :key="instruction"><MathText :text="instruction" /></li>
-      </ol>
-      <div v-else-if="active.kind === 'guided'" class="activity-panel">
-        <p class="lead">{{ active.prompt }}</p>
+      <div v-else-if="active.kind === 'paper'" class="activity-copy activity-with-icon">
+        <component :is="types.paper.icon" class="activity-icon activity-icon-paper" aria-hidden="true" focusable="false" />
+        <ol class="tasks">
+          <li v-for="instruction in active.instructions" :key="instruction"><MathText :text="instruction" /></li>
+        </ol>
+      </div>
+      <div v-else-if="active.kind === 'guided'" class="activity-copy">
+        <div class="activity-with-icon">
+          <component :is="types.guided.icon" class="activity-icon" aria-hidden="true" focusable="false" />
+          <p class="path-prompt">{{ active.prompt }}</p>
+        </div>
         <div class="actions">
           <a class="btn btn-primary" :href="pathUrl" target="_blank" rel="noopener noreferrer">Open leerpad (nieuw tabblad)</a>
           <button class="btn btn-ghost" @click="copyPath">Kopieer leerlinglink</button>
@@ -208,13 +221,14 @@ onUnmounted(() => {
       </div>
 
       <nav class="stepnav" aria-label="Lesbediening">
-        <button class="btn btn-ghost" @click="go(order[index - 1], false)"><PhArrowLeft aria-hidden="true" /> Terug</button>
-        <button class="btn" :class="(isTicket && !revealed) || active.kind === 'guided' ? 'btn-ghost' : 'btn-primary'" @click="go(next)">{{ next?.title ?? 'Naar overzicht' }} <PhArrowRight aria-hidden="true" /></button>
+        <button v-if="index > 0" class="btn btn-ghost" @click="go(order[index - 1], false)"><PhArrowLeft aria-hidden="true" /> Terug</button>
+        <button class="btn" :class="(isTicket && !revealed) || active.kind === 'guided' ? 'btn-ghost' : 'btn-primary'" @click="go(next)">{{ next ? cardLabel(next) : 'Naar overzicht' }} <PhArrowRight aria-hidden="true" /></button>
       </nav>
     </section>
 
-    <dialog ref="goalDialog" class="teacher-dialog board-goals-dialog" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
-      <div class="teacher-dialog-head"><h2 id="goals-title">Onze lesdoelen</h2><button class="btn btn-ghost" autofocus @click="goalDialog.close()">Sluit doelen</button></div>
+    <dialog ref="goalDialog" class="teacher-dialog board-dialog board-goals-dialog lesson-paper" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
+      <BoardDialogHeader title="Onze lesdoelen" title-id="goals-title" :icon="types.reflection.icon"
+        close-label="Sluit doelen" @close="goalDialog.close()" />
       <LessonGoals :objectives="lesson.objectives" />
     </dialog>
     <BoardToolbox ref="toolbox" :tools="lesson.tools" />

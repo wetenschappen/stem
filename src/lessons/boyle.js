@@ -20,8 +20,8 @@ export const board = {
     { id: 'A', title: 'Instap', time: '5 min', cards: [
       {
         id: 'voorspel', kind: 'recall', title: 'Voorspel de druk', thinkSeconds: 40,
-        prompt: 'Een afgesloten hoeveelheid gas krijgt half zoveel ruimte. De temperatuur blijft gelijk. Wat verwacht je voor de druk?',
-        cue: 'Denk eerst zelf. Leg daarna je voorspelling uit met botsingen tegen de wand.',
+        situation: 'Een afgesloten hoeveelheid gas krijgt half zoveel ruimte. De temperatuur blijft gelijk.',
+        prompt: 'Wat verwacht je voor de druk?',
         answer: 'De absolute druk verdubbelt in het ideale gasmodel. Evenveel deeltjes bewegen gemiddeld even snel in minder ruimte en botsen vaker per seconde tegen een stukje wand.',
       },
       { id: 'uitleg', kind: 'presentation', title: 'Verklaar het met het deeltjesmodel', slides: [
@@ -44,8 +44,8 @@ export const board = {
     { id: 'C', title: 'Afsluiting', time: '5 min', cards: [
       {
         id: 'exit', kind: 'exit', title: 'Beantwoord het exitticket',
-        prompt: 'Het volume halveert, maar het gas warmt ook op. Kun je nu uit de wet van Boyle besluiten dat de druk precies verdubbelt?',
-        cue: 'Kies voor jezelf. Toon op teken het nummer van je antwoord met je vingers.',
+        situation: 'Het volume halveert, maar het gas warmt ook op.',
+        prompt: 'Kun je nu uit de wet van Boyle besluiten dat de druk precies verdubbelt?',
         options: ['Ja, een half volume geeft altijd dubbele druk.', 'Nee, de temperatuur blijft niet gelijk.'], answerIndex: 1,
         answer: 'De wet van Boyle geldt alleen bij dezelfde temperatuur en hoeveelheid gas. Je kunt uit die wet dus niet besluiten dat de druk precies verdubbelt.',
       },
@@ -75,7 +75,7 @@ export const lesson = {
 export const STORAGE_KEY = `stem:leerpad:${lesson.id}`
 export const steps = [
   {
-    id: 'model', type: 'read', activity: 'model', section: 'Model', source: 'Model op het scherm', title: 'Zoek wat gelijk blijft',
+    id: 'model', type: 'read', activity: 'model', section: 'Model', title: 'Zoek wat gelijk blijft',
     instructions: [
       String.raw`Bij dezelfde temperatuur en hoeveelheid ideaal gas geldt \(p_1 V_1 = p_2 V_2\). Daarbij is \(p\) de absolute druk.`,
       'Vóór: 60 mL en 100 kPa. Na: 30 mL. Voorspel zonder te rekenen: wordt de druk kleiner, gelijk of groter?',
@@ -83,7 +83,7 @@ export const steps = [
     next: 'Naar de begripsvraag',
   },
   {
-    id: 'begrip', type: 'quiz', section: 'Begrip', source: 'Begripsvraag', title: 'Koppel je voorspelling aan het model',
+    id: 'begrip', type: 'quiz', section: 'Begrip', title: 'Koppel je voorspelling aan het model',
     question: 'Het volume halveert. Er ontsnapt geen gas en de temperatuur blijft gelijk. Hoe verandert de absolute druk?',
     options: ['Ze halveert.', 'Ze blijft gelijk.', 'Ze verdubbelt.'], answer: 2, final: true,
     correct: 'Juist: half zoveel volume vraagt een dubbel zo grote druk om hetzelfde product te houden.',

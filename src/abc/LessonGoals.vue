@@ -13,7 +13,8 @@ defineProps({ objectives: { type: Array, required: true } })
 </template>
 
 <style scoped>
-.goal-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:16px; margin-block:16px }
-.goal-card { background:var(--color-panel); display:grid; align-content:start; gap:8px; font-size:clamp(17px,1.4vw,23px) }
-.goal-card h3 { font-weight:700; font-size:1.15em }
+.goal-list { display: grid; gap: clamp(20px, 2.2vw, 28px) }
+.goal-card { display: grid; gap: 6px; font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45 }
+.goal-card h3 { font-weight: 700; font-size: 1.18em; line-height: 1.25 }
+.goal-card p { max-width: 62ch; text-wrap: pretty }
 </style>

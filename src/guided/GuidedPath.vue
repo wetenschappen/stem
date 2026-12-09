@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { PhArrowLeft, PhArrowRight, PhArrowsIn, PhArrowsOut, PhCheckCircle, PhPause, PhXCircle } from '@phosphor-icons/vue'
 import { enterBrowserFullscreen, exitBrowserFullscreen } from '../composables/useBrowserFullscreen.js'
 import '../paper-theme.css'
+import PaperMarker from '../components/PaperMarker.vue'
 import { createProgressSystem } from './progress.js'
 import MathText from './MathText.vue'
 import { questionFeedback } from './feedback.js'
@@ -126,7 +127,7 @@ function acceptHelp() {
 </script>
 
 <template>
-  <div class="modal-fullscreen guided-shell" @keydown.esc="started && pause()">
+  <div class="modal-fullscreen guided-shell lesson-paper" @keydown.esc="started && pause()">
     <header class="fullscreen-bar">
       <div class="guided-header">
         <strong class="fullscreen-title"><MathText :text="lesson.headerTitle" /></strong>
@@ -152,12 +153,13 @@ function acceptHelp() {
     </div>
 
     <main ref="body" class="fullscreen-body" :class="{ 'guided-body-wide': wideStep }">
-      <div class="guided-sheet" :class="{ 'guided-sheet-wide': wideStep, 'guided-sheet-paper': started && bookStep }">
+      <div class="guided-sheet" :class="{ 'guided-sheet-wide': wideStep }">
         <p v-if="!storageAvailable" class="guided-notice" role="status">Je browser kan je voortgang niet bewaren. Je kunt verder werken, maar houd dit tabblad open.</p>
 
         <template v-if="!started">
           <p class="eyebrow"><MathText :text="lesson.subtitle" /></p>
           <h1 ref="heading" tabindex="-1"><MathText :text="finished ? lesson.finishedTitle || 'Deze les is klaar' : 'Stap voor stap aan de slag'" /></h1>
+          <PaperMarker />
           <p class="guided-lead"><MathText :text="lesson.title" /></p>
           <p><MathText :text="lesson.homeDescription" /></p>
           <p class="guided-reference"><MathText :text="lesson.reference" /><br /><MathText :text="lesson.duration" /></p>
@@ -180,11 +182,12 @@ function acceptHelp() {
 
         <template v-else-if="step">
           <div class="guided-step-intro" :class="{ 'guided-step-intro-wide': wideStep }">
-            <div class="guided-source">
-              <span class="badge" :class="bookStep ? 'badge-paper' : 'badge-digital'">{{ bookStep ? lesson.workLabel || 'Boek / bundel' : 'Digitaal' }}</span>
+            <div v-if="bookStep || step.source" class="guided-source">
+              <span v-if="bookStep" class="guided-medium">{{ lesson.workLabel || 'Boek / bundel' }}</span>
               <span v-if="step.source"><MathText :text="step.source" /></span>
             </div>
             <h1 ref="heading" tabindex="-1"><MathText :text="step.title" /></h1>
+            <PaperMarker />
             <p v-if="step.diagnostic" class="guided-small">Kies eerst uit je hoofd. Dit is een opfrissing, geen toets op punten.</p>
             <template v-if="step.type !== 'quiz'">
               <p v-for="instruction in step.instructions" :key="instruction"><MathText :text="instruction" /></p>
@@ -245,6 +248,7 @@ function acceptHelp() {
         <template v-else>
           <p class="eyebrow"><MathText :text="lesson.completion.eyebrow" /></p>
           <h1 ref="heading" tabindex="-1"><MathText :text="lesson.completion.title" /></h1>
+          <PaperMarker />
           <p><MathText :text="lesson.completion.intro" /></p>
           <h2><MathText :text="lesson.workHeading || 'Je boekwerk'" /></h2>
           <p><MathText :text="lesson.completion.work" /></p>
@@ -276,12 +280,17 @@ function acceptHelp() {
 </template>
 
 <style scoped>
-.guided-shell { height: 100dvh; --radius-control: 0px }
+.guided-shell {
+  height: 100dvh;
+  width: 100%;
+  --radius-control: 0px;
+  --guided-inset: max(var(--abc-inset), calc((100% - 1440px) / 2 + var(--abc-inset)));
+}
 .guided-shell .btn, .guided-shell summary { min-height: 44px }
 .guided-shell :is(button, summary, a):focus-visible { outline: 3px solid var(--color-digital); outline-offset: 2px }
 .guided-shell .fullscreen-bar {
-  min-height: 58px;
-  padding-block: 6px;
+  min-height: 62px;
+  padding: 6px var(--guided-inset);
   flex-wrap: wrap;
   justify-content: space-between;
   border: 0;
@@ -290,37 +299,45 @@ function acceptHelp() {
 }
 .guided-header .fullscreen-title { color: inherit; font: 700 clamp(23px, 2.2vw, 32px)/1.15 var(--abc-marker-font) }
 .guided-header .guided-class { color: var(--chalk-note) }
-.guided-header-actions .btn { min-width: 44px; color: var(--chalk); background: transparent }
-.guided-header-actions .btn:hover { background: var(--abc-marker) }
+.guided-header-actions .btn { min-width: 44px; color: var(--chalk); background: #30483e }
+.guided-header-actions .btn:hover { background: #3c594c }
 .guided-header-actions .btn:focus-visible { outline-color: var(--chalk) }
-.guided-shell .fullscreen-body { min-height: 0; padding: clamp(12px, 2vw, 32px) }
-.guided-shell .fullscreen-foot { border-top: 1px solid var(--color-line) }
+.guided-shell .fullscreen-body { min-height: 0; padding: clamp(18px, 2.4vw, 36px) var(--guided-inset) }
+.guided-shell .fullscreen-foot { border-top: 1px solid var(--abc-rule); background: transparent }
+.guided-footer .btn-ghost, .guided-reset .btn-ghost { background: var(--color-panel); border: 1px solid var(--color-line) }
 .guided-header { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
 .guided-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .guided-class, .guided-small { color: var(--color-ink-soft); font-size: 1rem; line-height: 1.5; }
-.guided-progress-copy { display: flex; flex-shrink: 0; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 6px clamp(16px,2.5vw,32px); font-size: 1rem; font-weight: 600; background: var(--color-panel); }
-.guided-progress { height: 4px; flex-shrink: 0; }
-.guided-body-wide { padding-top: 12px; padding-bottom: 12px; }
-.guided-sheet { max-width: 54rem; margin: 0 auto; background: var(--color-panel); border-inline-start: 8px solid var(--color-digital); padding: clamp(16px, 2.4vw, 36px); font-size: clamp(18px, 1.5vw, 24px); line-height: 1.5; }
-.guided-sheet-paper { border-color: var(--color-workbook) }
+.guided-progress-copy { display: flex; flex-shrink: 0; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 8px var(--guided-inset); font-size: 1rem; font-weight: 600; }
+.guided-progress { height: 4px; flex-shrink: 0; margin-inline: var(--guided-inset); }
+.guided-shell .guided-body-wide { padding-block: 12px }
+.guided-sheet { max-width: 52rem; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.5; }
 .guided-sheet-wide { max-width: 1240px; font-size: 1rem; line-height: 1.45; }
-.guided-step-intro-wide { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--color-line); }
-.guided-sheet-wide h1 { margin: 4px 0 6px; font-size: clamp(1.25rem, 2vw, 1.55rem); }
-.guided-sheet-wide p { margin-bottom: 6px; }
-.guided-step-intro-wide p:last-child { margin-bottom: 0; }
-.guided-sheet h1 { margin: 16px 0 24px; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; }
+.guided-step-intro-wide { margin-bottom: 10px; }
+.guided-sheet h1 {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--abc-marker);
+  font: 700 clamp(30px, 3.5vw, 52px)/1.18 var(--abc-marker-font);
+  text-wrap: balance;
+}
+.guided-sheet .marker-rule { margin-block-end: clamp(18px, 2vw, 24px) }
+.guided-sheet-wide h1 { font-size: clamp(24px, 2vw, 32px) }
+.guided-sheet-wide .marker-rule { margin-block-end: 12px }
+.guided-sheet-wide .guided-step-intro p { margin-bottom: 8px }
 .guided-sheet h1:focus { outline: none; box-shadow: none; }
 .guided-sheet h2 { margin: 32px 0 8px; font-size: 1.5rem; font-weight: 600; }
-.guided-sheet p { margin-bottom: 24px; }
+.guided-sheet p { margin-bottom: 18px; text-wrap: pretty }
+.guided-sheet .eyebrow { margin-bottom: 6px }
 .guided-lead { font-weight: 600; font-size: 1.5rem; }
-.guided-reference { padding-left: 16px; border-left: 6px solid var(--color-workbook); font-weight: 600; }
-.guided-source { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; font-size: 1.0625rem; font-weight: 600; }
-.guided-source .badge { font-size: 0.8125rem; }
+.guided-reference { font-weight: 600; }
+.guided-source { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-block-end: 6px; font-size: 1rem; font-weight: 600; }
+.guided-medium { color: var(--color-workbook) }
 .guided-notice { margin: 24px 0; padding: 16px 24px; border-inline-start: 3px solid var(--color-digital); background: var(--color-digital-soft); font-size: 1.0625rem; }
 .guided-notice p:last-child { margin-bottom: 0; }
-.guided-question { min-width: 0; margin: 0 0 24px; }
-.guided-question legend { margin-bottom: 24px; font-size: 1.375rem; font-weight: 600; line-height: 1.5; }
-.guided-option { display: flex; gap: 16px; align-items: flex-start; padding: 16px 24px; border-width: 1px; border-style: solid; border-radius: var(--radius-control); margin-bottom: 12px; cursor: pointer; }
+.guided-question { min-width: 0; margin: 0 0 16px }
+.guided-question legend { margin-bottom: 16px; font-size: 1.375rem; font-weight: 650; line-height: 1.4 }
+.guided-option { display: flex; gap: 16px; align-items: flex-start; padding: 12px 24px; border-width: 1px; border-style: solid; border-radius: var(--radius-control); margin-bottom: 8px; cursor: pointer; }
 .guided-option input { margin-top: 6px; flex-shrink: 0; }
 .guided-question:disabled .guided-option { cursor: default; }
 .guided-strategy { margin: 24px 0; padding-left: 16px; border-left: 6px solid var(--color-workbook); }
@@ -342,17 +359,16 @@ function acceptHelp() {
 .guided-support summary { padding-block: 10px; cursor: pointer; font-weight: 600; }
 .guided-support p { margin: 0; padding-bottom: 12px; }
 .guided-links a { display: block; padding: 8px 0; color: var(--color-digital); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
-.guided-footer { justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.guided-footer { justify-content: space-between; gap: 16px; padding: 12px var(--guided-inset) max(12px, env(safe-area-inset-bottom)); }
 .guided-forward { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 24px; }
 button:disabled { cursor: not-allowed; background: var(--color-panel-muted); color: var(--color-ink-soft); border: 2px solid var(--color-line); box-shadow: none; }
 @media (max-width: 640px) {
-  .guided-progress-copy { padding: 4px 12px; font-size: .9rem }
-  .guided-shell .fullscreen-bar, .guided-footer { padding-inline: 12px; gap: 8px }
-  .guided-sheet { font-size: 1.125rem; }
+  .guided-progress-copy { padding-block: 6px; font-size: .9rem }
+  .guided-shell .fullscreen-bar, .guided-footer { gap: 8px }
   .guided-header { flex-direction: column; gap: 4px; }
   .guided-fs-btn span { display: none; }
   .guided-class { font-size: 0.875rem; }
-  .guided-option { padding: 16px; }
+  .guided-option { padding-inline: 16px }
   .guided-footer { align-items: stretch; }
   .guided-forward { flex: 1; }
   .guided-forward .guided-small { width: 100%; text-align: right; }

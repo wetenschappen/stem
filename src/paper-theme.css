@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-/* Eén papier, stift en kopbalkpalet voor de leskeuze en het lesbord. */
+/* Papier, stift en kopbalkpalet voor navigatie, lesbord en leerpad. */
 :root {
   --abc-inset: clamp(16px, 3.5vw, 52px);
   --abc-sheet: #edf5e6;
@@ -20,4 +20,9 @@
   --tab-paper: #d6e3d1;
   --tab-hover: #e2ecde;
   --tab-cut: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+}
+
+.lesson-paper {
+  background-color: var(--abc-sheet);
+  background-image: var(--abc-fibres);
 }

@@ -211,12 +211,24 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     })()`), `Kaarten blijven per rij uitgelijnd bij ${width} px`)
     if ([390, 768, 1024, 1280].includes(width)) await screenshot(`01-ABC-overzicht-${width}`)
   }
+  const sameModalPaper = selector => evaluate(`(() => {
+    const board = getComputedStyle(document.querySelector('.abc-board'))
+    const dialog = getComputedStyle(document.querySelector(${JSON.stringify(selector)}))
+    return dialog.backgroundColor === board.backgroundColor && dialog.backgroundImage === board.backgroundImage
+      && dialog.backgroundImage !== 'none'
+  })()`)
   await evaluate("document.querySelector('.board-tools button').focus()")
   await press('Enter', 13)
   assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit doelen')
   await press('n', 78)
   await press('Escape', 27)
   assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit doelen')
+  assert.ok(await sameModalPaper('.board-goals-dialog:modal'))
+  assert.ok(await evaluate(`(() => {
+    const goals = [...document.querySelectorAll('.goal-card')]
+    return goals.length > 1 && goals.every(item => getComputedStyle(item).backgroundColor === 'rgba(0, 0, 0, 0)')
+      && goals[1].getBoundingClientRect().top > goals[0].getBoundingClientRect().bottom
+  })()`), 'Doelen staan als twee tekstgroepen op het papier')
   await reviewImages('W3-doelen')
   const goals = await text('dialog[open] .goal-list')
   assert.match(goals, /Zo toon ik het/)
@@ -229,8 +241,11 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.ok(await evaluate('!!document.querySelector(".agenda")'))
   await press('Escape', 27)
   assert.equal(await evaluate('document.activeElement.id'), 'abc-card-terugblik')
-  await click('Toolbox')
-  assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), true)
+  await evaluate("[...document.querySelectorAll('.board-tools button')].find(button => button.innerText === 'Toolbox').focus()")
+  await press('Enter', 13)
+  assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox')
+  assert.ok(await sameModalPaper('.toolbox-dialog:modal'))
+  assert.equal(await evaluate('document.querySelector(".tool-solution").open'), false)
   assert.equal(await evaluate('document.querySelector(".toolbox-dialog a").href'), 'https://www.geogebra.org/graphing')
   await reviewImages('W3-toolbox')
   await hit('.tool-solution summary')
@@ -238,7 +253,12 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   assert.ok(await evaluate('document.querySelector(".tool-solution[open] math")'))
   await key('Escape')
   assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), false)
+  assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox')
+  await press('Enter', 13)
+  assert.equal(await evaluate('document.querySelector(".tool-solution").open'), false, 'De correctie begint bij heropenen weer dicht')
+  await click('Sluit toolbox')
   await visiblePicker()
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.name-picker:modal')).backgroundImage`), 'none')
   await reviewImages('W3-naamkiezer')
   await enterPassword('verkeerd')
   await click('Ontgrendel naamkiezer')
@@ -251,8 +271,27 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
   await key('Escape')
   assert.equal(await pickerOpen(), false)
 
+  const boardPaper = () => evaluate(`(() => {
+    const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector('.abc-board'))
+    return { backgroundColor, backgroundImage }
+  })()`)
+  const overviewPaper = await boardPaper()
+  assert.equal(await text('#abc-card-voorspel .tile-foot'), 'Digitaal')
+  assert.equal(await text('#abc-card-voorspel .tile-copy strong'), 'Wat weet je nog?')
+  const cardIcon = await evaluate("document.querySelector('#abc-card-voorspel .tile-symbol').innerHTML")
+  await evaluate("window.proefKopbalk = document.querySelector('.toolbar')")
   await hit('.phase:first-child .tile')
+  assert.deepEqual(await boardPaper(), overviewPaper, 'De instap houdt hetzelfde papier en dezelfde vezels')
+  assert.ok(await evaluate(`window.proefKopbalk === document.querySelector('.toolbar') && !document.querySelector('.phases')`))
   assert.equal(await text('.board-back span'), 'ABC-overzicht')
+  assert.equal((await text('.activity-sheet .location')).replace(/\s+/g, ' '), 'A Instap')
+  assert.equal(await text('.activity-sheet h1'), 'Voorspel de druk')
+  assert.match(await text('.recall-situation'), /De temperatuur blijft gelijk/)
+  assert.equal(await text('.recall-prompt'), 'Wat verwacht je voor de druk?')
+  assert.equal(await evaluate(`document.querySelector('.activity-with-icon .situation-icon[aria-hidden=true]').innerHTML`), cardIcon)
+  assert.ok(await evaluate(`document.querySelector('.situation-icon').nextElementSibling.matches('.recall-situation')`))
+  assert.equal(await evaluate(`document.querySelector('.recall-prompt svg') === null`), true)
+  assert.equal(await evaluate(`document.querySelector('.activity-sheet .recall-cue') === null`), true)
   assert.deepEqual(await paperTabStyle(), normalPaperTab, 'De terugknop behoudt kleur en vorm van de papiertab')
   assert.equal(await evaluate(`!!document.querySelector('.board-current')`), false)
   for (const [width, height] of [[1280, 720], [641, 768], [640, 768], [481, 768], [480, 768], [390, 844], [320, 700]]) {
@@ -270,7 +309,20 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     })()`), `Terugweg en vaknaam overlappen de bediening niet bij ${width} px`)
     if ([1280, 390, 320].includes(width)) await screenshot(`04-activiteit-${width}`)
   }
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.abc-board')).backgroundImage`), 'none')
+  assert.ok(await evaluate(`(() => {
+    const content = document.querySelector('.recall-card')
+    const prompt = content.querySelector('.recall-prompt')
+    const situation = content.querySelector('.recall-situation')
+    const icon = content.querySelector('.situation-icon')
+    const title = document.querySelector('.activity-sheet h1')
+    const subject = document.querySelector('.board-subject')
+    const style = getComputedStyle(content)
+    return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderInlineStartWidth === '0px'
+      && title.getBoundingClientRect().left === subject.getBoundingClientRect().left
+      && icon.getBoundingClientRect().left === title.getBoundingClientRect().left
+      && prompt.getBoundingClientRect().left === title.getBoundingClientRect().left
+      && situation.getBoundingClientRect().left >= icon.getBoundingClientRect().right
+  })()`), 'Vraag en icoon staan in de linkermarge; alleen de situatie springt in')
   await visiblePicker()
   assert.ok(![firstName, secondName].includes(await unlockPicker()), 'Dezelfde trekking loopt door binnen het lesbord')
   await hit('.name-picker [aria-label="Sluit naamkiezer"]')
@@ -342,21 +394,28 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
     await hit('.toolbar [aria-label="Schermvullend"]')
   }
   await click('Teken de twee toestanden')
+  assert.deepEqual(await boardPaper(), overviewPaper)
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.tasks')).listStyleType`), 'decimal')
   await reviewImages('W2-schrift', true)
   assert.match(await text('.tasks'), /je schrift/)
   await click('Oefen stap voor stap')
+  assert.deepEqual(await boardPaper(), overviewPaper)
+  assert.ok(await evaluate(`document.querySelector('.actions a.btn-primary') && document.querySelector('.actions button.btn-ghost')`))
   await reviewImages('W2-leerlinglink', true)
   const path = await evaluate('document.querySelector(".surface a[target=_blank]").href')
   assert.equal(path, origin + 'leerpaden/boyle/')
   await command('Browser.grantPermissions', { origin: new URL(origin).origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] })
   await click('Kopieer leerlinglink')
-  assert.equal(await text('.activity-panel [role=status]'), 'Leerlinglink gekopieerd.')
+  assert.equal(await text('.activity-copy [role=status]'), 'Leerlinglink gekopieerd.')
   assert.equal(await evaluate('navigator.clipboard.readText()'), path)
   await evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })")
   await click('Kopieer leerlinglink')
-  assert.match(await text('.activity-panel [role=status]'), /Kopiëren lukte niet/)
+  assert.match(await text('.activity-copy [role=status]'), /Kopiëren lukte niet/)
   await evaluate("delete navigator.clipboard")
   await click('Beantwoord het exitticket')
+  assert.deepEqual(await boardPaper(), overviewPaper)
+  assert.equal(await evaluate(`document.querySelector('.ticket .recall-cue, .ticket input') === null`), true)
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.choices li > b')].map(e => e.textContent.trim())`), ['1', '2'])
   await ticketImages('exit')
   assert.equal(await evaluate('!!document.querySelector(".choice-correct")'), false)
   await click('Toon antwoord')
@@ -369,6 +428,15 @@ await runBrowser('stem-demo', async ({ origin, command, evaluate, action, click,
 
   await resize(320, 700)
   await visit('leerpaden/boyle/')
+  const pathPaper = await evaluate(`(() => {
+    const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector('.guided-shell'))
+    return { backgroundColor, backgroundImage }
+  })()`)
+  assert.equal(pathPaper.backgroundColor, overviewPaper.backgroundColor)
+  // Vite kan dezelfde kleine vezelasset bij afzonderlijke ingangen anders adresseren.
+  assert.notEqual(pathPaper.backgroundImage, 'none')
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.guided-sheet')).backgroundColor`), 'rgba(0, 0, 0, 0)')
+  assert.equal(await evaluate(`!!document.querySelector('.board-tools')`), false)
   await reviewImages('W4-start')
   await resize(320, 410)
   await click('Start het leerpad')
