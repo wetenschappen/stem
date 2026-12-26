@@ -299,8 +299,8 @@ function acceptHelp() {
 }
 .guided-header .fullscreen-title { color: inherit; font: 700 clamp(23px, 2.2vw, 32px)/1.15 var(--abc-marker-font) }
 .guided-header .guided-class { color: var(--chalk-note) }
-.guided-header-actions .btn { min-width: 44px; color: var(--chalk); background: #30483e }
-.guided-header-actions .btn:hover { background: #3c594c }
+.guided-header-actions .btn { min-width: 44px; color: var(--chalk); background: var(--tool-surface) }
+.guided-header-actions .btn:hover { background: var(--tool-active) }
 .guided-header-actions .btn:focus-visible { outline-color: var(--chalk) }
 .guided-shell .fullscreen-body { min-height: 0; padding: clamp(18px, 2.4vw, 36px) var(--guided-inset) }
 .guided-shell .fullscreen-foot { border-top: 1px solid var(--abc-rule); background: transparent }

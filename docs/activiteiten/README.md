@@ -1,10 +1,10 @@
 # Lokale oplevering W2–W6
 
-De [ticketproef](../proef-w0-w1/README.md) is goedgekeurd. W2–W4 en de leerpad- en dialoogvarianten van W6 staan klaar voor beoordeling. In de beeldtabellen staan de PNG’s op 390 × 844 en 1280 × 720. De vóór-beelden zijn vastgelegd met de goedgekeurde ticketversie. Een streepje geeft aan dat die extra toestand alleen bij de oplevering is vastgelegd.
+De [derde bordproef](../bordproef/README.md) bundelt de nieuwste beelden van het lesbord en de klassikale activiteiten. De tabellen hieronder tonen de schermen op 390 en 1280 px breed. De vóór-beelden horen bij de [eerste ticketproef](../proef-w0-w1/README.md). Een streepje geeft aan dat die extra toestand alleen bij de oplevering is vastgelegd.
 
 ## W2 · Schriftopdracht, leerlinglink en terugblik
 
-De schriftopdracht en leerlinglink gebruiken de faseletter en leesbreedte van het ticket. De genummerde schriftinstructies krijgen een groene mediumstrook. De leerlinglink krijgt een blauwe strook, een primaire openknop, een kopieerknop en een selecteerbaar adres. De kaart **Terug naar de doelen** opent rechtstreeks het doelenvenster uit de kopbalk.
+De fase staat in de kopbalk. Op het papier staat de opdracht groot boven de stappen. Bij het schriftwerk stuurt de nummering de volgorde; bij het leerpad blijven openen, kopiëren en het selecteerbare adres afzonderlijk herkenbaar. De kaart **Terug naar de doelen** opent rechtstreeks het doelenvenster uit de kopbalk.
 
 Vanuit de les zijn alle drie de kaarten en hun vervolgactie doorlopen. De linkbestemming, de naar het klembord gekopieerde URL en de handmatige terugval bij een geweigerd klembord zijn gecontroleerd. Ook vanuit het exitticket opent dezelfde dialoog; sluiten brengt de focus terug naar de doelenkaart op het bord.
 
@@ -17,9 +17,11 @@ Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`.
 
 ## W3 · Doelen, Toolbox en naamkiezer
 
-De drie dialogen delen uitlijning, bediening en achtergrond. De doelen staan als tekstgroepen op het leesvlak. De correctie opent in de Toolbox en heeft een eigen samenvattingsknop.
+Doelen en Toolbox delen de stiftkop, het icoon en de onderstreepte sluitknop. Doelen vult het scherm met een smalle wazige rand rond het papier. De drie doelen passen samen in beeld. Leerlingen lezen bij de start wat ze zullen leren en kunnen achteraf in hun tekening, voorspelling en berekening aanwijzen wat al lukt. Focus start op de kop, Tab gaat naar **Sluit doelen** en Escape brengt de focus terug naar de oproepknop of de terugblikkaart.
 
-Tab, Enter, N en Escape doorlopen de dialooglagen. Na de naamkiezer keert de focus terug naar de doelen en daarna naar de oproepknop. De suite controleert GeoGebra als linkbestemming, de uitgeklapte correctie met MathML, de vergrendelde naamkiezer, een fout wachtwoord en opeenvolgende trekkingen. De lokale fixture controleert de lege Toolbox, de lege namenlijst en typen in een tekstveld.
+De Toolbox blijft compact en gecentreerd (maximaal circa 36rem). Drie uitklaprijen geven hulp bij de tekening, de grafiek in GeoGebra en de berekening. Bij het openen zijn de drie rijen dicht. Formules gebruiken MathML. Op een kort scherm kan de inhoud onder de vaste kop scrollen. Focus start op **Sluit toolbox** en keert na sluiten terug naar de Toolbox-knop. De naamkiezer blijft een afzonderlijke dialoog.
+
+Tab, Enter, N en Escape doorlopen de dialooglagen. Vanuit doelen opent N de naamkiezer; Escape daaruit keert terug naar de doelen-sluitknop, daarna naar de oorspronkelijke oproepknop of terugblikkaart. De suite controleert 320×410, 390×844, 1280×720 en 1920×1080, 200% page scale, leesmaten/contrast, GeoGebra, de correctie met MathML en de focusroutes. Ook de vergrendelde naamkiezer, een fout wachtwoord, opeenvolgende trekkingen en de lege Toolbox/namenlijst blijven gecontroleerd.
 
 Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/abc/LessonGoals.vue`, `src/abc/BoardToolbox.vue`, `src/teacher/NamePicker.vue`, `src/teacher/dialog.css`.
 
@@ -66,18 +68,20 @@ De fixtures staan in `scripts/fixtures/`. De lokale Vite-ontwikkelserver laadt z
 | Strategie, opmerking en link | De test leest de strategie en de opmerking en controleert het nieuwe tabblad van de link. |
 | Lange formule en hulp | Op 320 px scrolt de lange displayformule binnen het leesvlak. Openklappen van de aanwijzing toont de formule met MathML. |
 
-De 23 aanvullende diapresentatielayouts blijven ongewijzigd en vallen buiten deze oplevering. De gedeelde testbediening staat in `scripts/demo.browser.mjs`, `scripts/lib/browser-harness.mjs` en `package.json`.
+De 23 aanvullende diapresentatielayouts blijven ongewijzigd en vallen buiten deze oplevering. De gedeelde testbediening staat in `scripts/demo.browser.mjs`, `scripts/browser/`, `scripts/lib/browser-harness.mjs` en `package.json`.
+
+Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve les. Die toetst of een tekstvraag de ruimte van een ontbrekende illustratie benut en of de leerlinglink naar het eigen leerpad verwijst. Een aparte tekstproef controleert nadruk naast een formule en de foutmelding bij een ongeldige volumeverhouding.
 
 ## Eindcontrole
 
 | Opdracht | Uitslag |
 | --- | --- |
-| `npm run check` | 6 van 6 tests geslaagd |
+| `npm run check` | Lesregister, lescontracten, formules en voortgang |
 | `npm run build` | Productiebundel gebouwd |
 | `npm run smoke` | 4 van 4 routes met JS en CSS geladen onder `/stem/` |
-| `npm run test:browser` | Publieke lesroute en afzonderlijke lokale variantentest geslaagd in Chrome op Windows |
+| `npm run verify` | Vanaf een verse build: vijf benoemde browserscenario’s, de lokale varianten en de lesroutecontrole in Chrome |
 
-De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Het bestaande bodyminimum op 320 px kan bij een klassieke scrollbar 15 px extra documentbreedte geven. De acht vaste referentiebeelden van start, leskeuze en ABC zijn op pixelniveau vergeleken met W0.
+De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Op 320 px volgt de pagina de beschikbare breedte, ook als een klassieke scrollbar 15 px inneemt. De acht vaste referentiebeelden van start, leskeuze en ABC zijn op pixelniveau vergeleken met W0.
 
 De contrastverhoudingen van de gebruikte kleuren op wit zijn 15,72∶1 voor hoofdtekst, 9,73∶1 voor toelichting, 7,56∶1 voor digitaal blauw en 5,31∶1 voor schriftgroen. Marineblauw op wit in de presentatie haalt 12,60∶1. Het rood van de grote diakoppen haalt 4,25∶1. Door de vaste 16:9-verhouding worden de dia’s op een smal scherm sterk verkleind.
 

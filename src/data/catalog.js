@@ -10,6 +10,8 @@ export const lessons = [
     subjectId: 'fysica',
     classIds: ['demoklas'],
     path: 'lessen/druk-en-volume/',
+    guidedPath: 'leerpaden/boyle/',
+    load: async () => import('../lessons/boyle.js'),
   },
 ]
 

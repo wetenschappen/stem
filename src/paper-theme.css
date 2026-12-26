@@ -20,6 +20,8 @@
   --tab-paper: #d6e3d1;
   --tab-hover: #e2ecde;
   --tab-cut: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  --tool-surface: #30483e;
+  --tool-active: #3c594c;
 }
 
 .lesson-paper {

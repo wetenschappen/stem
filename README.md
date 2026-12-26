@@ -38,13 +38,16 @@ Node 22+ en npm. Werk in deze repo, niet in de oude Willebroek-repo.
 ```sh
 npm ci
 npm run dev         # http://localhost:5173/stem/
-npm run check
-npm run build
-npm run smoke       # test de gebouwde HTML-ingangen en hun assets
-npm run test:browser # optioneel, na de build: Chrome; CHROME_PATH indien nodig
+npm run verify      # lesdata, build, routes en gedrag in Chrome
 ```
 
-GitHub Actions bouwt en publiceert `main` op `/stem/`. De oude URL bevat alleen
+Voor de browsercontroles is Chrome nodig. Stel zo nodig `CHROME_PATH` in.
+Met `npm run check` controleer je de lesgegevens en voortgang zonder browser.
+`npm run build` en daarna `npm run smoke` controleren de gebouwde pagina’s en
+hun JS- en CSS-bestanden. `npm run test:browser` maakt zelf een verse build.
+
+GitHub Actions controleert ook de lesroute in Chrome vóór publicatie van `main`
+op `/stem/`. De oude URL bevat alleen
 een doorverwijzing: als Willebroek later verdwijnt, blijft `/stem/` werken.
 Zie [`docs/ONTWERP.md`](docs/ONTWERP.md) voor de opzet en
 [`docs/DESIGN.md`](docs/DESIGN.md) voor de nieuwe ontwerpafspraken.

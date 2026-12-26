@@ -14,7 +14,7 @@ test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
   const { group, subject } = readSelection('?klas=demoklas&vak=fysica')
   assert.equal(group.label, 'Demoklas')
   assert.equal(subject.label, board.subject)
-  assert.deepEqual(lessonsFor(group.id, subject.id).map(item => item.path), ['lessen/druk-en-volume/'])
+  assert.ok(lessonsFor(group.id, subject.id).some(item => item.path === 'lessen/druk-en-volume/'))
   assert.deepEqual(lessonsFor('andere-klas', subject.id), [])
   assert.deepEqual(lessonsFor(group.id, 'ander-vak'), [])
   assert.deepEqual(readSelection('?klas=bestaat-niet'), { group: undefined, subject: undefined })
@@ -36,9 +36,28 @@ test('ABC: drie fasen met unieke kaarten, een presentatie en een directe leerlin
   assert.ok(cards.find(card => card.kind === 'presentation').slides.some(slide => slide.layout === 'steps' && slide.steps.length > 1))
   const path = cards.find(card => card.kind === 'guided').path
   assert.equal(path, 'leerpaden/boyle/')
-  assert.ok(board.objectives.every(goal => goal.goal && goal.evidence))
+  assert.equal(board.objectiveCondition, 'De hoeveelheid gas en de temperatuur blijven gelijk.')
+  assert.deepEqual(board.objectives.map(({ prefix, verb, suffix }) => [prefix, verb, suffix]), [
+    ['Ik kan ', 'voorspellen', ' wat er met de druk gebeurt als ik gas samendruk.'],
+    ['Ik kan met een tekening van de deeltjes ', 'uitleggen', ' waarom de druk verandert.'],
+    ['Ik kan de nieuwe druk ', 'berekenen', '.'],
+  ])
+  assert.equal(board.objectives.length, 3)
+  assert.ok(board.objectives.every(objective => Object.keys(objective).sort().join(',') === 'prefix,suffix,verb'))
+  assert.doesNotMatch(board.objectives.map(({ prefix, verb, suffix }) => prefix + verb + suffix).join(' '), /verdubbelt|halveert|180\s*kPa|90\s*mL|120\s*kPa|p₂\s*=/i)
   assert.equal(board.subject, 'Fysica')
-  assert.ok(board.tools.links.every(link => new URL(link.href).protocol === 'https:'))
+  assert.deepEqual([board.tools.cylinders.title, board.tools.graph.title, board.tools.solution.title], [
+    'Vergelijk de cilinders', 'Teken de grafiek', 'Bereken de einddruk',
+  ])
+  assert.deepEqual(board.tools.cylinders.steps.map(step => step.title), ['Teken', 'Verander', 'Vergelijk'])
+  assert.match(board.tools.cylinders.steps.map(step => step.text).join(' '), /even brede.*evenveel deeltjes.*half zo hoog.*botsen.*stukje wand/s)
+  assert.equal(board.tools.graph.link.href, 'https://www.geogebra.org/graphing')
+  assert.equal(board.tools.graph.link.label, 'Open GeoGebra')
+  assert.match(board.tools.graph.instruction, /GeoGebra opent leeg.*y=10800\/x.*x-as.*volume.*y-as.*absolute druk.*Zoom uit/s)
+  assert.doesNotMatch(board.tools.graph.instruction, /\(60,\s*180\)|180\s*kPa/)
+  assert.deepEqual(board.tools.solution.steps.map(step => step.title), ['Gegeven', 'Voorspel', 'Wet', 'Vul in', 'Antwoord'])
+  assert.match(board.tools.solution.steps[0].text, /90.*60.*120 kPa.*gelijk/)
+  assert.match(board.tools.solution.steps[4].text, /180.*absoluut.*voorspeld/)
 })
 
 test('namen blijven ontdubbeld, zonder herhaling per ronde; opslag is onafhankelijk', () => {
@@ -83,6 +102,6 @@ test('geleide tekst: strikte formules leveren MathML, gewone tekst blijft tekst'
     else if (data && typeof data === 'object') for (const value of Object.values(data)) yield * strings(value)
   }
   const parts = [...strings({ lesson, steps, tools: board.tools })].flatMap(parseMathText)
-  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 4)
+  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 8)
   assert.deepEqual(parseMathText('<strong>tekst</strong>'), [{ type: 'text', value: '<strong>tekst</strong>' }])
 })

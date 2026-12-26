@@ -8,17 +8,17 @@
 }
 .surface { max-width: 1440px; margin-inline: auto; padding-inline: var(--abc-inset) }
 .surface { padding-block: 20px 32px }
-.actions,.stepnav,.location { display:flex; align-items:center; gap:12px }
-.abc-board .btn { border-radius:0; min-height:44px; font-size:17px; box-shadow:none }
-.abc-board .btn-ghost { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
+.stepnav { display:flex; align-items:center; gap:12px }
+.activity-sheet :deep(.btn) { border-radius:0; min-height:44px; font-size:17px; box-shadow:none }
+.activity-sheet :deep(.btn-ghost) { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
 .abc-board button:focus-visible,.abc-board a:focus-visible { outline:3px solid var(--color-digital); outline-offset:2px }
 .stepnav svg { width:1.2em; height:1.2em; flex-shrink:0 }
-.surface h1:focus { box-shadow:none }
+.surface :deep(h1:focus) { box-shadow:none }
 
 /* Titel als lesvraag, met één stiftstreep in de marge. */
-.agenda, .activity-sheet { padding-block-start: clamp(24px, 3vw, 44px) }
+.agenda { padding-block-start: clamp(24px, 3vw, 44px) }
 .agenda-heading { margin-block-end: clamp(24px, 3vw, 40px) }
-.surface h1 {
+.surface :deep(h1) {
   max-width: 37ch;
   margin: 0;
   color: var(--abc-marker);
@@ -66,114 +66,248 @@
 }
 .tile {
   --medium: var(--color-digital);
+  --tile-frame: rgb(32 61 52 / .9);
+  --tile-frame-width: 2px;
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.5vw, 20px);
   width: 100%;
-  min-height: clamp(104px, 8.5vw, 128px);
+  min-height: clamp(108px, 8.5vw, 132px);
   padding: 16px clamp(12px, 1.55vw, 24px);
-  background: var(--color-panel);
-  border: 1px solid var(--abc-rule);
+  background: transparent;
+  border: 0;
   border-inline-start: 10px solid var(--medium);
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
+}
+/* Eén borderpad houdt de drie rechte krijtlijnen ook op fractionele breedtes gesloten. */
+.tile::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-block: var(--tile-frame-width) solid var(--tile-frame);
+  border-inline-end: var(--tile-frame-width) solid var(--tile-frame);
+  content: '';
+  pointer-events: none;
+}
+/* Korrel alleen op de lijn: de mediumstrook blijft de open kaderzijde. */
+.tile::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('./assets/krijt-korrel.svg');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+  content: '';
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) left top / 100% var(--tile-frame-width) no-repeat,
+    linear-gradient(#000 0 0) left bottom / 100% var(--tile-frame-width) no-repeat,
+    linear-gradient(#000 0 0) right top / var(--tile-frame-width) 100% no-repeat;
 }
 .tile-paper { --medium:var(--color-workbook) }
 .tile-presentation { --medium:var(--color-presentation) }
 .tile-symbol { width:1.6em; height:1.6em; flex-shrink:0; color:var(--medium) }
 .tile-copy { display:grid; gap:5px; min-width:0; flex:1 }
-.tile strong { font-size:clamp(18px,1.5vw,23px); font-weight:600; line-height:1.25; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }
-.tile-foot { font-size:max(15px,.72em); line-height:1.3; font-weight:500; color:var(--medium) }
-.tile:is(:hover,:focus-visible) { background:var(--color-panel-muted); border-color:var(--medium) }
+.tile .marker-rule { width:clamp(42px,4vw,56px); margin-block-start:2px; color:var(--medium) }
+.tile strong { font-size:clamp(20px,1.75vw,27px); font-weight:700; line-height:1.22; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }
+.tile-foot { font-size:clamp(19px,1.65vw,23px); line-height:1.3; font-weight:600; color:var(--color-ink) }
+.tile:is(:hover,:focus-visible) { background:transparent }
 .tile:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.16em }
 
 .abc-focus { position:fixed; inset:0; overflow:auto; z-index:20 }
-.board-goals-dialog { --dialog-width: 46rem }
+.teacher-dialog.board-dialog.board-goals-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(env(safe-area-inset-top, 0px), clamp(8px, 1.5vw, 24px))
+    max(env(safe-area-inset-right, 0px), clamp(8px, 1.5vw, 24px))
+    max(env(safe-area-inset-bottom, 0px), clamp(8px, 1.5vw, 24px))
+    max(env(safe-area-inset-left, 0px), clamp(8px, 1.5vw, 24px));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--color-ink);
+  background-color: transparent;
+  background-image: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.teacher-dialog.board-dialog.board-goals-dialog[open] { display: flex; flex-direction: column }
+.board-goals-sheet {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--abc-rule);
+}
+.board-goals-sheet > .board-dialog-head { flex: 0 0 auto }
+.board-goals-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(4px, 1.5vw, 20px);
+}
+.board-goals-scroll:focus-visible {
+  outline: 3px solid var(--color-digital);
+  outline-offset: -3px;
+}
+@media (max-height: 660px) {
+  .board-goals-sheet { padding-block: clamp(12px, 2.4vh, 18px) }
+  .board-goals-sheet > .board-dialog-head { margin-block-end: clamp(8px, 1.6vh, 14px) }
+  .board-goals-scroll { padding-block: clamp(4px, 1vh, 8px) }
+}
+@media (max-width: 380px), (max-height: 380px) {
+  .board-goals-sheet { padding: 10px }
+  .board-goals-sheet > .board-dialog-head { margin-block-end: 8px }
+  .board-goals-scroll { padding: 2px }
+}
+@media (max-width: 200px), (max-height: 220px) {
+  .board-goals-sheet { padding: 6px }
+  .board-goals-sheet > .board-dialog-head { gap: 2px; margin-block-end: 4px }
+  .board-goals-sheet > .board-dialog-head :deep(.board-dialog-title h2) { font-size: 18px; line-height: 1.08 }
+  .board-goals-sheet > .board-dialog-head :deep(.board-dialog-title > svg),
+  .board-goals-sheet > .board-dialog-head :deep(.marker-rule) { display: none }
+}
+@media (min-height: 221px) and (min-width: 381px) {
+  .board-goals-scroll { padding-block-end: clamp(16px, 1.1vw, 22px) }
+}
+@media (min-height: 221px) and (max-width: 380px) {
+  .board-goals-scroll { padding-block-end: 8px }
+}
 
-/* Eén bladspiegel voor de activiteiten, zonder buitenkader. */
-.activity-sheet { padding-block-end: 24px }
-.location { gap:10px; margin-block-end:10px; font-weight:600; font-size:clamp(16px,1.1vw,19px) }
-.location > b { color: var(--abc-marker); font: 700 1.65em/1 var(--abc-marker-font) }
-.activity-sheet .marker-rule { margin-block-end: clamp(22px, 3vw, 40px) }
-.activity-copy { max-width: 52rem }
-.activity-with-icon {
+@media (max-width:760px) {
+  .phases { grid-template-columns:1fr }
+  .phases { row-gap:clamp(26px,5vw,36px) }
+  .tile { min-height:96px }
+}
+
+/* Activiteiten blijven op hetzelfde open papier, met één hiërarchie per opdracht. */
+.activity-sheet {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-block: clamp(24px, 3dvh, 44px) clamp(16px, 2dvh, 32px);
+}
+.activity-sheet :deep(.activity-title) {
+  max-width: 32ch;
+  margin: 0 0 clamp(16px, 2.5dvh, 32px);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: clamp(34px, 3.1vw, 48px);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.activity-sheet :deep(.activity-title--with-icon) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(12px, 1.5vw, 20px);
+}
+.activity-sheet :deep(.activity-title--with-icon > span) { grid-column: 2; min-width: 0 }
+.activity-sheet :deep(.activity-copy) { max-width: none; min-width: 0 }
+.activity-sheet :deep(.activity-main) { min-width: 0 }
+.activity-sheet :deep(.activity-icon) {
+  grid-column: 1;
+  grid-row: 1;
+  width: clamp(36px, 3.2vw, 48px);
+  height: clamp(36px, 3.2vw, 48px);
+  color: var(--color-digital);
+}
+.activity-sheet :deep(.activity-icon-paper) { color: var(--color-workbook) }
+.activity-sheet :deep(.activity-with-icon) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: clamp(8px, 1vw, 12px);
 }
-.activity-with-icon > :is(.recall-situation, .tasks, .path-prompt) { grid-column: 2 }
-.activity-with-icon > .recall-prompt { grid-column: 1 / -1 }
-.activity-icon {
-  grid-column: 1;
-  grid-row: 1;
-  width: clamp(28px, 2.7vw, 40px);
-  height: clamp(28px, 2.7vw, 40px);
-  color: var(--color-digital);
+.activity-sheet :deep(.activity-with-icon > :is(.tasks, .path-prompt)) { grid-column: 2 }
+
+/* Dezelfde bedieningsvorm en zichtbare focus op elk activiteitsscherm. */
+.activity-sheet :deep(.btn) {
+  min-height: 54px;
+  padding: 12px 18px;
+  border: 0;
+  font-family: var(--abc-marker-font);
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  transition: none;
 }
-.activity-icon-paper { color: var(--color-workbook) }
-.tasks { list-style: decimal outside; padding-inline-start: 1.55em }
-.tasks li { padding-inline-start: 4px; max-width: 64ch }
-.tasks li + li { margin-top: 16px }
-.tasks li::marker { font-weight: 700; color: var(--color-workbook) }
-.actions, .stepnav { flex-wrap:wrap; gap:10px }
-.actions { margin-block: 18px 10px }
-.path-address { overflow-wrap:anywhere; user-select:text; font: clamp(16px,1.2vw,20px)/1.4 'IBM Plex Mono',monospace }
-.activity-copy [role=status]:not(:empty) { margin-top: 8px; font-weight: 600 }
-.recall-situation { max-width: 59ch; text-wrap: pretty }
-.recall-situation + .recall-prompt { margin-block-start: 8px }
-.recall-prompt {
-  max-width: 58ch;
-  font-size: clamp(24px, 2.45vw, 36px);
-  font-weight: 650;
-  line-height: 1.24;
-  text-wrap: balance;
+.activity-sheet :deep(.btn-primary) {
+  color: var(--chalk);
+  background: var(--chalkboard);
+  border: 2px solid var(--chalkboard);
 }
-.recall-cue { margin-block-start: clamp(20px, 2vw, 30px); color: var(--color-ink-soft) }
-.recall-cue + .think-bar { margin-block-start: 12px }
-.think-bar, .choices { margin-block: clamp(16px, 2vw, 26px) }
-.think-bar, .think-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.think-bar { gap: 12px 24px }
-.think-clock {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 12px;
-  width: min(100%, 13rem);
+.activity-sheet :deep(.btn-primary:hover) { background: #29483d; border-color: #29483d }
+.activity-sheet :deep(.btn-ghost) {
+  position: relative;
+  padding: 12px 10px 15px;
+  color: var(--abc-marker);
+  background: transparent;
+  border: 0;
 }
-.think-digits { font-size: 1.35em; line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums }
-.think-status { color: var(--color-ink-soft); font-size: 16px }
-.think-rail { grid-column: 1 / -1; height: 4px; background: var(--color-panel-muted) }
-.think-fill { height: 100%; background: var(--color-digital) }
-.choices { display: grid; gap: 8px }
-.choices li {
-  display: grid;
-  grid-template-columns: 1.6em 1fr;
-  gap: 10px;
-  align-items: baseline;
-  background: var(--color-panel);
-  padding: 10px clamp(12px, 1.5vw, 20px);
+.activity-sheet :deep(.btn-ghost::after) {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+  pointer-events: none;
+  transform: rotate(-.5deg);
 }
-.choices b { color: var(--color-digital); text-align: center }
-.choices .choice-correct { background: var(--color-digital-soft) }
-.choice-mark { display: inline-block; margin-inline-start: .5em; color: var(--color-ink); font-size: .85em }
-.feedback-answer {
-  margin-top: 16px;
-  padding: 12px 16px;
-  background: var(--color-panel);
-  border-inline-start: 4px solid var(--color-digital);
-  font-size: clamp(18px, 1.4vw, 24px);
+.activity-sheet :deep(.btn-ghost:hover) { color: var(--color-ink); background: transparent }
+.activity-sheet :deep(.btn-ghost:is(:hover, :focus-visible)::after) { height: 4px }
+.activity-sheet :deep(button:focus-visible),
+.activity-sheet :deep(a:focus-visible) { outline: 4px solid var(--color-digital); outline-offset: 3px }
+.activity-sheet .stepnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-block-start: clamp(20px, 3dvh, 36px);
 }
-.feedback-answer strong { display: block; margin-bottom: 4px }
-.stepnav { margin-block: clamp(26px, 3vw, 38px) 0 }
 .activity-sheet .stepnav .btn { max-width: 100%; text-align: start }
-@media (max-width: 480px) {
-  .activity-sheet .stepnav { align-items: start; flex-direction: column }
+.activity-sheet .stepnav > button:last-child { margin-inline-start: auto }
+
+@media (min-width: 901px) {
+  .activity-sheet { min-height: calc(100dvh - 62px) }
+  .activity-sheet:not(.ticket) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .activity-sheet:not(.ticket) :deep(.activity-main) { align-self: center }
+  .activity-sheet:not(.ticket) > .stepnav { align-self: end; margin-block-start: 0 }
+  .activity-sheet.ticket :deep(.ticket-layout) { flex: 1 1 auto }
+  .activity-sheet.ticket :deep(.ticket-tools) { flex: 0 0 auto }
+  .activity-sheet.ticket > .stepnav { margin-block-start: auto }
+  .activity-sheet.ticket :deep(.ticket-tools) { margin-block-end: clamp(12px, 3dvh, 36px) }
+  .activity-sheet.ticket :deep(.ticket-tools--revealed) { margin-block-end: 10px }
 }
-@media (max-width:760px) {
-  .phases { grid-template-columns:1fr }
-  .phases { row-gap:clamp(26px,5vw,36px) }
-  .tile { min-height:92px }
-  .location { flex-wrap:wrap }
+@media (max-width: 480px) {
+  .activity-sheet .stepnav { align-items: stretch; flex-direction: column }
+  .activity-sheet .stepnav .btn { width: 100%; justify-content: center }
 }

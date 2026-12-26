@@ -2,27 +2,58 @@
 export const board = {
   subject: 'Fysica',
   tools: {
-    links: [{ label: 'GeoGebra · grafische rekenmachine', href: 'https://www.geogebra.org/graphing' }],
+    cylinders: {
+      title: 'Vergelijk de cilinders',
+      steps: [
+        { title: 'Teken', text: 'Twee even brede cilinders met evenveel deeltjes. De temperatuur blijft gelijk.' },
+        { title: 'Verander', text: 'Maak het tweede gasvak half zo hoog.' },
+        { title: 'Vergelijk', text: 'Waar botsen de deeltjes vaker per seconde tegen hetzelfde stukje wand?' },
+      ],
+    },
+    graph: {
+      title: 'Teken de grafiek',
+      link: { label: 'Open GeoGebra', href: 'https://www.geogebra.org/graphing' },
+      instruction: String.raw`GeoGebra opent leeg. Voer \(y=10800/x\) in. Op de x-as staat het volume (mL), op de y-as de absolute druk (kPa). Zoom uit tot je rechtsboven de kromme ziet.`,
+    },
     solution: {
-      title: 'Correctiesleutel · voorbeeld',
-      paragraphs: [
-        'In het leerpad neemt het volume af van 90 mL tot 60 mL. Bij dezelfde temperatuur en hoeveelheid gas neemt de absolute druk toe.',
-        String.raw`\(p_2 = 120\,\mathrm{kPa} \cdot \frac{90\,\mathrm{mL}}{60\,\mathrm{mL}} = 180\,\mathrm{kPa}\).`,
+      title: 'Bereken de einddruk',
+      steps: [
+        { title: 'Gegeven', text: '90 → 60 mL; p₁ = 120 kPa absoluut. Temperatuur en hoeveelheid gas blijven gelijk.' },
+        { title: 'Voorspel', text: 'Het volume daalt, dus de druk stijgt.' },
+        { title: 'Wet', text: String.raw`\(p_1 V_1 = p_2 V_2\), dus \(p_2 = p_1 \cdot V_1/V_2\).` },
+        { title: 'Vul in', text: String.raw`\(p_2 = 120\,\mathrm{kPa} \cdot \frac{90}{60}\).` },
+        { title: 'Antwoord', text: String.raw`\(p_2 = 180\,\mathrm{kPa}\) absoluut; hoger dan 120 kPa, zoals voorspeld.` },
       ],
     },
   },
   title: 'Wat gebeurt er met de druk als je een gas samendrukt?',
+  objectiveCondition: 'De hoeveelheid gas en de temperatuur blijven gelijk.',
   objectives: [
-    { title: 'Verklaren', goal: 'Ik kan verklaren waarom samendrukken bij gelijke temperatuur de gasdruk verhoogt.', evidence: 'Ik vergelijk de botsingen tegen de wand in twee schetsen.' },
-    { title: 'Voorspellen en rekenen', goal: 'Ik kan de druk voorspellen en berekenen bij een andere begin- en eindtoestand.', evidence: 'Ik noteer de einddruk met eenheid en vergelijk ze met mijn voorspelling.' },
+    {
+      prefix: 'Ik kan ',
+      verb: 'voorspellen',
+      suffix: ' wat er met de druk gebeurt als ik gas samendruk.',
+    },
+    {
+      prefix: 'Ik kan met een tekening van de deeltjes ',
+      verb: 'uitleggen',
+      suffix: ' waarom de druk verandert.',
+    },
+    {
+      prefix: 'Ik kan de nieuwe druk ',
+      verb: 'berekenen',
+      suffix: '.',
+    },
   ],
   phases: [
     { id: 'A', title: 'Instap', time: '5 min', cards: [
       {
         id: 'voorspel', kind: 'recall', title: 'Voorspel de druk', thinkSeconds: 40,
-        situation: 'Een afgesloten hoeveelheid gas krijgt half zoveel ruimte. De temperatuur blijft gelijk.',
-        prompt: 'Wat verwacht je voor de druk?',
-        answer: 'De absolute druk verdubbelt in het ideale gasmodel. Evenveel deeltjes bewegen gemiddeld even snel in minder ruimte en botsen vaker per seconde tegen een stukje wand.',
+        visualization: { type: 'gas-volume', beforeVolume: '100 mL', afterVolume: '50 mL', warmer: false },
+        situation: 'Hetzelfde gas krijgt half zoveel ruimte. De temperatuur blijft gelijk.',
+        situationEmphasis: ['half zoveel ruimte', 'temperatuur blijft gelijk'],
+        prompt: 'Wat gebeurt er met de druk?', promptEmphasis: ['druk'],
+        answer: 'In het ideale gasmodel verdubbelt de absolute druk. De deeltjes botsen vaker per seconde tegen hetzelfde stukje wand.',
       },
       { id: 'uitleg', kind: 'presentation', title: 'Verklaar het met het deeltjesmodel', slides: [
         { layout: 'title', title: 'Druk en volume', subtitle: 'Evenveel gas, minder ruimte' },
@@ -35,19 +66,31 @@ export const board = {
       ] },
     ] },
     { id: 'B', title: 'Verwerken', time: '10 min', cards: [
-      { id: 'schets', kind: 'paper', title: 'Teken de twee toestanden', instructions: [
-        'Teken in je schrift twee cilinders met gelijke breedte. Teken het gasvak van de tweede cilinder half zo hoog.',
-        'Teken in beide gasvakken evenveel stippen. Noteer wat gelijk blijft en leg in één zin uit in welke cilinder de druk hoger is.',
-      ] },
-      { id: 'leerpad', kind: 'guided', title: 'Oefen stap voor stap', path: 'leerpaden/boyle/', prompt: 'Werk zelfstandig: lees het model, controleer je begrip en reken in je schrift. Hou je uitwerking klaar voor de afsluiting.' },
+      {
+        id: 'schets', kind: 'paper', title: 'Teken de twee toestanden',
+        heading: 'Teken in je schrift twee even brede cilinders.', headingEmphasis: ['even brede cilinders'],
+        instructions: [
+          'Maak het tweede gasvak half zo hoog als het eerste.',
+          'Teken in beide gasvakken evenveel stippen.',
+          'Noteer wat gelijk blijft. Leg uit waar de druk hoger is en waarom.',
+        ],
+        instructionEmphasis: [['half zo hoog'], ['evenveel stippen'], ['wat gelijk blijft', 'druk hoger']],
+      },
+      {
+        id: 'leerpad', kind: 'guided', title: 'Oefen stap voor stap', path: 'leerpaden/boyle/',
+        heading: 'Bereken de einddruk in je schrift.', headingEmphasis: ['einddruk'],
+        prompt: 'Lees het model in het leerpad.\nBeantwoord de begripsvraag.\nMaak de berekening en controleer je antwoord.',
+        promptEmphasis: ['model', 'begripsvraag', 'controleer'],
+      },
     ] },
     { id: 'C', title: 'Afsluiting', time: '5 min', cards: [
       {
         id: 'exit', kind: 'exit', title: 'Beantwoord het exitticket',
-        situation: 'Het volume halveert, maar het gas warmt ook op.',
-        prompt: 'Kun je nu uit de wet van Boyle besluiten dat de druk precies verdubbelt?',
-        options: ['Ja, een half volume geeft altijd dubbele druk.', 'Nee, de temperatuur blijft niet gelijk.'], answerIndex: 1,
-        answer: 'De wet van Boyle geldt alleen bij dezelfde temperatuur en hoeveelheid gas. Je kunt uit die wet dus niet besluiten dat de druk precies verdubbelt.',
+        visualization: { type: 'gas-volume', beforeVolume: '100 mL', afterVolume: '50 mL', warmer: true },
+        situation: 'Het volume halveert. Het gas warmt op.', situationEmphasis: ['volume halveert', 'warmt op'],
+        prompt: 'Volgt uit de wet van Boyle dat de druk precies verdubbelt?', promptEmphasis: ['wet van Boyle', 'druk precies verdubbelt'],
+        options: ['Ja, want het volume halveert.', 'Nee, de temperatuur verandert.'], answerIndex: 1,
+        answer: 'De wet van Boyle geldt alleen als de temperatuur en de hoeveelheid gas gelijk blijven.',
       },
       { id: 'terugblik', kind: 'reflection', title: 'Terug naar de doelen' },
     ] },

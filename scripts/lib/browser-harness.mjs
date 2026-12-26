@@ -2,9 +2,12 @@
 import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
+
+const projectRoot = fileURLToPath(new URL('../../', import.meta.url))
 
 async function freePort() {
   const server = createServer()
@@ -19,8 +22,13 @@ export async function runBrowser(name, test, { dev = false } = {}) {
   const profile = join(artifacts, 'profile')
   const port = await freePort(), chromePort = await freePort()
   const origin = `http://127.0.0.1:${port}/stem/`
-  const preview = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), ...(dev ? [] : ['preview']), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'pipe' })
-  const chrome = spawn(process.env.CHROME_PATH || (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "google-chrome"), ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${chromePort}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'pipe' })
+  const preview = spawn(process.execPath, [join(projectRoot, 'node_modules/vite/bin/vite.js'), ...(dev ? [] : ['preview']), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: projectRoot, stdio: 'pipe' })
+  const chromeArgs = [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+    `--remote-debugging-port=${chromePort}`, `--user-data-dir=${profile}`, 'about:blank',
+  ]
+  const chrome = spawn(process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'), chromeArgs, { stdio: 'pipe' })
   let socket, nextId = 0, launchError
   const pending = new Map(), exceptions = []
   chrome.on('error', error => { launchError = error })
@@ -57,9 +65,9 @@ export async function runBrowser(name, test, { dev = false } = {}) {
   async function click(text) {
     await action(`(() => { const e=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length && e.textContent.trim()===${JSON.stringify(text)}); if(!e || e.disabled)throw Error('Button unavailable: '+${JSON.stringify(text)});e.click() })()`)
   }
-  async function visit(path) {
+  async function visit(path, readySelector = '.guided-sheet h1') {
     await command('Page.navigate', { url: origin + path })
-    await waitFor(() => evaluate(`!!document.querySelector('.guided-sheet h1')`), path)
+    await waitFor(() => evaluate(`!!document.querySelector(${JSON.stringify(readySelector)})`), path)
   }
   try {
     await waitFor(async () => (await fetch(origin)).ok, 'preview')
@@ -80,7 +88,29 @@ export async function runBrowser(name, test, { dev = false } = {}) {
     await command('Runtime.enable')
     await command('Page.enable')
     await test({ origin, command, evaluate, action, click, screenshot, waitFor, visit, exceptions })
-    console.log('Screenshots:', artifacts)
+    console.log(`Screenshots: ${artifacts}`)
+  } catch (error) {
+    let page = null
+    try { page = await evaluate(`({ url: location.href, title: document.title })`) } catch { /* Pagina niet bereikbaar. */ }
+    let failureScreenshot = join(artifacts, 'fout.png')
+    let saved = false
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      try {
+        const result = await command('Page.captureScreenshot', { format: 'png' })
+        await writeFile(failureScreenshot, Buffer.from(result.data, 'base64'))
+        saved = true
+      } catch { /* Laat de oorspronkelijke fout niet verdwijnen. */ }
+    }
+    const lines = [
+      `Browsertest "${name}" mislukt: ${error.message}`,
+      `URL: ${page?.url ?? 'onbekend'}`,
+      saved ? `Screenshot: ${failureScreenshot}` : 'Screenshot: kon niet worden opgeslagen',
+      `Artefacten: ${artifacts}`,
+    ]
+    if (exceptions.length) lines.push(`Paginafouten: ${JSON.stringify(exceptions)}`)
+    const wrapped = new Error(lines.join('\n'), { cause: error })
+    if (error.stack) wrapped.stack = `${lines.join('\n')}\n\n${error.stack}`
+    throw wrapped
   } finally {
     socket?.close()
     for (const entry of pending.values()) clearTimeout(entry.timer)

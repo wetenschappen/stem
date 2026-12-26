@@ -2,12 +2,15 @@
 import { ref } from 'vue'
 import GuidedPath from '../../src/guided/GuidedPath.vue'
 import BoardToolbox from '../../src/abc/BoardToolbox.vue'
+import ActivityText from '../../src/abc/ActivityText.vue'
+import GasVolumeComparison from '../../src/abc/GasVolumeComparison.vue'
 import NamePicker from '../../src/teacher/NamePicker.vue'
 import { lesson } from '../../src/lessons/boyle.js'
 
 const view = new URLSearchParams(location.search).get('view')
 const toolbox = ref(null)
 const formula = String.raw`\(2r=d\)`
+const pressure = String.raw`Bereken de druk \(p_2\).`
 const quiz = { type: 'quiz', section: 'Controle', source: 'Testvraag', title: 'Kies de diameter', question: formula,
   options: [String.raw`\(r\)`, String.raw`\(2r\)`], answer: 1, hint: formula, correct: formula }
 const steps = [
@@ -25,5 +28,9 @@ const steps = [
   <template v-else-if="view === 'dialoog'">
     <label>Typveld <input id="typveld"></label>
     <button @click="toolbox.open()">Toolbox</button><BoardToolbox ref="toolbox" /><NamePicker :names="[]" />
+  </template>
+  <template v-else-if="view === 'tekst'">
+    <p id="formule"><ActivityText :text="pressure" :emphasis="['druk', 'p']" /></p>
+    <GasVolumeComparison before-volume="100 mL" after-volume="75 mL" />
   </template>
 </template>

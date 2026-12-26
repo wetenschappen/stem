@@ -4,6 +4,7 @@ import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhPlanet, PhTarget, PhTool
 defineProps({
   subject: { type: String, required: true },
   inActivity: Boolean,
+  phase: Object,
   fullscreen: Boolean,
 })
 defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
@@ -11,15 +12,20 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 
 <template>
   <header class="toolbar">
-    <div class="toolbar-inner">
+    <div class="toolbar-inner" :class="{ 'with-phase': inActivity && phase }">
       <div class="board-subject">
         <PhPlanet v-if="subject === 'Fysica'" class="subject-icon" aria-hidden="true" focusable="false" />
         <span class="subject-title">{{ subject }}</span>
       </div>
-      <button v-if="inActivity" type="button" class="board-context board-back" @click="$emit('overview')">
-        <PhArrowLeft aria-hidden="true" />
-        <span>ABC-overzicht</span>
-      </button>
+      <div v-if="inActivity" class="board-trail">
+        <button type="button" class="board-context board-back" @click="$emit('overview')">
+          <PhArrowLeft aria-hidden="true" />
+          <span>ABC-overzicht</span>
+        </button>
+        <span v-if="phase" class="board-phase" aria-current="step">
+          <b>{{ phase.id }}</b> {{ phase.title }}
+        </span>
+      </div>
       <span v-else class="board-context board-current" aria-current="page">Lesbord</span>
       <div class="board-tools" role="group" aria-label="Bediening lesbord">
         <button type="button" class="header-action" aria-haspopup="dialog" @click="$emit('goals')"><PhTarget aria-hidden="true" /><span>Doelen</span></button>
@@ -35,8 +41,6 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 
 <style scoped>
 .toolbar {
-  --tool-surface: #30483e;
-  --tool-active: #3c594c;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -57,6 +61,16 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .board-subject { grid-area:subject; display:flex; align-items:center; gap:clamp(8px,1vw,14px) }
 .subject-icon { width:42px; height:42px; flex:none; color:var(--chalk-note) }
 .subject-title { color:var(--chalk); font-family:var(--abc-marker-font); font-size:clamp(25px,2.6vw,35px); font-weight:700; line-height:1 }
+.board-trail { grid-area:context; display:flex; align-items:center; gap:clamp(12px,1.8vw,26px); min-width:0 }
+.board-phase { min-width:0; color:var(--chalk); font-size:clamp(18px,1.5vw,23px); font-weight:600; line-height:1.2; overflow-wrap:anywhere }
+.board-phase b { font:700 1.15em/1 var(--abc-marker-font); margin-inline-end:.15em }
+.board-context,
+.header-action {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+}
 .board-context {
   grid-area:context;
   justify-self:start;
@@ -65,11 +79,8 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   gap:8px;
   position:relative;
   isolation:isolate;
-  min-height:48px;
+  min-height:44px;
   padding-inline:14px;
-  font-size:16px;
-  font-weight:600;
-  line-height:1.2;
   color:var(--chalkboard);
   white-space:nowrap;
 }
@@ -86,7 +97,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .board-back:hover::before { background:var(--tab-hover) }
 .board-back svg { width:18px; height:18px; flex:none }
 .board-tools { grid-area:tools; justify-self:end; display:flex; align-items:center; gap:clamp(4px,.75vw,10px) }
-.header-action { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:8px 12px; background:var(--tool-surface); color:var(--chalk); cursor:pointer; font-size:16px; font-weight:600; line-height:1.15 }
+.header-action { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:8px 12px; background:var(--tool-surface); color:var(--chalk); cursor:pointer }
 .header-action:is(:hover,[aria-pressed='true']) { background:var(--tool-active) }
 .toolbar button:focus-visible { outline:3px solid var(--chalk); outline-offset:2px; box-shadow:none }
 .toolbar .board-back:focus-visible { outline-color:var(--chalkboard); outline-offset:-5px }
@@ -94,9 +105,25 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .full-toggle { align-self:stretch; padding-inline:8px }
 @media (max-width:640px) {
   .toolbar-inner { min-height:60px; column-gap:8px }
+  .toolbar-inner.with-phase { column-gap:4px }
   .subject-icon { width:30px; height:30px }
-  .board-context { padding-inline:10px; font-size:14px }
-  .header-action { flex-direction:column; gap:3px; padding:4px 7px; font-size:13px }
+  .board-context { padding-inline:10px; min-height:46px }
+  .board-back { gap:5px }
+  .board-context, .header-action { font-size:13px; line-height:15px }
+  .header-action { flex-direction:column; gap:3px; padding:4px 7px }
+}
+/* Op tussenmaten past de fase onder het vak, binnen de bestaande balkhoogte.
+   De terugtab en de drie lesacties houden hun eigen kolom en klikvlak. */
+@media (min-width:481px) and (max-width:760px) {
+  .toolbar-inner.with-phase {
+    grid-template-areas:'subject context tools' 'phase context tools';
+    grid-template-rows:auto auto;
+    align-content:center;
+    min-height:62px;
+  }
+  .with-phase .board-trail { display:contents }
+  .with-phase .board-phase { grid-area:phase }
+  .with-phase .subject-icon { width:32px; height:32px }
 }
 @media (max-width:480px) {
   .toolbar-inner {
@@ -106,6 +133,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
     padding-block-end:6px;
   }
   .board-context { min-height:44px }
+  .header-action { padding-block:3px }
   .board-current { min-height:36px }
 }
 </style>

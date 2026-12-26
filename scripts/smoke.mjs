@@ -13,8 +13,10 @@ try {
   const routes = [
     ['', 'STEM · Kies je klas en vak'],
     ['lessen/', 'STEM · Kies een les'],
-    ...lessons.map(lesson => [lesson.path, 'STEM · ABC-lesbord']),
-    ['leerpaden/boyle/', 'Druk en volume · STEM-leerpad'],
+    ...lessons.flatMap(lesson => [
+      [lesson.path, 'STEM · ABC-lesbord'],
+      ...(lesson.guidedPath ? [[lesson.guidedPath, `${lesson.title} · STEM-leerpad`]] : []),
+    ]),
   ]
   for (const [path, title] of routes) {
     const response = await fetch(base + path)

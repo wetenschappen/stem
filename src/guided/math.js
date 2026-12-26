@@ -1,7 +1,8 @@
 import katex from 'katex'
 
-// Alleen expliciete delimiters. Gewone tekst blijft tekst (geen HTML-parser).
-export function parseMathText(text) {
+// Eén opsplitsing voor de nadruk op het lesbord en de weergave met KaTeX.
+// Bewaar de oorspronkelijke formule inclusief afbakening tot aan de weergave.
+export function splitMathText(text) {
   const source = String(text ?? '')
   const parts = []
   const delimiter = /\\[()[\]]/g
@@ -16,6 +17,18 @@ export function parseMathText(text) {
     if (end < 0) throw new Error('Wiskunde mist een sluitteken')
     const formula = source.slice(delimiter.lastIndex, end).trim()
     if (!formula || /\\[()[\]]/.test(formula)) throw new Error('Lege of geneste wiskundedelimiters')
+    offset = end + closing.length
+    parts.push({ type: 'math', value: source.slice(match.index, offset), formula, display })
+    delimiter.lastIndex = offset
+  }
+  if (offset < source.length) parts.push({ type: 'text', value: source.slice(offset) })
+  return parts
+}
+
+export function parseMathText(text) {
+  return splitMathText(text).map(part => {
+    if (part.type === 'text') return part
+    const { formula, display } = part
     // Nederlandse decimalen blijven decimalen, zonder interpunctiespatie.
     const normalized = formula.replace(/(\d),(\d)/g, '$1{,}$2')
     const html = katex.renderToString(normalized, {
@@ -26,10 +39,6 @@ export function parseMathText(text) {
       output: 'htmlAndMathml',
       maxExpand: 1000,
     })
-    parts.push({ type: 'math', formula, display, html })
-    offset = end + closing.length
-    delimiter.lastIndex = offset
-  }
-  if (offset < source.length) parts.push({ type: 'text', value: source.slice(offset) })
-  return parts
+    return { type: 'math', formula, display, html }
+  })
 }

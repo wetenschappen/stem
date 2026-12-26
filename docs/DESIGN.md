@@ -5,6 +5,9 @@ Willebroek is geen standaard meer. Het goede voorbeeld is het ABC-overzicht
 zoals goedgekeurd bij `4e7fc86`; dat blijft staan. Nieuwe onderdelen krijgen pas
 vaste afspraken nadat we ze gezien en bijgestuurd hebben.
 
+De [derde bordproef](bordproef/README.md) richt zich op de ABC-kaartkaders,
+vier geopende activiteiten, doelen en lesgebonden Toolbox.
+
 ## Wat telt
 
 - **Rust en oriëntatie.** Leerlingen moeten in één oogopslag zien waar ze zijn,
@@ -25,20 +28,21 @@ Drie fasen op een rustig lesblad: naast elkaar op brede schermen en onder
 elkaar op mobiel. Zachtgroen papier met fijne vezels, geen raster. De lesvraag,
 A/B/C en de richttijd krijgen de stiftstijl; de lestekst blijft strak gezet.
 De richttijd eindigt aan de rechterrand van de kaarten. Witruimte vervangt
-scheidingsstrepen; kaartlabels vervangen de legenda. Elke witte kaart heeft
+scheidingsstrepen; kaartlabels vervangen de legenda. Elke kaart heeft
 links een strook van 10 px: blauw digitaal, rood presentatie, groen papier.
-Nieuwe schermen volgen dezelfde ontwerpprincipes, niet letterlijk de
-ABC-kolommen. Bouw een voorstel naast het bord, niet door het stilzwijgend
-te hertekenen. De referentie voor bord, kopbalk en navigatie samen is `88e6412`.
+De kaarten blijven ongevuld. De mediumstrook vormt de linkerrand. Drie rechte
+lijnen van 2 px sluiten zonder kieren op elkaar en op de strook aan. Het
+krijtpatroon ontstaat door kleine kleurverschillen binnen de lijn. Indeling,
+labels, kleuren en richttijden blijven staan. De referentie voor bord, kopbalk
+en navigatie samen is `88e6412`.
 
 Gebruik één herkenbaar lijnicoon per kaarttype, vastgelegd in
 `src/abc/AbcBoard.vue`: denkballon voor **Wat weet je nog?**, projectiescherm voor
 presentatie, schrift met potlood voor boek- of schriftwerk, monitor voor het
 leerpad (geen gsm), ticket voor het exitticket en doelwit voor de doelen.
-**Wat weet je nog?** is de vaste instapkaart; op het opdrachtblad staat de
-concrete titel, bijvoorbeeld **Voorspel de druk**. Dezelfde denkballon
-staat naast de situatieschets. Alleen die beschrijving springt in; de
-vraag begint aan dezelfde linkermarge als de titel en de bediening.
+**Wat weet je nog?** is de vaste instapkaart; op het bord staat de concrete
+vraag, bijvoorbeeld **Wat verwacht je voor de druk?** Dezelfde denkballon
+staat naast de situatieschets.
 
 ## Vast: de kopbalk
 
@@ -46,15 +50,21 @@ Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
 in stiftstijl en het Phosphor-planeeticoon vormen een zelfstandig vakblok. De
 kopbalk blijft compact door minder verticale witruimte, niet door kleinere tekst.
 De zachtgroene papiertab staat helemaal binnen de kopbalk, met donkergroen
-boven en onder. Op het overzicht toont ze **Lesbord**; in een activiteit is
-ze de terugknop **← ABC-overzicht**.
-Op smalle schermen krijgt ze een eigen rij zonder in te korten. Rechts staan alleen
+boven en onder. Op brede schermen heeft ze dezelfde hoogte en letterstijl als
+de drie lesknoppen rechts; alleen de tab heeft de zachte vulling en afgesneden
+bovenhoek. Op het overzicht toont ze **Lesbord**; in een activiteit is
+ze de terugknop **← ABC-overzicht**. De huidige fase staat als lichte tekst op
+de donkere balk, bijvoorbeeld **B Verwerken**. Alleen de papiertab is
+aanklikbaar. Op brede schermen staat de fase naast de tab; op tussenmaten
+past ze onder de vaknaam binnen dezelfde balkhoogte. Op de telefoon staan
+terugweg en fase samen op de bestaande tweede regel. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De presentatie
 neemt het scherm over. Het zelfstandige leerpad gebruikt dezelfde donkere
 kopbalkstijl en papierbasis, maar houdt zijn eigen bediening voor pauzeren,
-schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over.
+schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over. Kopbalk,
+start, leskeuze, leerpad en presentatie blijven in ronde 3 ongewijzigd.
 
 ## Start en leskeuze
 
@@ -73,23 +83,47 @@ Het [activiteitenwerkplan](ACTIVITEITEN-WERKPLAN.md) is de ingang voor bestaande
 én toekomstige schermen. **Wissel de inhoud, niet het lesbord.** Kopbalk, terugtab,
 papier met vezels en linkermarge blijven; de activiteit staat rechtstreeks op
 het blad. Gebruik een wit leesvlak alleen als het helpt, bijvoorbeeld voor
-antwoordkeuzes of onthulde feedback. Maak de hoofdvraag in tekst herkenbaar,
-groepeer met witruimte en maak duidelijk wat de volgende actie is.
+antwoordkeuzes of onthulde feedback.
 
-Herhaal de mediumlabels van de ABC-kaarten niet op het activiteitsscherm als ze
-geen actie verduidelijken. Schrijf bijvoorbeeld wél waar het schriftwerk moet
-gebeuren. Afspraken over denktijd of stemmen die de leerkracht mondeling geeft,
-hoeven niet nog eens op het klassikale bord. Laat antwoordkeuzes wel genummerd.
-Het zelfstandige leerpad geeft één opdracht per scherm en behoudt de opdracht-,
-hulp- en feedbackteksten die leerlingen nodig hebben zonder mondelinge uitleg.
+De vier geopende activiteiten zijn instap (`recall`), schriftopdracht (`paper`),
+leerlinglink (`guided`) en exitticket (`exit`). Geef elk een duidelijke hiërarchie:
+maak de hoofdvraag of opdracht groot en gebruik mediumaccent, formaat en vorm om
+werksoort en handeling herkenbaar te maken. Gebruik de beschikbare projectieruimte;
+prop de taak niet samen met bediening of navigatie. Houd leerkrachtbediening zoals
+timer en antwoordonthulling visueel apart van de leerlingtaak; lesnavigatie blijft
+in haar eigen bedieningsplek. Bij de instap vergelijkt de leerling gas vóór en na
+en voorspelt eerst; het antwoord staat bij openen niet in beeld en verschijnt
+alleen na de bestaande expliciete onthulling.
 
-Doelen blijven één venster bovenop het bord. De doelendialoog en de Toolbox
-gebruiken hetzelfde papier, een stifttitel met het vaste icoon en een korte
-streep. Geen tweede donkere kopbalk: zolang het venster open is, vervaagt het
-lesbord en wordt het met een neutrale laag donkerder. Het venster blijft licht.
-Doelen staan onder elkaar met witruimte; hulpmiddelen krijgen herkenbare witte
-klikrijen. De voorbeeldcorrectie begint ingeklapt. De naamkiezer heeft een
-andere rol en blijft ongewijzigd.
+Gebruik mediumlabels alleen wanneer ze de handeling verduidelijken, zoals waar
+schriftwerk moet gebeuren. Afspraken over denktijd of stemmen die de leerkracht
+mondeling geeft, hoeven niet nog eens op het bord. Laat antwoordkeuzes wel
+genummerd. Het zelfstandige leerpad geeft één opdracht per scherm en behoudt de
+opdracht-, hulp- en feedbackteksten die leerlingen nodig hebben zonder mondelinge
+uitleg; het leerpad zelf blijft buiten proefronde 3.
+
+Doelen en Toolbox delen dezelfde kop en sluitknop. Doelen vult het scherm met
+een dunne rand van de vervaagde achtergrond rond het papieren leesvlak.
+De kop blijft buiten het doelgebied en het bord
+scrolt niet mee; focus start op de titel en keert bij sluiten terug naar de
+Doelen-knop of Terugblikkaart. Toon precies drie korte doelen in eenvoudige
+leerlingtaal en de ik-vorm (**Ik kan ...**): ze zijn in één oogopslag zichtbaar,
+zonder te scrollen op 320×410 en 640×360. Gebruik een observeerbaar werkwoord
+per doel. Noem gedeelde voorwaarden één keer. Leerlingen tonen wat ze kunnen in
+de concrete opdrachten. Bij extreme vergroting mag de tekst schuiven zodat alle
+doelen en de sluitknop bereikbaar blijven. Zie [PROEV: verwachtingen expliciet
+maken](https://proev.be/5-stappen-van-het-model/hoe-zorg-ik-dat-mijn-leerlingen-exact-weten-wat-ik-van-hen-verwacht/methodiek/algemeen-methodiek-a1)
+en [nagaan wat leerlingen kennen en kunnen](https://proev.be/5-stappen-van-het-model/hoe-ga-ik-na-wat-mijn-leerlingen-kennen-en-kunnen).
+
+De Toolbox behoudt zijn gecentreerde compacte papiervenster (maximaal circa
+36rem), stifttitel, icoon, korte markerstreep en handgetekende ghost-sluitknop.
+De sluitknop en uitklaprijen zijn minstens 54px hoog; hun
+tekst is 20–24px. De vaste kop blijft bereikbaar terwijl alleen de inhoud
+verticaal scrolt; het bord beweegt niet mee. De inhoud hoort bij de eigen les:
+tekenhulp bij de cilinders, een grafiek in GeoGebra en een uitgewerkt voorbeeld.
+Begin met drie ingeklapte witte rijen en laat één hulpmiddel tegelijk zien.
+De tekst blijft ruim gezet en MathML leesbaar. De
+naamkiezer heeft een andere rol en blijft ongewijzigd.
 
 Het presentatiecanvas blijft 16:9 met zijn eigen rood-wit/marineblauwe stijl en
 navigatie linksonder. Een nieuw scherm krijgt de controles uit het werkplan
