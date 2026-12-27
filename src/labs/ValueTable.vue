@@ -34,7 +34,7 @@ function isHighlighted(row, index) {
           <th scope="row">{{ xLabel }}</th>
           <td v-for="(row, index) in rows" :key="`x-${index}`"
             :class="{ 'value-table__cell--highlight': isHighlighted(row, index) }">
-            {{ formatCell(row.x) }}
+            <slot name="x" :row="row" :label="formatCell(row.x)">{{ formatCell(row.x) }}</slot>
           </td>
         </tr>
         <tr>

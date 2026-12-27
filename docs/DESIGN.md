@@ -27,13 +27,20 @@ geen uitgevoerde test of goedkeuring. Zet ze pas vast na afzonderlijke beoordeli
 ## Vast: het ABC-overzicht
 
 Drie fasen op een rustig lesblad: naast elkaar op brede schermen en onder
-elkaar op mobiel. Zachtgroen papier met fijne vezels, geen raster. De lesvraag,
+elkaar op mobiel. Eén zeer lichte, koelgroene papierbasis voor bord en navigatie.
+Gebruik een subtiele variatie met lichte vezels. Donkere spikkels achter tekst
+en fijne grafieklijnen verstoren de leesbaarheid. De lesvraag,
 A/B/C en de richttijd krijgen de stiftstijl; de lestekst blijft strak gezet.
 De richttijd eindigt aan de rechterrand van de kaarten. Witruimte vervangt
 scheidingsstrepen; kaartlabels vervangen de legenda. Elke kaart behoudt links
 de strook van 10 px: blauw digitaal, rood presentatie, groen papier. De kaarten
-blijven ongevuld. Behoud de bestaande positie, het kader, icoon en mediumrail van
-elke kaart.
+krijgen een lichte vulling die afsteekt tegen het papier. Het dikkere potloodkader
+en het grotere lijnicoon maken het klikvlak herkenbaar. Behoud de bestaande
+positie en mediumrail van elke kaart.
+
+Gebruik `.paper-card` uit `src/paper-theme.css` voor zowel selectiekaarten als
+ABC-kaarten. Pas daar de vulling, de potloodlijn en de schaal van de iconen
+aan; alleen het bord vervangt de linker kaderlijn door een mediumstrook.
 
 De vaste titels per fase zijn: A **Wat weet je nog?** en **Presentatie**;
 B **Oefeningen** en **Leerlab**; C **Exitticket** en **Doelen bereikt?**. Voeg
@@ -60,8 +67,9 @@ boven en onder. Op brede schermen heeft ze dezelfde hoogte en letterstijl als
 de drie lesknoppen rechts; alleen de tab heeft de zachte vulling en afgesneden
 bovenhoek. Op het overzicht toont ze **Lesbord**; in een activiteit is
 ze de terugknop **← ABC-overzicht**. De huidige fase staat als lichte tekst op
-de donkere balk, bijvoorbeeld **B Verwerken**. Alleen de papiertab is
-aanklikbaar. Op brede schermen staat de fase naast de tab; op tussenmaten
+de donkere balk, bijvoorbeeld **B Verwerken**. Klik op de vaknaam of het vakicoon
+voor de STEM-startpagina; de terugtab in een activiteit blijft de korte weg naar
+het eigen ABC-bord. Op brede schermen staat de fase naast de tab; op tussenmaten
 past ze onder de vaknaam binnen dezelfde balkhoogte. Op de telefoon staan
 terugweg en fase samen op de bestaande tweede regel. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
@@ -69,8 +77,7 @@ scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De presentatie
 neemt het scherm over. Het zelfstandige leerpad gebruikt dezelfde donkere
 kopbalkstijl en papierbasis, maar houdt zijn eigen bediening voor pauzeren,
-schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over. Kopbalk,
-start, leskeuze en leerpad blijven buiten de huidige proef ongewijzigd.
+schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over.
 
 ## Start en leskeuze
 
@@ -78,11 +85,10 @@ De navigatie voelt als hetzelfde lesblad. `src/paper-theme.css` deelt het
 papier, de vezels, de stiftstijl, de uitlijning en het kopbalkpalet met ABC.
 Links staan **STEM** en de ingebedde tab **Start** of **← Klas en vak**.
 Op deze pagina’s staan geen lesknoppen in de kopbalk. De leerling kiest klas en
-vak op één blad en ziet daarna een korte lijst met passende leskaarten. Witte
-kaarten, neutrale randen en vertrouwde iconen; geen mediumkleuren voor klassen,
-vakken of leslinks. Op mobiel staan de keuzes onder elkaar. Het ABC-bord zelf
-behoudt zijn uiterlijk en bediening. In de huidige proef zijn start/landing en
-leskeuze alleen context/placeholder; ze blijven vast en worden niet herontworpen.
+vak op één blad en ziet daarna een korte lijst met passende leskaarten. Gebruik
+dezelfde potloodlijn, lichte kaartvulling en grote lijniconen als op het ABC-bord.
+Behoud de radioselectie; de mediumkleuren horen bij activiteiten, niet bij
+klassen, vakken of leslinks. Op mobiel staan de keuzes onder elkaar.
 
 ## Activiteiten en nieuwe schermen
 
@@ -107,8 +113,11 @@ nadruk in koppen en lopende tekst lettergewicht in dezelfde inktkleur.
   onthulactie; laat de leerlingvraag en leerkrachtbediening visueel gescheiden.
   Linksonder staan de timer en alle vraagacties samen; rechtsonder kan de
   leerkracht op elk moment naar de presentatie schakelen.
-- **A2 · Presentatie** opent telkens met **Afspraken**: vier herkenbare iconen
-  met korte bullets. Daarna volgen de dia's van de les.
+- **A2 · Presentatie** opent telkens met **Afspraken**: vier grote iconen,
+  elk met korte trefwoorden eronder. Daarna volgen de dia's van de les.
+  Stond het lesbord al schermvullend, dan blijft dat zo bij het sluiten van de
+  presentatie. Startte de presentatie zelf de schermvullende modus, dan sluit
+  ze die ook.
 - **B1 · Oefeningen** toont een overzichtelijke lijst. Voeg boekreferenties toe
   als die bekend zijn. Schrijf de kop, het icoon en de opdrachttekst in donkere
   inkt. Groen markeert alleen de nummers. **Sneller klaar?** volgt dezelfde

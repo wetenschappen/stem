@@ -9,8 +9,9 @@
 /* Papier, stift en kopbalkpalet voor navigatie, lesbord en leerpad. */
 :root {
   --abc-inset: clamp(16px, 3.5vw, 52px);
-  --abc-sheet: #edf5e6;
+  --abc-sheet: #eff9f1;
   --abc-fibres: url('./abc/assets/papiervezels.svg');
+  --abc-grain: url('./abc/assets/krijt-korrel.svg');
   --abc-rule: #8a9e89;
   --abc-marker: #203d34;
   --abc-marker-font: Kalam, 'IBM Plex Sans', sans-serif;
@@ -22,9 +23,63 @@
   --tab-cut: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
   --tool-surface: #30483e;
   --tool-active: #3c594c;
+  /* Gedeelde kaartstijl voor ABC, navigatie en nieuwe schermen. */
+  --paper-card-fill: rgb(255 255 255 / .62);
+  --paper-card-fill-hover: rgb(255 255 255 / .78);
+  --paper-card-frame: rgb(32 61 52 / .92);
+  --paper-card-frame-width: clamp(3px, .32vw, 4px);
+  --paper-card-icon-size: clamp(44px, 3.6vw, 58px);
+}
+
+/* Eén lichte groene papierbasis voor bord, navigatie en de pagina eronder. */
+html,
+body {
+  background-color: var(--abc-sheet);
+}
+
+body {
+  background-image: var(--abc-fibres);
 }
 
 .lesson-paper {
   background-color: var(--abc-sheet);
   background-image: var(--abc-fibres);
+}
+
+/* Herbruikbare leskaart: lichte vulling, potloodkader met korrel en ruimte voor
+   een groot lijnicoon. Standaard staat het neutrale kader aan vier zijden.
+   Voor een kaart met een mediumstrook (zoals op het ABC-bord) zet je
+   --paper-card-frame-left: 0px en gebruik je de bestaande mediumkleur links. */
+.paper-card {
+  --paper-card-frame-left: var(--paper-card-frame-width);
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper-card-fill);
+}
+
+.paper-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-block: var(--paper-card-frame-width) solid var(--paper-card-frame);
+  border-inline-end: var(--paper-card-frame-width) solid var(--paper-card-frame);
+  border-inline-start: var(--paper-card-frame-left) solid var(--paper-card-frame);
+  content: '';
+  pointer-events: none;
+}
+
+.paper-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--abc-grain);
+  background-repeat: repeat;
+  background-size: 64px 64px;
+  content: '';
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) left top / 100% var(--paper-card-frame-width) no-repeat,
+    linear-gradient(#000 0 0) left bottom / 100% var(--paper-card-frame-width) no-repeat,
+    linear-gradient(#000 0 0) right top / var(--paper-card-frame-width) 100% no-repeat,
+    linear-gradient(#000 0 0) left top / var(--paper-card-frame-left) 100% no-repeat;
 }

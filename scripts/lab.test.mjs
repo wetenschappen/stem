@@ -4,7 +4,9 @@ import {
   axisTicks, clamp, formatDecimal, functionPath, tickStep, toSvgX, toSvgY,
 } from '../src/labs/plot.js'
 import {
-  formatLinearFormula, linearSign, linearTable, linearTrend, linearValue, linearZero,
+  formatLinearCalculation, formatLinearExpression, formatLinearFormula, formatLinearSignTable,
+  formatLinearZero, linearProbeValues, linearSign, linearTable, linearTrend, linearValue,
+  linearZero, linearZeroInfo, linearZeroPointLabel, linearZeroSentence,
 } from '../src/labs/linear-function.js'
 import {
   formatInverseFormula, formatInverseProduct, inverseStepTitle, inverseTable, inverseValue,
@@ -189,4 +191,82 @@ test('kinds.js: de labtypes en hun standaardwaarden zijn aanwezig', () => {
     'c', 'domain', 'nameX', 'nameY', 'range', 'step', 'symbolX', 'symbolY',
     'tableValues', 'unitX', 'unitY', 'x', 'xLabel', 'xMax', 'xMin', 'yLabel',
   ])
+})
+
+test('linearZeroInfo: exacte breuk voor eindige en repeterende nulwaarden', () => {
+  assert.deepEqual(linearZeroInfo(2, -3), {
+    value: 1.5, numerator: 3, denominator: 2, fraction: '3/2',
+    exact: true, decimal: '1,5', text: '1,5',
+  })
+  const third = linearZeroInfo(3, -1)
+  assert.deepEqual(
+    [third.numerator, third.denominator, third.fraction, third.exact, third.decimal, third.text],
+    [1, 3, '1/3', false, '0,33', '1/3 ≈ 0,33'],
+  )
+  assert.equal(linearZeroInfo(-3, -1).text, '-1/3 ≈ -0,33')
+  assert.equal(linearZeroInfo(1.5, -1).text, '2/3 ≈ 0,67')
+  assert.equal(linearZeroInfo(0.5, -1).text, '2')
+  assert.equal(linearZeroInfo(2, 0).text, '0')
+  assert.equal(linearZeroInfo(0, 4), null)
+  assert.equal(linearZeroInfo(Number.NaN, 4), null)
+  assert.equal(linearZeroInfo(2, Infinity), null)
+  assert.equal(linearZeroInfo(1 / 3, -1), null, 'een niet exact voor te stellen coëfficiënt geeft geen exacte nulwaarde')
+  assert.equal(linearZeroInfo(0.3, -0.1).text, '1/3 ≈ 0,33')
+  assert.equal(formatLinearZero(2, -3), '1,5')
+  assert.equal(formatLinearZero(0, 4), null)
+})
+
+test('linearZeroSentence en linearZeroPointLabel: nulwaarde, nulfunctie en constante', () => {
+  assert.equal(linearZeroSentence(2, -3), 'De nulwaarde is x = 1,5.')
+  assert.equal(linearZeroSentence(3, -1), 'De nulwaarde is x = 1/3 ≈ 0,33.')
+  assert.equal(linearZeroSentence(2, 0), 'De nulwaarde is x = 0.')
+  assert.equal(linearZeroSentence(0, 0), 'Elke x is een nulpunt.')
+  assert.equal(linearZeroSentence(0, 5), 'Er is geen nulpunt: de rechte is evenwijdig met de x-as.')
+  assert.equal(linearZeroPointLabel(2, -3), '1,5')
+  assert.equal(linearZeroPointLabel(3, -1), '1/3')
+  assert.equal(linearZeroPointLabel(0, 4), null)
+})
+
+test('formatLinearExpression en formatLinearCalculation: stapsgewijze berekening', () => {
+  assert.equal(formatLinearExpression(2, -3), '2x - 3')
+  assert.equal(formatLinearExpression(1, 1), 'x + 1')
+  assert.equal(formatLinearExpression(-1, 0), '-x')
+  assert.equal(formatLinearExpression(0, 4), '4')
+  assert.equal(formatLinearExpression(0, 0), '0')
+  assert.equal(formatLinearExpression(-0.5, 2.5), '-0,5x + 2,5')
+  assert.equal(formatLinearExpression(Number.NaN, 1), null)
+  assert.equal(formatLinearFormula(2, Infinity), null)
+  assert.match(formatLinearExpression(1 / 3, 0), /≈ 0,33x/)
+  assert.match(formatLinearCalculation(1 / 3, -3, 2), /≈ 0,33 · 2 - 3 ≈ -2,33$/)
+  assert.equal(formatLinearCalculation(2, -3, Number.NaN), null)
+  const calculations = [
+    [2, -3, 0, 'f(0) = 2 · 0 - 3 = -3'],
+    [2, -3, -2, 'f(-2) = 2 · (-2) - 3 = -7'],
+    [2, 3, 1, 'f(1) = 2 · 1 + 3 = 5'],
+    [0, -3, 2, 'f(2) = 0 · 2 - 3 = -3'],
+    [2, 0, 3, 'f(3) = 2 · 3 = 6'],
+    [0.5, -6, -2, 'f(-2) = 0,5 · (-2) - 6 = -7'],
+    [2, -3, 0.5, 'f(0,5) = 2 · 0,5 - 3 = -2'],
+  ]
+  for (const [a, b, x, expected] of calculations) {
+    assert.equal(formatLinearCalculation(a, b, x), expected, `a=${a}, b=${b}, x=${x}`)
+  }
+})
+
+test('formatLinearSignTable en linearProbeValues: tekens en proefwaarden', () => {
+  assert.equal(formatLinearSignTable(2, -3), 'x < 1,5: f(x) < 0 · x > 1,5: f(x) > 0')
+  assert.equal(formatLinearSignTable(-2, 4), 'x < 2: f(x) > 0 · x > 2: f(x) < 0')
+  assert.equal(formatLinearSignTable(3, -1), 'x < 1/3: f(x) < 0 · x > 1/3: f(x) > 0')
+  assert.equal(formatLinearSignTable(0, 4), 'Voor elke x is f(x) > 0.')
+  assert.equal(formatLinearSignTable(0, -4), 'Voor elke x is f(x) < 0.')
+  assert.equal(formatLinearSignTable(0, 0), 'Voor elke x is f(x) = 0.')
+  assert.equal(formatLinearSignTable(Number.NaN, 1), null)
+  assert.deepEqual(linearProbeValues(-4, 4, -6, 6), { a: [-2, 0, 2], b: [-3, 0, 3] })
+  assert.deepEqual(linearProbeValues(0, 1, 0, 1), { a: [0, 1], b: [0, 1] })
+  assert.deepEqual(linearProbeValues(-0.5, 0.5, -0.25, 0.25), {
+    a: [-0.5, 0, 0.5], b: [-0.25, 0, 0.25],
+  })
+  assert.deepEqual(linearProbeValues(Number.NaN, Number.NaN, Number.NaN, Number.NaN), {
+    a: [-2, 0, 2], b: [-3, 0, 3],
+  })
 })

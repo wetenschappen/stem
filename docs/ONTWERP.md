@@ -83,8 +83,12 @@ overgenomen. De les behandelt `f(x) = ax + b` in drie fasen:
   Verwijs naar boek/pagina als die bekend is; papieren differentiatie is
   facultatief. B2 is het lab **Ontdek wat a en b doen**: schuifregelaars voor
   `a` en `b`, een live grafiek, het voorschrift, de waardentabel, het snijpunt
-  met de y-as, het nulpunt en de tekentabel. Toon per toestand één viewport en
-  ontsluit latere weergaves stapsgewijs.
+  met de y-as, het nulpunt en de tekentabel. De vier tabbladen delen dezelfde
+  waarden van `a` en `b`. Bij **Vraag** vergelijk je de rechte met de vorige proef.
+  Bij **Kenmerken** selecteer je een eigenschap om ze op de grafiek te verklaren.
+  Bij **Tabel** kies je een `x` in de eerste rij en volg je de berekening tot het
+  punt op de rechte. Geef op kleine schermen ook zonder de figuur genoeg
+  informatie om de opdracht uit te voeren.
 - **C Afsluiting:** C1 is een snelle meerkeuzevraag met vier antwoordknoppen
   over het snijpunt met de x-as, met een statische figuur van `f(x) = −2x + 4`.
   De juiste keuze licht op zonder de figuur te verschuiven. C2 opent dezelfde
@@ -164,9 +168,8 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 [DESIGN.md](DESIGN.md) is de actuele basis; eerdere ontwerpregels en proefbeelden
 zijn historische referenties waar ze hiermee botsen. De huidige afspraken zijn
 **in proef**: dit document claimt geen uitgevoerde test of goedkeuring. De
-start/landing en leskeuze gelden hier alleen als context/placeholders en blijven
-vast. Ook de kopbalk, het optionele leerpad en de ABC-posities,
-kaders en mediumrails blijven ongewijzigd. De vaste titels zijn A **Wat weet je nog?** /
+start/landing en leskeuze delen het papier en de kaartstijl van het ABC-bord.
+De ABC-posities en mediumrails blijven behouden. De vaste titels zijn A **Wat weet je nog?** /
 **Presentatie**, B **Oefeningen** / **Leerlab**, C **Exitticket** / **Doelen
 bereikt?**; voeg geen subtitels of krijtstrepen tussen teksten toe. Krijtstreep
 staat alleen op actieknoppen binnen een actieve ABC-activiteit.
@@ -174,7 +177,8 @@ staat alleen op actieknoppen binnen een actieve ABC-activiteit.
 - `BoardHeader.vue` toont het vakicoon, `lesson.subject`, de context/terugweg, Doelen,
   Toolbox en Schermvullend. In een activiteit staat de actieve lesfase als
   tekst in de kopbalk; op het overzicht volstaat **Lesbord**. Laat deze indeling
-  ongewijzigd. `BoardToolbox.vue` toont de links uit `lesson.tools` rechtstreeks.
+  ongewijzigd. De vaknaam en het vakicoon linken naar `/stem/`, ook vanuit een
+  activiteit. `BoardToolbox.vue` toont de links uit `lesson.tools` rechtstreeks.
   Een hulpmiddel heeft een `title` en `link: { label, href }`, bijvoorbeeld voor
   GeoGebra, Desmos of een lesgebonden correctiesleutel. De bestemming opent in
   een nieuw tabblad. Voor een besloten

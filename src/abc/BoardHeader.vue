@@ -1,6 +1,8 @@
 <script setup>
 import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhMathOperations, PhPlanet, PhTarget, PhToolbox } from '@phosphor-icons/vue'
 
+const startUrl = import.meta.env.BASE_URL
+
 defineProps({
   subject: { type: String, required: true },
   inActivity: Boolean,
@@ -13,11 +15,11 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 <template>
   <header class="toolbar">
     <div class="toolbar-inner" :class="{ 'with-phase': inActivity && phase }">
-      <div class="board-subject">
+      <a class="board-subject" :href="startUrl" :aria-label="`${subject} – naar de STEM-startpagina`">
         <PhPlanet v-if="subject === 'Fysica'" class="subject-icon" aria-hidden="true" focusable="false" />
         <PhMathOperations v-else-if="subject === 'Wiskunde'" class="subject-icon subject-icon--math" aria-hidden="true" focusable="false" />
         <span class="subject-title">{{ subject }}</span>
-      </div>
+      </a>
       <div v-if="inActivity" class="board-trail">
         <button type="button" class="board-context board-back" @click="$emit('overview')">
           <PhArrowLeft aria-hidden="true" />
@@ -59,7 +61,8 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   margin-inline:auto;
   padding-inline:var(--abc-inset);
 }
-.board-subject { grid-area:subject; display:flex; align-items:center; gap:clamp(8px,1vw,14px) }
+.board-subject { grid-area:subject; justify-self:start; display:flex; align-items:center; gap:clamp(8px,1vw,14px); min-height:44px; color:inherit; text-decoration:none }
+.board-subject:hover .subject-title { text-decoration:underline; text-underline-offset:.14em }
 .subject-icon { width:42px; height:42px; flex:none; color:var(--chalk-note) }
 .subject-title { color:var(--chalk); font-family:var(--abc-marker-font); font-size:clamp(25px,2.6vw,35px); font-weight:700; line-height:1 }
 .board-trail { grid-area:context; display:flex; align-items:center; gap:clamp(12px,1.8vw,26px); min-width:0 }
@@ -100,7 +103,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .board-tools { grid-area:tools; justify-self:end; display:flex; align-items:center; gap:clamp(4px,.75vw,10px) }
 .header-action { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:8px 12px; background:var(--tool-surface); color:var(--chalk); cursor:pointer }
 .header-action:is(:hover,[aria-pressed='true']) { background:var(--tool-active) }
-.toolbar button:focus-visible { outline:3px solid var(--chalk); outline-offset:2px; box-shadow:none }
+.toolbar :is(button, a):focus-visible { outline:3px solid var(--chalk); outline-offset:2px; box-shadow:none }
 .toolbar .board-back:focus-visible { outline-color:var(--chalkboard); outline-offset:-5px }
 .header-action svg { width:20px; height:20px; flex:none }
 .full-toggle { align-self:stretch; padding-inline:8px }
@@ -124,6 +127,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   }
   .with-phase .board-trail { display:contents }
   .with-phase .board-phase { grid-area:phase }
+  .with-phase .board-subject { min-height:0 }
   .with-phase .subject-icon { width:32px; height:32px }
 }
 @media (max-width:480px) {

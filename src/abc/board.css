@@ -1,5 +1,4 @@
 .abc-board {
-  --abc-sheet: #f5ffee;
   --radius-card: 0px;
   --radius-control: 0px;
   min-height: 100dvh;
@@ -63,54 +62,27 @@
 }
 .tile {
   --medium: var(--color-digital);
-  --tile-frame: rgb(32 61 52 / .9);
-  --tile-frame-width: 2px;
-  position: relative;
-  isolation: isolate;
+  /* De mediumstrook links is de bestaande vierde zijde; het gedeelde
+     potloodkader en de korrel komen van .paper-card in paper-theme.css. */
+  --paper-card-frame-left: 0px;
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.5vw, 20px);
   width: 100%;
   min-height: clamp(108px, 8.5vw, 132px);
   padding: 16px clamp(12px, 1.55vw, 24px);
-  background: transparent;
   border: 0;
   border-inline-start: 10px solid var(--medium);
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
 }
-/* Eén borderpad houdt de drie rechte krijtlijnen ook op fractionele breedtes gesloten. */
-.tile::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-block: var(--tile-frame-width) solid var(--tile-frame);
-  border-inline-end: var(--tile-frame-width) solid var(--tile-frame);
-  content: '';
-  pointer-events: none;
-}
-/* Korrel alleen op de lijn: de mediumstrook blijft de open kaderzijde. */
-.tile::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: url('./assets/krijt-korrel.svg');
-  background-repeat: repeat;
-  background-size: 64px 64px;
-  content: '';
-  pointer-events: none;
-  mask:
-    linear-gradient(#000 0 0) left top / 100% var(--tile-frame-width) no-repeat,
-    linear-gradient(#000 0 0) left bottom / 100% var(--tile-frame-width) no-repeat,
-    linear-gradient(#000 0 0) right top / var(--tile-frame-width) 100% no-repeat;
-}
 .tile-paper { --medium:var(--color-workbook) }
 .tile-presentation { --medium:var(--color-presentation) }
-.tile-symbol { width:1.6em; height:1.6em; flex-shrink:0; color:var(--medium) }
+.tile-symbol { width:var(--paper-card-icon-size); height:var(--paper-card-icon-size); flex-shrink:0; color:var(--medium) }
 .tile-copy { min-width:0; flex:1 }
 .tile strong { font-size:clamp(20px,1.75vw,27px); font-weight:700; line-height:1.22; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }
-.tile:is(:hover,:focus-visible) { background:transparent }
+.tile:is(:hover,:focus-visible) { background-color:var(--paper-card-fill-hover) }
 .tile:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.16em }
 
 .abc-focus { position:fixed; inset:0; overflow:auto; z-index:20 }

@@ -1,13 +1,15 @@
 # Werkplan: alle STEM-schermen in de stijl van het ABC-lesbord
 
-**Status:** start/landing, leskeuze, kopbalk, A2/presentatie en het optionele
-zelfstandige leerpad blijven vast. De ABC-posities, kaders, iconen en mediumrails
-blijven behouden; krijtstreep staat alleen op actieknoppen in een actieve
-ABC-activiteit. De huidige aanpassingen voor A1, B1, B2, C1, C2/Doelen en de
-Toolbox-inhoud zijn **in proef**; dit plan claimt geen test of goedkeuring. De
-oude ronde-3-proef en haar beelden zijn historische referenties waar ze met deze
-afspraken botsen. W5 is ingetrokken: verander de presentatiemodal, dia’s of
-grafiekcomponent niet zonder nieuwe opdracht. De inventaris is oorspronkelijk
+**Huidige referentie:** zie [DESIGN.md](DESIGN.md) voor de afwerking van het
+groene papier, de kaarten en de keuzepagina's. De vaknaam leidt terug naar de
+start; de activiteitentab naar ABC. De openingsdia gebruikt pictogrammen met
+kernwoorden. Test de presentatie zowel vanaf een gewoon als vanaf een al
+schermvullend bord. Gebruik B2 van **Eerstegraadsfuncties** als uitgewerkt
+voorbeeld voor een volgend leerlab.
+
+De werkpakketten W0–W6 hieronder beschrijven de eerdere proef. Hun
+scopeafbakening is historisch waar die afwijkt van bovenstaande wijzigingen.
+De inventaris is oorspronkelijk
 gebaseerd op `88e6412`; gebruik dat alleen als historische componentreferentie.
 Met *actief* bedoelen we bereikbaar via de publieke voorbeeldles; met
 *voorbereid* bedoelen we een ondersteunde variant die geen publieke les gebruikt.
@@ -32,10 +34,9 @@ testlessen, maar geen openbare les gebruikt ze nog.
 ## Opdracht om aan een agent te geven
 
 > Werk in `C:/Users/Albert/stem`, niet in de Willebroek-repo. Lees `AGENTS.md`,
-> `docs/DESIGN.md`, `docs/ONTWERP.md` en dit werkplan. Beperk de huidige proef tot
-> A1, B1, B2, C1, C2/Doelen en de Toolbox-inhoud volgens W1–W3 hieronder. Laat
-> start/landing, leskeuze, kopbalk, ABC-posities/kaders/iconen/mediumrails, A2,
-> presentatie en het zelfstandige leerpad ongemoeid. Rapporteer werkelijk
+> `docs/DESIGN.md`, `docs/ONTWERP.md` en dit werkplan. Kies het werkpakket dat
+> bij de opdracht past. Vergelijk een nieuw leerlab met het B2-referentielab
+> en voer de passende controles uit de testkaart uit. Rapporteer werkelijk
 > uitgevoerde controles en open punten; claim geen test of goedkeuring die niet
 > heeft plaatsgevonden.
 
@@ -90,6 +91,18 @@ Gebruik donkere tekst met hoog contrast; nooit lichtgrijze tekst.
 | **W4 · buiten huidige proef · optioneel** | Zelfstandig leerlingpad | `src/guided/GuidedPath.vue`, `src/guided/main.js`, `src/guided/MathText.vue`, `src/guided/progress.js`, `src/guided/feedback.js`, relevante `.fullscreen-*` en `.ticket-option*` in `src/style.css` | De gedeelde renderer blijft beschikbaar voor lokale testlessen, zonder ABC-balk of klaskeuze. Geen openbare les heeft nog een `guidedPath`; het ABC-bord is zelf de begeleide route. De opgesomde gedragstests gelden alleen voor een afzonderlijke leerpadopdracht. |
 | **W5 · buiten huidige proef** | A2-presentatie, modal en gebruikte layouts | `src/components/modals/PresentationModal.vue`, `src/components/presentation/SlideTitle.vue`, `SlideSteps.vue`, `SlidePredict.vue`, slidegedeelte `src/style.css`; **Verklaar het met het deeltjesmodel** | Geen herontwerp. Behoud het bestaande 16:9-canvas, de onthulbediening op de dia en de navigatie linksonder. |
 | **W6** | Voorbereide varianten en toekomstige schermen | Zie twee lijsten hieronder; `src/components/activities/MathGraphSvg.vue` is alleen een hulprenderer bij bepaalde slides, geen publiek lab op het bord | Geen nieuwe publieke lespagina’s. Per variant vastleggen: lokaal gecontroleerd, te herwerken, of uitgesteld met concrete reden. Niet als goedgekeurd tellen omdat de component compileert. |
+
+### B2-referentielab: Eerstegraadsfuncties
+
+Het leerlab van **Eerstegraadsfuncties** is de gouden standaard voor nieuwe leerlabs. Het eerste scherm (**Grafiek**) blijft qua opbouw en uiterlijk ongewijzigd: schuifregelaars voor `a` en `b`, de live rechte en dezelfde stappentabs. De volgende stappen gebruiken dezelfde gedeelde `a` en `b` en zijn eveneens interactief:
+
+- **Vraag** (`Verander één parameter.`): knoppen `.lab-probe[data-probe="a"] .lab-probe__button` (`-2`, `0`, `2`) en `.lab-probe[data-probe="b"] .lab-probe__button` (`-3`, `0`, `3`). De leerling verandert telkens één parameter; de andere blijft staan. De statusregel `.lab-probe__status` noemt het effect (`a = 2: de rechte stijgt.`, `b = -3: de rechte snijdt de y-as in (0; -3).`). De grafiek toont de live rechte met het y-snijpunt en de vorige rechte als streeplijn; `.lab-reference-note` zegt wat er veranderde (`Streeplijn: f(x) = 2x - 3. Het snijpunt met de y-as blijft gelijk.` of `Streeplijn: f(x) = 2x - 3. Zelfde helling, 2 omhoog.`).
+- **Kenmerken** (`Kies een kenmerk en verklaar het.`): de vier `.lab-feature`-knoppen dragen `.lab-trend`, `.lab-intercept`, `.lab-zero` en `.lab-sign` met `aria-pressed`. Klikken licht het bijbehorende kenmerk op de grafiek op (snijpunt, nulpunt of tekengebieden). `.lab-feature-detail` geeft de korte verklaring of berekening; op ruime schermen toont `LinearSignTable.vue` de echte tekentabel in plaats van die korte tekst.
+- **Tabel** (`Kies x en volg de berekening.`): de x-waarden staan via het `#x`-slot van `ValueTable.vue` rechtstreeks in de tabel als `.lab-x-choice`-knoppen. De gekozen kolom licht op, `.lab-calculation` toont de stapsgewijze berekening (`f(0) = 2 · 0 - 3 = -3`), `.lab-table-note` meldt het bijbehorende punt of `buiten het bereik`, en de grafiek markeert het punt met richtlijnen naar de assen.
+
+Randgevallen die dit referentielab afdekt: een constante functie (`a = 0`), de nulfunctie (`a = 0` en `b = 0`), uiterste waarden, `b = 0` (één punt `(0; 0)` met dubbele betekenis in de tekst), een nulpunt buiten het domein of bereik, een tabelwaarde buiten het bereik (`Het punt (-2; -7) valt buiten het bereik.`), en een repeterende nulwaarde: `a = 3, b = -1` geeft `x = 1/3 ≈ 0,33` en `(1/3; 0)`, nooit `x = 0,33`. Op krappe formaten (waaronder 320×410, 640×360, 390×640 en 430×736) blijft alles binnen één viewport; op 320×410 vervallen de extra grafiek en de streeplijnverwijzing en dragen de statusregels en de berekening de feedback. Op kortere portretmaten (tot 780px hoog) staan de vier kenmerken in twee kolommen naast elkaar.
+
+De bouwstenen staan in `src/labs/LinearFunctionLab.vue`, `LinearFunctionScene.vue`, `LinearSignTable.vue`, `CoordinatePlane.vue`, `ValueTable.vue`, `linear-function.js` en `lab-cockpit.css` (alleen `.function-lab`-regels voor de nieuwe stappen).
 
 ### Voorbereid, niet actief in Boyle
 

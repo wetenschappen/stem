@@ -112,6 +112,7 @@ const curvePaths = computed(() => props.curves.map((curve, index) => ({
   }),
   color: curve.color ?? null,
   width: curve.width ?? null,
+  dashed: Boolean(curve.dashed),
 })).filter(curve => curve.d !== ''))
 
 const pointItems = computed(() => props.points.map((point, index) => {
@@ -207,9 +208,11 @@ const segmentItems = computed(() => props.segments.map((segment, index) => {
     <g class="coordinate-plane__curves" aria-hidden="true">
       <path v-for="curve in curvePaths" :key="curve.key"
         class="coordinate-plane__curve"
+        :class="{ 'coordinate-plane__curve--dashed': curve.dashed }"
         :d="curve.d"
         :style="curve.color ? { stroke: curve.color } : undefined"
-        :stroke-width="curve.width ?? undefined" />
+        :stroke-width="curve.width ?? undefined"
+        :stroke-dasharray="curve.dashed ? '12 10' : undefined" />
     </g>
 
     <g class="coordinate-plane__points" aria-hidden="true">
@@ -308,5 +311,18 @@ const segmentItems = computed(() => props.segments.map((segment, index) => {
   .coordinate-plane--lab .coordinate-plane__axis { stroke-width: 6; }
   .coordinate-plane--lab .coordinate-plane__tick { stroke-width: 4; }
   .coordinate-plane--lab .coordinate-plane__point-label { font-size: 40px; stroke-width: 6px; }
+}
+/* Korte portretten: de mini-grafiek van Vraag/Kenmerken/Tabel is even groot als
+   op korte liggende schermen. Grotere labels en minder tikken houden ze leesbaar. */
+@media (max-width: 899px) and (min-height: 561px) and (max-height: 780px) {
+  .coordinate-plane--scene .coordinate-plane__tick-label--minor { display: none; }
+  .coordinate-plane--scene .coordinate-plane__tick-label { font-size: 40px; font-weight: 700; }
+  .coordinate-plane--scene .coordinate-plane__origin { font-size: 40px; }
+  .coordinate-plane--scene .coordinate-plane__axis-label { font-size: 40px; }
+  .coordinate-plane--scene .coordinate-plane__axis-label--x { transform: translateY(-24px); }
+  .coordinate-plane--scene .coordinate-plane__curve { stroke-width: 8; }
+  .coordinate-plane--scene .coordinate-plane__axis { stroke-width: 5; }
+  .coordinate-plane--scene .coordinate-plane__tick { stroke-width: 4; }
+  .coordinate-plane--scene .coordinate-plane__point-label { font-size: 36px; stroke-width: 6px; }
 }
 </style>

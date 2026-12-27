@@ -36,17 +36,17 @@ function cleanUrl(url) {
 </script>
 
 <template>
-  <!-- Opening agreements are a normal content slide, not four giant boxes. -->
+  <!-- Opening agreements: four large icons, each with short keywords underneath. -->
   <MathSlideWrapper :title="slide.title || 'Afspraken'">
     <p v-if="slide.subtitle" class="text-slide-body text-slide-ink mb-10" v-html="slide.subtitle"></p>
     <div v-if="ruleColumns.length" class="discipline-grid">
       <div v-for="item in ruleColumns" :key="item.index" class="discipline-column">
         <div class="discipline-icon" role="img" :aria-label="item.label">
-          <component :is="item.component" :size="144" weight="regular" aria-hidden="true" class="text-slide-red" />
+          <component :is="item.component" :size="240" weight="regular" aria-hidden="true" class="discipline-symbol" />
           <span v-if="item.duration" class="discipline-duration">{{ item.duration }}</span>
         </div>
-        <ul v-if="item.bullets.length" class="slide-list text-slide-body text-slide-ink leading-relaxed discipline-rule-list">
-          <li v-for="(bullet, bulletIndex) in item.bullets" :key="bulletIndex" class="discipline-rule" v-html="bullet"></li>
+        <ul v-if="item.bullets.length" class="discipline-rule-list">
+          <li v-for="(bullet, bulletIndex) in item.bullets" :key="bulletIndex" class="discipline-keyword" v-html="bullet"></li>
         </ul>
       </div>
     </div>
@@ -65,22 +65,32 @@ function cleanUrl(url) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: 32px;
-  max-width: 1500px;
+  gap: 20px;
+  max-width: 1720px;
   margin: 0 auto;
 }
 
 .discipline-column {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .discipline-icon {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 168px;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 288px;
   margin-bottom: 16px;
+}
+
+.discipline-symbol {
+  flex: none;
+  color: var(--color-slide-red);
 }
 
 .discipline-duration {
@@ -88,11 +98,43 @@ function cleanUrl(url) {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 30px;
   font-weight: 700;
+  line-height: 1;
   white-space: nowrap;
 }
 
+.discipline-rule-list {
+  display: grid;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.discipline-keyword {
+  position: relative;
+  padding-left: 34px;
+  color: var(--color-slide-ink);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.discipline-keyword::before {
+  content: '\25AA';
+  position: absolute;
+  left: 0;
+  top: -0.06em;
+  color: var(--color-slide-red);
+  font-size: .8em;
+  font-weight: 700;
+}
+
 .discipline-extra-rules {
-  max-width: 1500px;
+  max-width: 1720px;
   margin: 32px auto 0;
 }
 </style>

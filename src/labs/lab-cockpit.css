@@ -283,3 +283,367 @@
   .lab-panel--tabel { height: auto; }
   .lab-panel--tabel .value-table-wrap { overflow-x: auto; }
 }
+
+/* Eerstegraadsfuncties: het eerste grafiekscherm blijft ongewijzigd.
+   De volgende stappen (vraag, kenmerken, tabel) gebruiken dezelfde live
+   rechte en zijn eveneens volwaardige interactieve schermen:
+   één viewport per toestand, grafiek links (of bovenaan) en de opdracht
+   met bediening ernaast. Alles is op het function-lab gescoped zodat de
+   fysicalab-cockpit ongewijzigd blijft. */
+.function-lab .lab-panel--investigate,
+.function-lab .lab-panel--kenmerken,
+.function-lab .lab-panel--tabel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+  align-content: stretch;
+  gap: clamp(10px, 2vw, 40px);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.function-lab .lab-investigate__body,
+.function-lab .lab-kenmerken__body,
+.function-lab .lab-table__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(6px, 1.4dvh, 16px);
+  min-width: 0;
+  min-height: 0;
+}
+
+.function-lab .lab-investigate__body .lab-prompt {
+  max-width: none;
+  font-size: clamp(19px, 1.8vw, 28px);
+  line-height: 1.22;
+}
+
+/* Vraag: proeven met a en b op dezelfde rechte. */
+.function-lab .lab-probes {
+  display: grid;
+  gap: clamp(4px, .9dvh, 12px);
+  min-width: 0;
+}
+.function-lab .lab-probe {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, .7vw, 12px);
+  min-width: 0;
+  min-height: 48px;
+}
+.function-lab .lab-probe__symbol {
+  flex: 0 0 auto;
+  color: var(--color-ink);
+  font-size: clamp(21px, 1.8vw, 30px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+.function-lab .lab-probe__buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: clamp(2px, .4vw, 6px);
+}
+.function-lab .lab-probe__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 2px 10px;
+  color: var(--color-ink);
+  background: transparent;
+  border: 2px solid var(--color-line);
+  border-radius: 0;
+  font: inherit;
+  font-size: clamp(17px, 1.45vw, 24px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.function-lab .lab-probe__button:hover { background: var(--color-digital-soft); }
+.function-lab .lab-probe__button[aria-pressed='true'] {
+  color: var(--color-panel);
+  background: var(--color-digital);
+  border-color: var(--color-digital);
+}
+.function-lab .lab-probe__button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+.function-lab .lab-probe__status {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: clamp(19px, 1.65vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.function-lab .lab-reference-note {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Kenmerken: klik een kenmerk aan en zie het op de grafiek. */
+.function-lab .lab-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(4px, .8dvh, 10px);
+  min-width: 0;
+}
+.function-lab .lab-feature {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: clamp(4px, .8dvh, 10px) clamp(8px, .8vw, 14px);
+  color: var(--color-ink);
+  background: transparent;
+  border: 2px solid var(--color-line);
+  border-radius: 0;
+  font: inherit;
+  font-size: clamp(18px, 1.55vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.function-lab .lab-feature:hover { background: var(--color-digital-soft); }
+.function-lab .lab-feature--active,
+.function-lab .lab-feature[aria-pressed='true'] {
+  color: var(--color-ink);
+  background: var(--color-digital-soft);
+  border-color: var(--color-digital);
+  box-shadow: inset 5px 0 0 var(--color-digital);
+  font-weight: 800;
+}
+.function-lab .lab-feature:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+.function-lab .lab-feature-detail {
+  margin: 0;
+  padding-inline-start: clamp(6px, .7vw, 12px);
+  color: var(--color-ink);
+  border-inline-start: 4px solid var(--color-digital);
+  font-size: clamp(17px, 1.4vw, 23px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Tabel: kies x en zie de kolom, de berekening en het punt op de grafiek. */
+.function-lab .lab-panel--tabel .value-table td:has(.lab-x-choice) { padding: 0; }
+.function-lab .lab-x-choice {
+  display: block;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .3em .1em;
+  color: var(--color-digital);
+  background: var(--paper-card-fill);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  cursor: pointer;
+}
+.function-lab .lab-x-choice:hover { background: var(--color-digital-soft); }
+.function-lab .lab-x-choice[aria-pressed='true'] {
+  color: var(--color-panel);
+  background: var(--color-digital);
+  text-decoration: none;
+}
+.function-lab .value-table .lab-x-choice:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
+}
+.function-lab .lab-calculation {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(19px, 2.1vw, 32px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.function-lab .lab-table-note {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(16px, 1.6vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.function-lab .lab-table-note--outside { color: var(--color-presentation); }
+
+/* Tablet en telefoon in portret: grafiek boven, opdracht eronder. */
+@media (max-width: 899px) and (min-height: 561px) {
+  .function-lab .lab-panel--investigate,
+  .function-lab .lab-panel--kenmerken,
+  .function-lab .lab-panel--tabel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(6px, 1.2dvh, 14px);
+  }
+  .function-lab .lab-visual--scene {
+    height: clamp(150px, 25dvh, 230px);
+    min-height: 0;
+  }
+  .function-lab .lab-investigate__body,
+  .function-lab .lab-kenmerken__body,
+  .function-lab .lab-table__body { justify-content: start; }
+}
+
+/* Kortere portretten (o.a. 390×640 en 430×736): compactere grafiek, kleinere
+   tussenruimte en de vier kenmerken naast elkaar zodat alles binnen het
+   lesblad en boven de lesnavigatie blijft. */
+@media (max-width: 899px) and (min-height: 561px) and (max-height: 780px) {
+  .function-lab .lab-visual--scene {
+    height: clamp(120px, 22dvh, 200px);
+  }
+  .function-lab .lab-investigate__body,
+  .function-lab .lab-kenmerken__body,
+  .function-lab .lab-table__body { gap: 5px; }
+  .function-lab .lab-probes { gap: 4px; }
+  .function-lab .lab-probe { min-height: 44px; }
+  .function-lab .lab-probe__button {
+    min-height: 44px;
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+  .function-lab .lab-probe__status {
+    font-size: clamp(14px, 2vw, 17px);
+    line-height: 1.16;
+  }
+  .function-lab .lab-reference-note { font-size: clamp(12px, 1.9vw, 15px); }
+  .function-lab .lab-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .function-lab .lab-feature {
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: clamp(14px, 1.9vw, 17px);
+    line-height: 1.16;
+  }
+  .function-lab .lab-feature--active,
+  .function-lab .lab-feature[aria-pressed='true'] { box-shadow: inset 4px 0 0 var(--color-digital); }
+  .function-lab .lab-calculation { font-size: clamp(15px, 2.1vw, 18px); }
+  .function-lab .lab-table-note { font-size: clamp(13px, 1.9vw, 16px); }
+  .function-lab .lab-panel--tabel .value-table { font-size: clamp(15px, 2.1vw, 18px); }
+  .function-lab .lab-panel--tabel .value-table th,
+  .function-lab .lab-panel--tabel .value-table td { padding: .18em .35em; }
+}
+
+/* Korte schermen (320×410, 640×360): compacte cockpit naast een kleine live grafiek. */
+@media (max-height: 560px) {
+  .function-lab .lab-panel--investigate,
+  .function-lab .lab-panel--kenmerken,
+  .function-lab .lab-panel--tabel {
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+    gap: clamp(6px, 1.4vw, 12px);
+  }
+  .function-lab .lab-investigate__body,
+  .function-lab .lab-kenmerken__body,
+  .function-lab .lab-table__body {
+    justify-content: center;
+    gap: clamp(2px, .7dvh, 6px);
+  }
+  .function-lab .lab-investigate__body .lab-prompt {
+    font-size: clamp(13px, 2.2vw, 16px);
+    line-height: 1.15;
+  }
+  .function-lab .lab-probes { gap: 2px; }
+  .function-lab .lab-probe { gap: 4px; min-height: 44px; }
+  .function-lab .lab-probe__symbol { font-size: clamp(15px, 3vw, 20px); }
+  .function-lab .lab-probe__buttons { gap: 2px; }
+  .function-lab .lab-probe__button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 2px 4px;
+    font-size: clamp(13px, 2.1vw, 16px);
+  }
+  .function-lab .lab-probe__status {
+    font-size: clamp(12.5px, 2.1vw, 14.5px);
+    line-height: 1.14;
+  }
+  .function-lab .lab-reference-note {
+    font-size: clamp(11.5px, 1.9vw, 13px);
+    line-height: 1.12;
+  }
+  .function-lab .lab-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .function-lab .lab-feature {
+    min-height: 44px;
+    padding: 3px 6px;
+    font-size: clamp(12.5px, 2.1vw, 15px);
+    line-height: 1.14;
+  }
+  .function-lab .lab-feature--active,
+  .function-lab .lab-feature[aria-pressed='true'] { box-shadow: inset 4px 0 0 var(--color-digital); }
+  .function-lab .lab-feature-detail {
+    padding-inline-start: 6px;
+    border-inline-start-width: 3px;
+    font-size: clamp(12.5px, 2vw, 14.5px);
+    line-height: 1.18;
+  }
+  .function-lab .lab-calculation {
+    font-size: clamp(13px, 2.2vw, 16px);
+    line-height: 1.18;
+  }
+  .function-lab .lab-table-note {
+    font-size: clamp(12px, 1.9vw, 13.5px);
+    line-height: 1.14;
+  }
+  .function-lab .lab-panel--tabel .value-table { font-size: clamp(13px, 2.2vw, 18px); }
+  .function-lab .lab-panel--tabel .value-table th,
+  .function-lab .lab-panel--tabel .value-table td { padding: .18em .35em; }
+}
+
+/* Zeer smalle en korte telefoon (320×410): laat de grafiek van de extra stappen
+   weg (de Grafiek-tab staat ernaast) zodat de tekst, knoppen en tabel leesbaar
+   en volledig binnen één viewport blijven. Zonder zichtbare figuur verdwijnt
+   ook de verwijzing naar de streeplijn; de statusregels en de berekening
+   geven de feedback over de vergelijking. */
+@media (max-width: 380px) and (max-height: 560px) {
+  .function-lab .lab-panel--investigate,
+  .function-lab .lab-panel--kenmerken,
+  .function-lab .lab-panel--tabel { grid-template-columns: minmax(0, 1fr); }
+  .function-lab .lab-visual--scene { display: none; }
+  .function-lab .lab-reference-note { display: none; }
+  .function-lab .lab-investigate__body,
+  .function-lab .lab-kenmerken__body,
+  .function-lab .lab-table__body { justify-content: start; gap: 2px; }
+  .function-lab .lab-probe { min-height: 44px; }
+  .function-lab .lab-probe__button { padding: 2px 3px; }
+  .function-lab .lab-feature { padding: 2px 4px; }
+}
+
+/* Bij extreme vergroting blijven alle interactieve onderdelen bereikbaar. */
+@media (max-width: 240px), (max-height: 240px) {
+  .function-lab .lab-panel--investigate,
+  .function-lab .lab-panel--kenmerken,
+  .function-lab .lab-panel--tabel {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .function-lab .lab-visual--scene {
+    display: block;
+    height: 140px;
+    min-height: 140px;
+  }
+  .function-lab .lab-features { grid-template-columns: minmax(0, 1fr); }
+}

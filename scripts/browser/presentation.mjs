@@ -5,13 +5,29 @@ import { createBoardHelpers, isMainModule } from './helpers.mjs'
 export async function run() {
   await runBrowser('stem-demo-presentation', async ctx => {
     const {
-      origin, command, evaluate, action, waitFor, screenshot,
+      origin, command, evaluate, action, click, waitFor, screenshot,
       boardUrl, text, hit, key, press, pickerOpen, open, at, resize,
       visiblePicker, unlockPicker, overviewAfterPresentation, exceptions,
     } = createBoardHelpers(ctx)
 
     const openingVisible = () => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"')
     const presentationSettled = () => evaluate(`getComputedStyle(document.querySelector('[aria-label="Presentatie"]')).opacity === '1'`)
+    async function userClick(selector) {
+      const response = await command('Runtime.evaluate', {
+        expression: `(() => {
+          const element = document.querySelector(${JSON.stringify(selector)})
+          if (!element) throw Error('Niet gevonden: ' + ${JSON.stringify(selector)})
+          element.click()
+        })()`,
+        userGesture: true, awaitPromise: true, returnByValue: true,
+      })
+      if (response.exceptionDetails) throw Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text)
+    }
+    const expectFullscreen = (enabled, label) => waitFor(() => evaluate(`
+      document.fullscreenElement === ${enabled ? 'document.documentElement' : 'null'}
+        && document.querySelector('.full-toggle')?.getAttribute('aria-pressed') === '${enabled}'
+        && !document.querySelector('.abc-focus')
+    `), label)
 
     await command('Emulation.clearDeviceMetricsOverride')
     await open('lessen/druk-en-volume/')
@@ -27,18 +43,20 @@ export async function run() {
     assert.equal(await evaluate('!!document.querySelector(".activity-sheet")'), false, 'De presentatietegel opent geen tussenscherm')
     assert.equal(await evaluate('[...document.querySelectorAll(".abc-board button")].some(button => button.textContent.includes("Open presentatie"))'), false)
     const rules = await evaluate(`[...document.querySelectorAll('.ppt-stage .discipline-column')].map(column => ({
-      bullets: [...column.querySelectorAll('ul > li')].map(item => item.innerText),
+      bullets: [...column.querySelectorAll('.discipline-keyword')].map(item => item.innerText),
       icon: !!column.querySelector('.discipline-icon svg'),
       iconLabel: column.querySelector('.discipline-icon')?.getAttribute('aria-label'),
     }))`)
     assert.equal(rules.length, 4)
-    assert.ok(rules.every(rule => rule.bullets.length === 2 && rule.icon), 'Elk icoon heeft twee korte bullets')
+    assert.ok(rules.every(rule => rule.bullets.length === 2 && rule.icon), 'Elk icoon heeft twee korte trefwoorden')
     assert.match(rules[1].iconLabel, /boek/i)
     assert.match(rules[2].iconLabel, /wijsvinger/i)
-    assert.match(rules[0].bullets.join(' '), /stil.*achter je stoel/i)
-    assert.match(rules[1].bullets.join(' '), /jas.*cursus op de bank/i)
-    assert.match(rules[2].bullets.join(' '), /(?:hand|vinger).*(?:op\b|omhoog)/i)
-    assert.match(rules[3].bullets.join(' '), /teken van de leerkracht/i)
+    assert.deepEqual(rules.map(rule => rule.bullets), [
+      ['Stil binnen', 'Achter je stoel'],
+      ['Jassen uit', 'Cursus op tafel'],
+      ['Vinger omhoog', 'Beurt afwachten'],
+      ['Teken leerkracht', 'Daarna opruimen'],
+    ])
     assert.match(await text('.ppt-stage'), /50 min/)
     assert.equal(await evaluate('document.querySelector("[aria-label=\\"Vorige slide\\"]").disabled'), true)
     await waitFor(presentationSettled, 'de openingsdia is volledig zichtbaar')
@@ -104,12 +122,58 @@ export async function run() {
     await overviewAfterPresentation('fullscreenchange sluit de presentatie')
     assert.equal(await evaluate('Boolean(document.fullscreenElement)'), false)
 
+    // Regressie: handmatige fullscreen vanuit Wat weet je nog? → presentatie → sluiten
+    // blijft op het ABC-bord staan, tot de leerkracht ze zelf uitschakelt.
+    await command('Page.bringToFront')
+    assert.equal(await evaluate('Boolean(document.fullscreenElement)'), false)
+    await hit('#abc-card-voorspel')
+    await waitFor(() => evaluate('!!document.querySelector(".ticket h1")'), 'Wat weet je nog? opent vanaf het ABC-overzicht')
+    await userClick('.toolbar [aria-label="Schermvullend"]')
+    await expectFullscreen(true, 'handmatige browserfullscreen vanuit Wat weet je nog?')
+    await userClick('.ticket .stepnav button:last-child')
+    await waitFor(openingVisible, 'presentatie vanaf Wat weet je nog?')
+    assert.equal(await evaluate('document.fullscreenElement === document.documentElement'), true,
+      'De presentatie start in de bestaande handmatige fullscreen')
+    await hit('[aria-label="Presentatie"] [aria-label="Sluiten"]')
+    await overviewAfterPresentation('sluiten vanuit Wat weet je nog? behoudt fullscreen')
+    await expectFullscreen(true, 'ABC blijft schermvullend na het sluiten van de presentatie')
+    await hit('#abc-card-voorspel')
+    await waitFor(() => evaluate('!!document.querySelector(".ticket h1")'), 'Wat weet je nog? opent opnieuw in handmatige fullscreen')
+    await click('Presentatie')
+    await waitFor(openingVisible, 'presentatie opnieuw in handmatige fullscreen')
+    await press('Escape', 27)
+    await overviewAfterPresentation('Escape sluit de presentatie vanuit Wat weet je nog?')
+    await expectFullscreen(true, 'ABC blijft schermvullend na Escape in de presentatie')
+    await userClick('.toolbar [aria-label="Schermvullend"]')
+    await expectFullscreen(false, 'de leerkracht schakelt schermvullend zelf uit')
+
+    // Regressie: startte de presentatie zelf de browserfullscreen vanaf een
+    // gewoon bord, dan sluit ze die bij het sluiten ook weer.
+    await hit('#abc-card-voorspel')
+    await waitFor(() => evaluate('!!document.querySelector(".ticket h1")'), 'Wat weet je nog? opent vanaf het gewone bord')
+    assert.equal(await evaluate('Boolean(document.fullscreenElement)'), false)
+    await userClick('.ticket .stepnav button:last-child')
+    await waitFor(openingVisible, 'presentatie vanaf Wat weet je nog? op het gewone bord')
+    await expectFullscreen(true, 'de presentatie start zelf browserfullscreen vanaf een gewoon bord')
+    await hit('[aria-label="Presentatie"] [aria-label="Sluiten"]')
+    await overviewAfterPresentation('X sluit de eigen fullscreen van de presentatie')
+    await expectFullscreen(false, 'de eigen fullscreen van de presentatie sluit terug naar een gewoon bord')
+
     await open('lessen/eerstegraadsfuncties/')
     await at(origin + 'lessen/eerstegraadsfuncties/', '#abc-card-uitleg')
     await resize(1280, 720)
     await hit('#abc-card-uitleg')
     await waitFor(openingVisible, 'ook wiskunde begint op de tuchtslide')
     await waitFor(presentationSettled, 'de wiskundepresentatie is volledig zichtbaar')
+    assert.ok(await evaluate(`(() => {
+      const slide = document.querySelector('.ppt-stage')
+      const width = slide.getBoundingClientRect().width
+      const icons = [...slide.querySelectorAll('.discipline-symbol')].map(icon => icon.getBoundingClientRect())
+      return icons.length === 4 && icons.every(icon =>
+        icon.width >= width * .10 && Math.abs(icon.top - icons[0].top) < 1)
+        && [...slide.querySelectorAll('.discipline-column li')].every(item =>
+          item.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight)))
+    })()`), 'Vier grote iconen op dezelfde hoogte, met één regel per afspraak')
     for (const [width, height] of [[1920, 1080], [1280, 720], [640, 360], [320, 410]]) {
       await resize(width, height)
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
@@ -128,6 +192,27 @@ export async function run() {
     }
     await key('ArrowRight')
     await waitFor(() => evaluate('document.querySelector(".ppt-stage h2")?.textContent === "Eerstegraadsfuncties"'), 'lesdia wiskunde volgt op de tuchtslide')
+    await hit('[aria-label="Presentatie"] [aria-label="Sluiten"]')
+    await overviewAfterPresentation('wiskundepresentatie gesloten')
+    await waitFor(() => evaluate('!document.fullscreenElement'), 'eigen fullscreen van de wiskundepresentatie verlaten')
+
+    // Regressie: de vaknaam op het wiskundebord is een link naar de STEM-startpagina.
+    const subjectLink = await evaluate(`(() => {
+      const link = document.querySelector('.toolbar .board-subject')
+      return link ? {
+        tag: link.tagName,
+        href: link.href,
+        accessibleName: link.getAttribute('aria-label') || link.innerText.trim(),
+        text: link.textContent.trim(),
+      } : null
+    })()`)
+    assert.equal(subjectLink?.tag, 'A', 'De vaknaam is een echte link')
+    assert.equal(subjectLink.href, origin, 'De vaknaam linkt naar /stem/')
+    assert.ok(subjectLink.accessibleName.startsWith('Wiskunde'),
+      `De toegankelijke naam van de vaknaamlink begint met Wiskunde: ${JSON.stringify(subjectLink)}`)
+    assert.equal(subjectLink.text, 'Wiskunde')
+    await hit('.toolbar .board-subject')
+    await at(origin, '.choice-fields')
     assert.deepEqual(exceptions, [])
   })
 }

@@ -108,7 +108,7 @@ onUnmounted(() => {
             <p class="phase-time"><span aria-hidden="true">± {{ item.time }}</span><span class="sr-only">Ongeveer {{ item.time }}</span></p>
           </div>
           <button v-for="card in item.cards" :key="card.id" :id="`abc-card-${card.id}`"
-            :aria-haspopup="card.kind === 'reflection' ? 'dialog' : undefined" :class="['tile', `tile-${types[card.kind].medium}`]" @click="go(card)">
+            :aria-haspopup="card.kind === 'reflection' ? 'dialog' : undefined" :class="['tile', 'paper-card', `tile-${types[card.kind].medium}`]" @click="go(card)">
             <component :is="types[card.kind].icon" class="tile-symbol" aria-hidden="true" />
             <span class="tile-copy">
               <strong>{{ cardLabel(card) }}</strong>

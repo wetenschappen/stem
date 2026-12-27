@@ -62,6 +62,9 @@ export async function run() {
                   ...rect(el),
                   buttons: [...el.querySelectorAll('button')].map(rect),
                 })),
+              stepButtons: [...panel.querySelectorAll('.lab-probe__button, .lab-feature, .lab-x-choice')]
+                .filter(el => el.getClientRects().length).map(rect),
+              functionLab: Boolean(document.querySelector('.function-lab')),
               plane: (() => {
                 const el = panel.querySelector('.coordinate-plane')
                 if (!el || !el.getClientRects().length) return null
@@ -103,6 +106,18 @@ export async function run() {
           assert.ok(metrics.tabs.every(tab => tab.width >= 44 && tab.height >= 44
             && tab.left >= -1 && tab.right <= width + 1 && tab.top >= -1 && tab.bottom <= height + 1),
           `${label}: stappentabs zijn minstens 44 × 44 px en zichtbaar ${JSON.stringify(metrics.tabs)}`)
+          assert.ok(metrics.stepButtons.every(button => button.width >= 44 && button.height >= 44
+            && button.left >= metrics.panel.left - 1 && button.right <= metrics.panel.right + 1
+            && button.top >= metrics.panel.top - 1 && button.bottom <= metrics.panel.bottom + 1),
+          `${label}: labknoppen zijn minstens 44 × 44 px en staan binnen het paneel ${JSON.stringify(metrics.stepButtons)}`)
+          if (metrics.functionLab) {
+            if (stepId === 'vraag') assert.equal(metrics.stepButtons.length, 6, `${label}: zes proefknoppen`)
+            if (stepId === 'kenmerken') assert.equal(metrics.stepButtons.length, 4, `${label}: vier kenmerken`)
+            if (stepId === 'tabel') assert.equal(metrics.stepButtons.length, 5, `${label}: vijf x-knoppen`)
+            if (stepId !== 'grafiek' && width <= 380 && height <= 560) {
+              assert.equal(metrics.plane, null, `${label}: de extra figuur is verborgen op een zeer klein scherm`)
+            }
+          }
           if (stepId === 'grafiek') {
             assert.ok(metrics.plane && metrics.plane.width > 60 && metrics.plane.height > 60
               && metrics.plane.bottom <= metrics.panel.bottom + 1 && metrics.plane.right <= metrics.panel.right + 1,
@@ -194,13 +209,13 @@ export async function run() {
 
     // Vraag: de oorspronkelijke onderzoeksvraag bij de veranderopdracht.
     await openStep('vraag')
-    assert.equal(await text('.activity-title'), 'Onderzoeksvraag')
+    assert.equal(await text('.activity-title'), 'Verander één parameter.')
     assert.match(await text('.lab-prompt'), /Wat gebeurt er met de rechte als je a verandert\?/)
     assert.doesNotMatch(await text('.lab-panel--vraag'), /richtingscoëfficiënt|Waardentabel/)
 
     // Kenmerken: eigen kop en alleen de observaties, zonder opdracht voor de afwezige regelaars.
     await openStep('kenmerken')
-    assert.equal(await text('.activity-title'), 'Kenmerken van de rechte')
+    assert.equal(await text('.activity-title'), 'Kies een kenmerk en verklaar het.')
     assert.equal(await evaluate(`document.querySelector('.lab-panel--kenmerken .lab-prompt')`), null)
     assert.doesNotMatch(await text('.lab-panel--kenmerken'), /Wat gebeurt er met de rechte/)
     assert.match(await text('.lab-trend'), /De rechte stijgt\./)
@@ -210,9 +225,17 @@ export async function run() {
 
     // Waardentabel in een eigen stap.
     await openStep('tabel')
-    assert.equal(await text('.activity-title'), 'Waardentabel')
+    assert.equal(await text('.activity-title'), 'Kies x en volg de berekening.')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.value-table td')].map(cell => cell.textContent.trim().replace('−', '-'))`),
       ['-2', '-1', '0', '1', '2', '-7', '-5', '-3', '-1', '1'])
+    await hit('.value-table .lab-x-choice[data-x="-1"]')
+    assert.equal(await evaluate(`document.querySelector('.lab-calculation').textContent.trim()`),
+      'f(-1) = 2 · (-1) - 3 = -5')
+    assert.match(await evaluate(`document.querySelector('.lab-table-note').textContent.trim()`), /\(-1; -5\)/)
+    assert.equal(await evaluate(`document.querySelector('.lab-table-note').classList.contains('lab-table-note--outside')`), false)
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.lab-panel--tabel .coordinate-plane__point-label')].map(label => label.textContent.trim())`),
+      ['(-1; -5)'])
+    await hit('.value-table .lab-x-choice[data-x="0"]')
 
     // Volledige toetsenbordbediening van de stappentabs.
     await openStep('grafiek')
@@ -263,16 +286,16 @@ export async function run() {
     assert.match(await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`), /f\(x\) = -0,5x - 2,5/)
     assert.equal(await evaluate(`document.querySelector('.lab-panel--grafiek .lab-prompt')`), null)
     await openStep('vraag')
-    assert.equal(await text('.activity-title'), 'Onderzoeksvraag')
+    assert.equal(await text('.activity-title'), 'Verander één parameter.')
     assert.match(await text('.lab-prompt'), /Wat gebeurt er met de rechte als je a verandert\?/)
     assert.equal(await evaluate(`document.querySelector('.lab-panel--vraag .parameter-control')`), null)
     await openStep('kenmerken')
-    assert.equal(await text('.activity-title'), 'Kenmerken van de rechte')
+    assert.equal(await text('.activity-title'), 'Kies een kenmerk en verklaar het.')
     assert.match(await text('.lab-trend'), /De rechte daalt\./)
     assert.match(await text('.lab-zero'), /x\s*=\s*-5/)
     assert.match(await text('.lab-sign'), /Links van het nulpunt: f\(x\) > 0\. Rechts: f\(x\) < 0\./)
     await openStep('tabel')
-    assert.equal(await text('.activity-title'), 'Waardentabel')
+    assert.equal(await text('.activity-title'), 'Kies x en volg de berekening.')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.value-table td')].map(cell => cell.textContent.trim().replace('−', '-'))`),
       ['-2', '-1', '0', '1', '2', '-1,5', '-2', '-2,5', '-3', '-3,5'])
     assert.ok(await evaluate(`(() => {
@@ -283,6 +306,422 @@ export async function run() {
 
     // Geen overloop of afgekapte inhoud op alle afgesproken formaten in elke stap.
     await checkLabFit('wiskundelab', ['grafiek', 'vraag', 'kenmerken', 'tabel'])
+
+    // De nieuwe stappen echt gebruiken: proeven in Vraag, kenmerken kiezen en x volgen in de tabel.
+    const setRange = async (symbol, value) => {
+      await action(`(() => {
+        const input = document.querySelector('.parameter-control[data-parameter="${symbol}"] input[type=range]')
+        input.value = ${JSON.stringify(String(value))}
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })()`)
+      await waitFor(() => evaluate(
+        `document.querySelector('.parameter-control[data-parameter="${symbol}"] input[type=range]').value === ${JSON.stringify(String(value))}`
+      ), `${symbol} = ${value}`)
+    }
+    const scene = step => evaluate(`(() => {
+      const panel = document.querySelector('.lab-panel--${step}')
+      const plane = panel.querySelector('.coordinate-plane')
+      return {
+        aria: plane?.getAttribute('aria-label') ?? '',
+        curves: [...panel.querySelectorAll('.coordinate-plane__curve')].map(curve => ({
+          dashed: curve.classList.contains('coordinate-plane__curve--dashed'),
+          dasharray: curve.getAttribute('stroke-dasharray'),
+        })),
+        points: [...panel.querySelectorAll('.coordinate-plane__point')].map(point => [
+          Number(point.getAttribute('cx')), Number(point.getAttribute('cy')),
+        ]),
+        labels: [...panel.querySelectorAll('.coordinate-plane__point-label')].map(label => label.textContent.trim()),
+        segments: [...panel.querySelectorAll('.coordinate-plane__segment')].map(segment => ({
+          x1: Number(segment.getAttribute('x1')), x2: Number(segment.getAttribute('x2')),
+          y1: Number(segment.getAttribute('y1')),
+          dasharray: segment.getAttribute('stroke-dasharray'),
+          stroke: segment.style.stroke,
+        })),
+      }
+    })()`)
+    const probeState = () => evaluate(`(() => {
+      const probe = id => {
+        const group = document.querySelector('.lab-probe[data-probe="' + id + '"]')
+        return {
+          label: group.querySelector('.lab-probe__buttons').getAttribute('aria-label'),
+          buttons: [...group.querySelectorAll('.lab-probe__button')].map(button => ({
+            value: button.dataset.probeValue, label: button.getAttribute('aria-label'),
+            text: button.textContent.trim(), pressed: button.getAttribute('aria-pressed'),
+          })),
+          status: group.querySelector('.lab-probe__status').textContent.trim(),
+        }
+      }
+      return {
+        a: probe('a'),
+        b: probe('b'),
+        reference: document.querySelector('.lab-reference-note')?.textContent.trim() ?? null,
+      }
+    })()`)
+    const featureState = () => evaluate(`(() => {
+      const buttons = [...document.querySelectorAll('.lab-feature')]
+      return {
+        buttons: buttons.map(button => ({
+          id: button.dataset.feature,
+          text: button.innerText.trim(),
+          pressed: button.getAttribute('aria-pressed'),
+        })),
+        pressed: buttons.filter(button => button.getAttribute('aria-pressed') === 'true')
+          .map(button => button.dataset.feature),
+        detail: document.querySelector('.lab-feature-detail').textContent.trim(),
+        detailVisible: (() => {
+          const detail = document.querySelector('.lab-feature-detail')
+          return Boolean(detail) && getComputedStyle(detail).display !== 'none'
+        })(),
+        signTable: (() => {
+          const table = document.querySelector('.lab-sign-table')
+          if (!table) return null
+          return {
+            visible: table.getClientRects().length > 0,
+            label: table.getAttribute('aria-label'),
+            headers: [...table.querySelectorAll('thead th')].map(cell => cell.textContent.trim()),
+            cells: [...table.querySelectorAll('tbody td')].map(cell => ({
+              sign: cell.dataset.sign, text: cell.textContent.trim(),
+            })),
+          }
+        })(),
+      }
+    })()`)
+    const tableState = () => evaluate(`(() => {
+      const panel = document.querySelector('.lab-panel--tabel')
+      return {
+        choices: [...panel.querySelectorAll('.lab-x-choice')].map(button => ({
+          x: button.dataset.x,
+          label: button.getAttribute('aria-label'),
+          text: button.textContent.trim(),
+          pressed: button.getAttribute('aria-pressed'),
+        })),
+        highlight: [...panel.querySelectorAll('.value-table__cell--highlight')].map(cell => cell.textContent.trim()),
+        calculation: panel.querySelector('.lab-calculation').textContent.trim(),
+        note: panel.querySelector('.lab-table-note').textContent.trim(),
+        outside: panel.querySelector('.lab-table-note').classList.contains('lab-table-note--outside'),
+        aria: panel.querySelector('.coordinate-plane')?.getAttribute('aria-label') ?? '',
+      }
+    })()`)
+
+    // Vraag: kies a en b, zie de status, de streeplijn en de doorwerking in de andere stappen.
+    await openStep('grafiek')
+    await setRange('a', 2)
+    await setRange('b', -3)
+    await openStep('vraag')
+    assert.equal(await text('.activity-title'), 'Verander één parameter.')
+    let probes = await probeState()
+    assert.deepEqual(probes.a.buttons.map(button => [button.value, button.label, button.text, button.pressed]), [
+      ['-2', 'a = -2', '-2', 'false'],
+      ['0', 'a = 0', '0', 'false'],
+      ['2', 'a = 2', '2', 'true'],
+    ])
+    assert.deepEqual(probes.b.buttons.map(button => [button.value, button.label, button.text, button.pressed]), [
+      ['-3', 'b = -3', '-3', 'true'],
+      ['0', 'b = 0', '0', 'false'],
+      ['3', 'b = 3', '3', 'false'],
+    ])
+    assert.equal(probes.a.label, 'Kies een waarde voor a')
+    assert.equal(probes.b.label, 'Kies een waarde voor b')
+    assert.match(probes.a.status, /^a = 2\b.*stijgt/)
+    assert.match(probes.b.status, /^b = -3\b.*snijdt de y-as in \(0; -3\)/)
+    assert.equal(probes.reference, null)
+
+    await evaluate(`document.querySelector('.lab-probe[data-probe="a"] [data-probe-value="-2"]').focus()`)
+    await press('Enter', 13)
+    await waitFor(() => evaluate(
+      `document.querySelector('.lab-probe[data-probe="a"] [data-probe-value="-2"]').getAttribute('aria-pressed') === 'true'`
+    ), 'proef a = -2 via Enter')
+    probes = await probeState()
+    assert.match(probes.reference, /f\(x\)\s*=\s*2x\s*-\s*3/)
+    assert.match(probes.reference, /blijft gelijk/)
+    assert.deepEqual(probes.b.buttons.filter(button => button.pressed === 'true').map(button => button.value), ['-3'],
+      'Een klik op a laat b ongemoeid')
+    assert.ok(await evaluate(`(() => {
+      const element = document.activeElement
+      const style = getComputedStyle(element)
+      return element.matches('.lab-probe__button') && element.matches(':focus-visible')
+        && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+    })()`), 'Een proefknop is met het toetsenbord te bedienen en toont een focusring')
+    await hit('.lab-probe[data-probe="b"] [data-probe-value="3"]')
+    await waitFor(() => evaluate(
+      `document.querySelector('.lab-probe[data-probe="b"] [data-probe-value="3"]').getAttribute('aria-pressed') === 'true'`
+    ), 'proef b = 3')
+    probes = await probeState()
+    assert.deepEqual(probes.a.buttons.filter(button => button.pressed === 'true').map(button => button.value), ['-2'])
+    assert.deepEqual(probes.b.buttons.filter(button => button.pressed === 'true').map(button => button.value), ['3'])
+    assert.match(probes.a.status, /^a = -2\b.*daalt/)
+    assert.match(probes.b.status, /^b = 3\b.*snijdt de y-as in \(0; 3\)/)
+    assert.ok(probes.reference?.startsWith('Streeplijn:'), 'De streeplijn van het vorige voorschrift is zichtbaar')
+    assert.match(probes.reference.replace(/−/g, '-'), /f\(x\)\s*=\s*-2x\s*-\s*3/)
+    assert.match(probes.reference, /Zelfde helling/)
+    assert.match(await formula(), /^f\(x\)=[−-]2x\+3/)
+    let view = await scene('vraag')
+    assert.deepEqual(view.curves, [
+      { dashed: false, dasharray: null },
+      { dashed: true, dasharray: '12 10' },
+    ])
+    assert.match(view.aria, /a = -2\b.*daalt/)
+    assert.match(view.aria, /b = 3\b.*snijdt de y-as in \(0; 3\)/)
+    assert.match(view.aria.replace(/−/g, '-'), /f\(x\)\s*=\s*-2x\s*-\s*3/)
+
+    for (const [width, height] of [[640, 360], [390, 640], [430, 736], [390, 844], [1280, 720], [1920, 1080]]) {
+      await resize(width, height)
+      assert.ok(await evaluate(`getComputedStyle(document.querySelector('.lab-panel--vraag .lab-visual--vraag')).display !== 'none'
+        && getComputedStyle(document.querySelector('.lab-reference-note')).display !== 'none'`),
+      `De Vraag-figuur en streeplijnverwijzing zijn zichtbaar op ${width}×${height}`)
+    }
+    await resize(320, 410)
+    assert.ok(await evaluate(`getComputedStyle(document.querySelector('.lab-panel--vraag .lab-visual--vraag')).display === 'none'
+      && getComputedStyle(document.querySelector('.lab-reference-note')).display === 'none'
+      && document.querySelector('.lab-probe__status').getClientRects().length > 0`),
+    'Op 320×410 verbergt Vraag de figuur en de streeplijnverwijzing; de statusregels blijven zichtbaar')
+    await resize(1280, 720)
+
+    await openStep('grafiek')
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="a"] input[type=range]').value`), '-2')
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="b"] input[type=range]').value`), '3')
+
+    // Kenmerken: elk kenmerk is klikbaar en licht op in de grafiek met eigen uitleg.
+    await openStep('kenmerken')
+    assert.equal(await text('.activity-title'), 'Kies een kenmerk en verklaar het.')
+    let features = await featureState()
+    assert.deepEqual(features.buttons.map(item => [item.id, item.text]), [
+      ['trend', 'De rechte daalt.'],
+      ['intercept', 'De grafiek snijdt de y-as in S(0; 3).'],
+      ['zero', 'De nulwaarde is x = 1,5.'],
+      ['sign', 'Links van het nulpunt: f(x) > 0. Rechts: f(x) < 0.'],
+    ])
+    assert.deepEqual(features.pressed, ['trend'])
+    assert.equal(features.detail, 'a = -2 < 0, dus de rechte daalt.')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.points, [])
+    assert.deepEqual(view.labels, [])
+    assert.deepEqual(view.segments, [])
+    assert.match(view.aria, /De rechte daalt\./)
+
+    await evaluate(`document.querySelector('.lab-feature[data-feature="intercept"]').focus()`)
+    await press(' ', 32)
+    await waitFor(() => evaluate(
+      `document.querySelector('.lab-feature[data-feature="intercept"]').getAttribute('aria-pressed') === 'true'`
+    ), 'kenmerk intercept via spatie')
+    features = await featureState()
+    assert.deepEqual(features.pressed, ['intercept'])
+    assert.equal(features.detail, 'f(0) = -2 · 0 + 3 = 3')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.points, [[300, 150]])
+    assert.deepEqual(view.labels, ['(0; 3)'])
+    assert.deepEqual(view.segments, [])
+
+    await hit('.lab-feature[data-feature="zero"]')
+    features = await featureState()
+    assert.deepEqual(features.pressed, ['zero'])
+    assert.equal(features.detail, '0 = -2x + 3, dus x = 1,5.')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.points, [[375, 300]])
+    assert.deepEqual(view.labels, ['(1,5; 0)'])
+
+    await hit('.lab-feature[data-feature="sign"]')
+    features = await featureState()
+    assert.equal(features.detail, 'x < 1,5: f(x) > 0 · x > 1,5: f(x) < 0')
+    assert.deepEqual(features.signTable, {
+      visible: true,
+      label: 'Tekentabel',
+      headers: ['x', 'x < 1,5', 'x = 1,5', 'x > 1,5'],
+      cells: [
+        { sign: '+', text: '+' },
+        { sign: '0', text: '0' },
+        { sign: '-', text: '−' },
+      ],
+    })
+    view = await scene('kenmerken')
+    assert.deepEqual(view.segments, [
+      { x1: 0, x2: 375, y1: 300, dasharray: null, stroke: 'var(--color-workbook)' },
+      { x1: 375, x2: 600, y1: 300, dasharray: null, stroke: 'var(--color-presentation)' },
+    ])
+    assert.match(view.aria, /Links van het nulpunt: f\(x\) > 0\. Rechts: f\(x\) < 0\./)
+    for (const [width, height] of [[640, 360], [320, 410], [390, 844]]) {
+      await resize(width, height)
+      features = await featureState()
+      assert.equal(features.signTable.visible, false, `De tekentabel is verborgen op ${width}×${height}`)
+      assert.equal(features.detailVisible, true, `De korte tekentekst blijft zichtbaar op ${width}×${height}`)
+    }
+    await resize(1280, 720)
+
+    // Tabel: klik een x-cel in de tabel en volg kolom, berekening, punt en melding.
+    await openStep('tabel')
+    assert.equal(await text('.activity-title'), 'Kies x en volg de berekening.')
+    let table = await tableState()
+    assert.equal(await evaluate(`document.querySelector('.lab-x-choices')`), null,
+      'De x-knoppen staan in de eerste rij van de waardentabel zelf')
+    assert.equal(await evaluate(`document.querySelectorAll('.value-table tbody tr:first-child .lab-x-choice').length`), 5)
+    assert.deepEqual(table.choices.map(choice => [choice.x, choice.label, choice.text, choice.pressed]), [
+      ['-2', 'x = -2', '-2', 'false'],
+      ['-1', 'x = -1', '-1', 'false'],
+      ['0', 'x = 0', '0', 'true'],
+      ['1', 'x = 1', '1', 'false'],
+      ['2', 'x = 2', '2', 'false'],
+    ])
+    assert.deepEqual(table.highlight, ['0', '3'])
+    assert.equal(table.calculation, 'f(0) = -2 · 0 + 3 = 3')
+    assert.match(table.note, /\(0; 3\)/)
+    assert.equal(table.outside, false)
+    assert.ok(table.aria.includes(table.note) && table.aria.includes(table.calculation))
+
+    await openStep('grafiek')
+    await setRange('a', 3)
+    await setRange('b', -1)
+    await openStep('tabel')
+    await hit('.value-table .lab-x-choice[data-x="-2"]')
+    table = await tableState()
+    assert.deepEqual(table.choices.filter(choice => choice.pressed === 'true').map(choice => choice.x), ['-2'])
+    assert.deepEqual(table.highlight, ['-2', '-7'])
+    assert.equal(table.calculation, 'f(-2) = 3 · (-2) - 1 = -7')
+    assert.match(table.note, /\(-2; -7\)/)
+    assert.match(table.note, /buiten/)
+    assert.equal(table.outside, true)
+    assert.ok(table.aria.includes(table.note) && table.aria.includes(table.calculation))
+    view = await scene('tabel')
+    assert.deepEqual(view.points, [], 'Een punt buiten het bereik wordt niet in de tabelgrafiek getekend')
+    assert.deepEqual(view.segments, [])
+
+    await evaluate(`document.querySelector('.value-table .lab-x-choice[data-x="1"]').focus()`)
+    await press('Enter', 13)
+    await waitFor(() => evaluate(
+      `document.querySelector('.value-table .lab-x-choice[data-x="1"]').getAttribute('aria-pressed') === 'true'`
+    ), 'x = 1 via Enter')
+    table = await tableState()
+    assert.deepEqual(table.highlight, ['1', '2'])
+    assert.equal(table.calculation, 'f(1) = 3 · 1 - 1 = 2')
+    assert.match(table.note, /\(1; 2\)/)
+    assert.equal(table.outside, false)
+    view = await scene('tabel')
+    assert.deepEqual(view.labels, ['(1; 2)'])
+    assert.equal(view.segments.length, 2)
+    assert.ok(view.segments.every(segment => segment.dasharray === '12 8'))
+
+    // Dezelfde gewijzigde a en b werken door in Kenmerken, met een repeterende breuk.
+    await openStep('kenmerken')
+    features = await featureState()
+    assert.equal(features.buttons.find(item => item.id === 'zero').text, 'De nulwaarde is x = 1/3 ≈ 0,33.')
+    await hit('.lab-feature[data-feature="zero"]')
+    assert.equal((await featureState()).detail, '0 = 3x - 1, dus x = 1/3 ≈ 0,33.')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.labels, ['(1/3; 0)'])
+    assert.match(view.aria, /De nulwaarde is x = 1\/3 ≈ 0,33\./)
+    await hit('.lab-feature[data-feature="sign"]')
+    features = await featureState()
+    assert.equal(features.detail, 'x < 1/3: f(x) < 0 · x > 1/3: f(x) > 0')
+    assert.deepEqual(features.signTable.headers, ['x', 'x < 1/3', 'x = 1/3', 'x > 1/3'])
+    assert.deepEqual(features.signTable.cells, [
+      { sign: '-', text: '−' },
+      { sign: '0', text: '0' },
+      { sign: '+', text: '+' },
+    ])
+    await checkLabFit('wiskundelab met tekenonderzoek', ['grafiek', 'vraag', 'kenmerken', 'tabel'])
+
+    // Nulwaarde buiten het getekende domein: wel tekst, geen punt.
+    await openStep('grafiek')
+    await setRange('a', 0.5)
+    await setRange('b', 6)
+    await openStep('kenmerken')
+    await hit('.lab-feature[data-feature="zero"]')
+    assert.equal((await featureState()).detail, '0 = 0,5x + 6, dus x = -12.')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.points, [], 'Een nulwaarde buiten het domein wordt niet getekend')
+    assert.match(view.aria, /De nulwaarde is x = -12\./)
+
+    // b = 0: y-snijpunt en nulpunt vallen samen en worden één keer getekend.
+    await openStep('grafiek')
+    await setRange('a', 2)
+    await setRange('b', 0)
+    view = await scene('grafiek')
+    assert.deepEqual(view.labels, ['(0; 0)'])
+    await openStep('kenmerken')
+    await hit('.lab-feature[data-feature="intercept"]')
+    assert.equal((await featureState()).detail,
+      'f(0) = 2 · 0 = 0 · Hier snijdt de rechte zowel de y-as als de x-as.')
+
+    // Nulfunctie via de proefknoppen in Vraag, daarna bekeken in Kenmerken en Tabel.
+    await openStep('vraag')
+    await hit('.lab-probe[data-probe="a"] [data-probe-value="0"]')
+    await waitFor(() => evaluate(
+      `document.querySelector('.lab-probe[data-probe="a"] [data-probe-value="0"]').getAttribute('aria-pressed') === 'true'`
+    ), 'proef a = 0')
+    probes = await probeState()
+    assert.match(probes.a.status, /^a = 0\b.*constant/)
+    assert.match(probes.b.status, /^b = 0\b.*snijdt de y-as in \(0; 0\)/)
+    assert.ok(probes.reference?.startsWith('Streeplijn:'))
+    assert.match(await formula(), /^f\(x\)=0/)
+    await openStep('grafiek')
+    assert.deepEqual((await scene('grafiek')).labels, ['(0; 0)'])
+    await openStep('kenmerken')
+    features = await featureState()
+    assert.equal(features.buttons.find(item => item.id === 'trend').text, 'De grafiek is een constante functie.')
+    assert.equal(features.buttons.find(item => item.id === 'zero').text, 'Elke x is een nulpunt.')
+    assert.equal(features.buttons.find(item => item.id === 'sign').text, 'Voor elke x is f(x) = 0.')
+    await hit('.lab-feature[data-feature="zero"]')
+    assert.equal((await featureState()).detail, '0 = 0 geldt voor elke x.')
+    view = await scene('kenmerken')
+    assert.deepEqual(view.points, [], 'De nulfunctie heeft geen apart nulpuntpunt')
+    assert.deepEqual(view.labels, [])
+    assert.match(view.aria, /Elke x is een nulpunt\./)
+    await hit('.lab-feature[data-feature="sign"]')
+    assert.equal((await featureState()).detail, 'Voor elke x is f(x) = 0.')
+    assert.deepEqual((await scene('kenmerken')).segments, [
+      { x1: 0, x2: 600, y1: 300, dasharray: null, stroke: 'var(--color-digital)' },
+    ])
+    await openStep('tabel')
+    table = await tableState()
+    assert.deepEqual(table.highlight, ['1', '0'])
+    assert.equal(table.calculation, 'f(1) = 0 · 1 = 0')
+    assert.match(table.note, /f\(x\) = 0/)
+    assert.equal(table.outside, false)
+    assert.deepEqual((await scene('tabel')).labels, ['(1; 0)'])
+
+    // Constante functie f(x) = -4: geen nulpunt, overal negatief.
+    await openStep('grafiek')
+    await setRange('b', -4)
+    assert.match(await formula(), /^f\(x\)=[−-]4/)
+    assert.deepEqual((await scene('grafiek')).labels, ['(0; -4)'])
+    await openStep('kenmerken')
+    features = await featureState()
+    assert.equal(features.buttons.find(item => item.id === 'trend').text, 'De grafiek is een constante functie.')
+    assert.equal(features.buttons.find(item => item.id === 'intercept').text, 'De grafiek snijdt de y-as in S(0; -4).')
+    assert.equal(features.buttons.find(item => item.id === 'zero').text,
+      'Er is geen nulpunt: de rechte is evenwijdig met de x-as.')
+    assert.equal(features.buttons.find(item => item.id === 'sign').text, 'Voor elke x is f(x) < 0.')
+    await hit('.lab-feature[data-feature="zero"]')
+    assert.equal((await featureState()).detail, '0 = -4 heeft geen oplossing.')
+    assert.deepEqual((await scene('kenmerken')).points, [])
+    await hit('.lab-feature[data-feature="intercept"]')
+    assert.equal((await featureState()).detail, 'f(0) = 0 · 0 - 4 = -4')
+    await hit('.lab-feature[data-feature="sign"]')
+    features = await featureState()
+    assert.equal(features.detail, 'Voor elke x is f(x) < 0.')
+    assert.equal(features.signTable, null, 'Bij een constante functie blijft de korte tekst zonder tekentabel')
+    assert.equal(features.detailVisible, true)
+    assert.deepEqual((await scene('kenmerken')).segments, [
+      { x1: 0, x2: 600, y1: 300, dasharray: null, stroke: 'var(--color-presentation)' },
+    ])
+    await openStep('tabel')
+    table = await tableState()
+    assert.equal(table.calculation, 'f(1) = 0 · 1 - 4 = -4')
+    assert.match(table.note, /\(1; -4\)/)
+    assert.equal(table.outside, false)
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.value-table td')].map(cell => cell.textContent.trim())`),
+      ['-2', '-1', '0', '1', '2', '-4', '-4', '-4', '-4', '-4'])
+
+    // Grenzen van de regelaars: knoppen aan het einde zijn uitgeschakeld.
+    await setRange('a', -4)
+    await setRange('b', -6)
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="a"] button[aria-label="a kleiner"]').disabled`), true)
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="b"] button[aria-label="b kleiner"]').disabled`), true)
+    assert.match(await formula(), /^f\(x\)=[−-]4x[−-]6/)
+    await setRange('a', 4)
+    await setRange('b', 6)
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="a"] button[aria-label="a groter"]').disabled`), true)
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="b"] button[aria-label="b groter"]').disabled`), true)
+    assert.match(await formula(), /^f\(x\)=4x\+6/)
 
     // Fysicalab (wet van Boyle): dezelfde stappentabs en dezelfde compacte cockpit.
     await command('Page.navigate', { url: origin + 'lessen/druk-en-volume/' })

@@ -63,18 +63,13 @@ a.navigation-tab:focus-visible { outline: 3px solid var(--chalkboard); outline-o
   letter-spacing: -.025em;
   text-wrap: balance;
 }
-.navigation-rule {
-  display: block;
-  width: clamp(74px, 8vw, 112px);
-  height: auto;
-  margin-block-start: 2px;
-  color: #63846b;
-}
-.navigation-content { max-width: 49rem; margin-block-start: clamp(24px, 3vw, 40px) }
+/* Witruimte onder de titel, zoals op het ABC-overzicht. */
+.navigation-content { max-width: 49rem; margin-block-start: clamp(33px, 3.9vw, 52px) }
 .choice-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px clamp(22px, 2.8vw, 40px) }
 .choice-fields fieldset { min-width: 0 }
 .choice-fields legend, .selection-context { margin-block-end: 12px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600 }
 .choice-options, .lesson-list { display: grid; gap: 12px }
+/* Vulling, potloodkader en korrel komen van .paper-card in paper-theme.css. */
 .navigation-card {
   display: flex;
   align-items: center;
@@ -82,16 +77,20 @@ a.navigation-tab:focus-visible { outline: 3px solid var(--chalkboard); outline-o
   width: 100%;
   min-height: 76px;
   padding: 16px;
-  background: var(--color-panel);
-  border: 1px solid var(--abc-rule);
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
 }
-.navigation-card > svg { width: 27px; height: 27px; flex: none; color: var(--abc-marker) }
+.navigation-card:hover { background-color: var(--paper-card-fill-hover) }
+.navigation-card-icon {
+  width: var(--paper-card-icon-size);
+  height: var(--paper-card-icon-size);
+  flex: none;
+  color: var(--abc-marker);
+}
 .navigation-card strong { flex: 1; font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; overflow-wrap: anywhere }
-.choice-card:has(input:checked) { border-color: var(--abc-marker); box-shadow: inset 0 0 0 1px var(--abc-marker) }
-.choice-card input { width: 20px; height: 20px; margin-inline-start: auto; accent-color: var(--abc-marker); flex: none; cursor: pointer }
-.navigation-card:hover { background: var(--color-panel-muted); border-color: var(--abc-marker) }
+/* Selectie: de ingebouwde radio en een neutraal groene vulling, zonder extra kaderlijn. */
+.choice-card:has(input:checked) { background-color: rgb(214 227 209 / .82) }
+.choice-card input { width: 22px; height: 22px; margin-inline-start: auto; accent-color: var(--abc-marker); flex: none; cursor: pointer }
+.navigation-card:hover strong { text-decoration: underline; text-underline-offset: .16em }
 .choice-card:has(input:focus-visible), .navigation-sheet :is(a, button):focus-visible {
   outline: 3px solid var(--color-digital);
   outline-offset: 3px;
@@ -102,21 +101,22 @@ a.navigation-tab:focus-visible { outline: 3px solid var(--chalkboard); outline-o
   align-items: center;
   gap: 12px;
   margin-block-start: 24px;
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: 52px;
+  padding: 10px 18px;
   background: var(--chalkboard);
   color: var(--chalk);
-  font-size: 17px;
-  font-weight: 600;
+  font-family: var(--abc-marker-font);
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
 }
-.navigation-next:hover { background: var(--abc-marker) }
-.navigation-next svg { width: 18px; height: 18px; flex: none }
+.navigation-next:hover { background: #29483d }
+.navigation-next svg { width: 20px; height: 20px; flex: none }
 .lesson-card { max-width: 31rem; min-height: 92px }
 .lesson-copy { display: grid; flex: 1; min-width: 0; gap: 4px }
 .lesson-copy span { color: var(--color-ink-soft); font-size: 16px }
-.lesson-card > .lesson-arrow { width: 20px; height: 20px }
-.lesson-card:hover strong { text-decoration: underline; text-underline-offset: .16em }
+.lesson-card > .lesson-arrow { width: 22px; height: 22px; flex: none; color: var(--abc-marker) }
 @media (max-width: 640px) {
   .navigation-toolbar-inner { min-height: 60px }
   .navigation-brand svg { width: 30px; height: 30px }

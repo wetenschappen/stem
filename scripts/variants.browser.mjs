@@ -21,7 +21,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   assert.equal(await evaluate('!!document.querySelector("dialog:modal")'), false)
   await evaluate('document.querySelector("button").focus()')
   await click('Toolbox')
-  assert.equal(await text('.toolbox-empty'), 'Er zijn nog geen hulpmiddelen voor deze les.')
+  assert.equal(await text('.toolbox-dialog:modal .toolbox-scroll'), '', 'De lokale les zonder hulpmiddelen toont een leeg leesvlak')
   assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog:modal a").length'), 0)
   await command('Emulation.setEmulatedMedia', { features: [reducedMotion, { name: 'forced-colors', value: 'active' }] })
   for (const type of ['keyDown', 'keyUp']) {

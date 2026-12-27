@@ -6,7 +6,7 @@ export async function run() {
   await runBrowser('stem-demo-start-overview', async ctx => {
     const {
       origin, evaluate, action, click, waitFor, screenshot,
-      boardUrl, listUrl, resize, text, hit, key,
+      boardUrl, listUrl, resize, text, hit, key, press,
       open, at, paperTabStyle, reviewImages, navLayout, checkFrameCorners, visiblePicker, exceptions,
     } = createBoardHelpers(ctx)
 
@@ -14,17 +14,28 @@ export async function run() {
     await resize(1280, 720)
     await open('')
     await at(origin, '.choice-fields')
+    const paperStyle = selector => evaluate(`(() => {
+      const style = getComputedStyle(document.querySelector(${JSON.stringify(selector)}))
+      return { color: style.backgroundColor, fibres: style.backgroundImage }
+    })()`)
+    const startPaper = await paperStyle('.navigation-page')
     assert.equal(await text('.navigation-sheet h1'), 'Kies je klas en vak')
     assert.equal(await evaluate(`document.querySelector('[name=klas]:checked').value`), 'demoklas')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('[name=vak]')].map(input => input.closest('label').innerText.trim())`), ['Fysica', 'Wiskunde'])
     assert.equal(await evaluate(`!!document.querySelector('[name=vak]:checked')`), false)
     await action(`document.querySelector('[name=vak][value="fysica"]').click()`)
+    await evaluate(`document.querySelector('[name=vak]:checked').focus()`)
+    await press('ArrowRight', 39)
+    assert.equal(await evaluate(`document.querySelector('[name=vak]:checked').value`), 'wiskunde')
+    await press('ArrowLeft', 37)
+    assert.equal(await evaluate(`document.querySelector('[name=vak]:checked').value`), 'fysica')
     await evaluate('document.fonts.ready.then(() => true)')
     await navLayout('00a-Klas-en-vak')
     await visiblePicker()
     await key('Escape')
     await click('Bekijk lessen')
     await at(listUrl, '.lesson-list')
+    assert.deepEqual(await paperStyle('.navigation-page'), startPaper, 'De leskeuze gebruikt het papier van de startpagina')
     assert.equal(await text('.navigation-sheet h1'), 'Kies een les')
     assert.equal(await text('.selection-context'), 'Demoklas · Fysica')
     assert.ok(await evaluate(`[...document.querySelectorAll('.lesson-card')]
@@ -51,6 +62,7 @@ export async function run() {
       card.click()
     })()`)
     await at(boardUrl, '.agenda h1')
+    assert.deepEqual(await paperStyle('.abc-board'), startPaper, 'De keuzepagina’s en ABC gebruiken hetzelfde groene papier')
     await action('history.back()')
     await at(listUrl, '.lesson-list')
     await open('lessen/?klas=bestaat-niet&vak=fysica')
@@ -65,23 +77,34 @@ export async function run() {
     await at(boardUrl, '.agenda h1')
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".phase h2")].map(e => e.textContent.trim().replace(/\\s+/g, " "))'), ['A Instap', 'B Verwerken', 'C Afsluiting'])
     assert.ok(await evaluate(`document.fonts.load('700 36px Kalam').then(fonts => fonts.some(font => font.status === 'loaded'))`), 'Kalam is lokaal geladen')
-    assert.ok(await evaluate(`(async () => {
-      const bg = getComputedStyle(document.querySelector('.abc-overview')).backgroundImage
-      if (!bg.startsWith('url("')) return false
+    const paperContrast = await evaluate(`(async () => {
+      const style = getComputedStyle(document.querySelector('.abc-overview'))
       const image = new Image()
-      image.src = bg.slice(5, -2)
+      image.src = style.backgroundImage.slice(5, -2)
       await image.decode()
-      return image.naturalWidth > 0
-    })()`), 'Papiertextuur is geladen')
+      const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')
+      ctx.fillStyle = style.backgroundColor
+      ctx.fillRect(0, 0, image.width, image.height)
+      ctx.drawImage(image, 0, 0)
+      const pixels = ctx.getImageData(0, 0, image.width, image.height).data
+      const linear = Array.from({ length: 256 }, (_, i) => {
+        const c = i / 255
+        return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4
+      })
+      const luminance = (r, g, b) => .2126 * linear[r] + .7152 * linear[g] + .0722 * linear[b]
+      let darkest = 1
+      for (let i = 0; i < pixels.length; i += 4) {
+        darkest = Math.min(darkest, luminance(pixels[i], pixels[i + 1], pixels[i + 2]))
+      }
+      const ink = style.color.match(/\\d+/g).map(Number)
+      return (darkest + .05) / (luminance(...ink) + .05)
+    })()`)
+    assert.ok(paperContrast >= 4.5, `Tekstcontrast ook op de donkerste papiervezels: ${paperContrast.toFixed(1)}:1`)
     assert.ok(await evaluate(`(() => {
-      const board = document.querySelector('.abc-board')
-      const color = getComputedStyle(board).backgroundColor.match(/[\\d.]+/g).map(Number)
-      const base = getComputedStyle(document.documentElement).getPropertyValue('--abc-sheet').trim()
-      const root = base.match(/[\\da-f]{2}/gi).map(value => parseInt(value, 16))
-      return getComputedStyle(board).backgroundImage !== 'none'
-        && color.every((channel, index) => channel - root[index] >= 4)
-        && color.reduce((sum, channel, index) => sum + channel - root[index], 0) >= 18
-    })()`), 'Alleen het ABC-papier is zichtbaar lichter dan de basis, met de matte vezelstructuur behouden')
+      const style = getComputedStyle(document.querySelector('.abc-board'))
+      const [red, green, blue] = style.backgroundColor.match(/[\\d.]+/g).map(Number)
+      return green > red && green > blue && Math.min(red, green, blue) > 220
+    })()`), 'De matte papierbasis is lichtgroen')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 5 min', '± 10 min', '± 5 min'])
     assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head =>
       getComputedStyle(head.querySelector('.phase-time')).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'
@@ -93,13 +116,14 @@ export async function run() {
       const style = getComputedStyle(tile)
       const frame = getComputedStyle(tile, '::before')
       const grain = getComputedStyle(tile, '::after')
-      return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderInlineEndWidth === '0px'
+      const icon = tile.querySelector('.tile-symbol').getBoundingClientRect()
+      return style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.borderInlineEndWidth === '0px'
         && [frame, grain].every(layer => layer.pointerEvents === 'none'
           && ['top', 'right', 'bottom', 'left'].every(side => layer[side] === '0px'))
-        && frame.borderLeftWidth === '0px' && frame.borderRightWidth === '2px'
+        && frame.borderLeftWidth === '0px' && parseFloat(frame.borderRightWidth) >= 3
         && frame.borderTopWidth === frame.borderRightWidth && frame.borderBottomWidth === frame.borderRightWidth
         && grain.backgroundImage !== 'none' && grain.maskImage !== 'none'
-        && tile.querySelector('.tile-symbol') && tile.querySelector('.tile-copy').children.length === 1
+        && icon.width >= 44 && icon.height >= 44 && tile.querySelector('.tile-copy').children.length === 1
     })`), 'De kaderlijnen sluiten exact aan op de mediumstrook en laten het volledige klikvlak vrij')
     assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
     assert.equal(await text('.subject-title'), 'Fysica')

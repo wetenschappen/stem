@@ -127,10 +127,10 @@ const disciplineSlide = computed(() => ({
     title: 'Afspraken',
     cursusLink: props.config?.cursusLink || '',
     rules: props.config?.disciplineRules || [
-        { bullets: ['Kom stil binnen.', 'Sta recht achter je stoel.'] },
-        { bullets: ['Doe je jas uit.', 'Leg je cursus op de bank.'] },
-        { bullets: ['Steek je wijsvinger op.', 'Wacht op je beurt.'] },
-        { bullets: ['Wacht op het teken van de leerkracht.', 'Ruim daarna pas op.'] }
+        { bullets: ['Stil binnen', 'Achter je stoel'] },
+        { bullets: ['Jassen uit', 'Cursus op tafel'] },
+        { bullets: ['Vinger omhoog', 'Beurt afwachten'] },
+        { bullets: ['Teken leerkracht', 'Daarna opruimen'] }
     ]
 }))
 
@@ -273,14 +273,38 @@ function selectAnswer(option) {
     }
 }
 
-let fullscreenRequest
+// Alleen fullscreen die de presentatie zelf aanzette, zet ze bij sluiten weer
+// uit. Een handmatige fullscreen van het lesbord blijft staan.
+let fullscreenRequest = null
+let presentationOwnsFullscreen = false
+
+function exitOwnedFullscreen() {
+    presentationOwnsFullscreen = false
+    if (document.fullscreenElement === document.documentElement) exitBrowserFullscreen()
+}
+
+function requestPresentationFullscreen() {
+    if (fullscreenRequest || presentationOwnsFullscreen) return
+    // Een al actieve fullscreen (bijv. handmatig op het lesbord): laat staan.
+    if (document.fullscreenElement) return
+    const request = enterBrowserFullscreen()
+    fullscreenRequest = request
+    request.then(entered => {
+        if (fullscreenRequest !== request) return
+        fullscreenRequest = null
+        if (!entered || document.fullscreenElement !== document.documentElement) return
+        if (props.isOpen) presentationOwnsFullscreen = true
+        // De presentatie sloot terwijl haar eigen aanvraag nog liep: pas nu
+        // ze afgelopen is, kan haar eigen fullscreen weer uitgezet worden.
+        else exitBrowserFullscreen()
+    })
+}
+
 watch(() => props.isOpen, open => {
     if (!open) {
         window.removeEventListener('keydown', handleKeydown)
-        // Laat een al schermvullend lesbord schermvullend.
-        const request = fullscreenRequest
-        fullscreenRequest = undefined
-        request?.then(() => { if (!props.isOpen) exitBrowserFullscreen() })
+        // Een lopende eigen aanvraag blijft behouden voor een snelle heropening.
+        if (!fullscreenRequest && presentationOwnsFullscreen) exitOwnedFullscreen()
         return
     }
     // Reopening always returns to the mandatory discipline slide at index 0.
@@ -291,7 +315,7 @@ watch(() => props.isOpen, open => {
     linkCopied.value = false
     transitionName.value = 'slide'
     window.addEventListener('keydown', handleKeydown)
-    if (!document.fullscreenElement) fullscreenRequest = enterBrowserFullscreen()
+    requestPresentationFullscreen()
     nextTick(() => {
         dialogRef.value?.focus()
         updateScale()
@@ -368,7 +392,16 @@ onUnmounted(() => {
     document.removeEventListener('fullscreenchange', handleFullscreenChange)
     resizeObserver?.disconnect()
     const request = fullscreenRequest
-    request?.then(() => exitBrowserFullscreen())
+    const ownsFullscreen = presentationOwnsFullscreen
+    fullscreenRequest = null
+    presentationOwnsFullscreen = false
+    if (request) {
+        request.then(entered => {
+            if (entered && document.fullscreenElement === document.documentElement) exitBrowserFullscreen()
+        })
+    } else if (ownsFullscreen && document.fullscreenElement === document.documentElement) {
+        exitBrowserFullscreen()
+    }
 })
 
 watch(containerRef, (el) => {
