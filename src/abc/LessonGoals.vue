@@ -36,7 +36,7 @@ defineProps({
 }
 .goal-order {
   display: grid;
-  gap: clamp(20px, 5vh, 56px);
+  gap: clamp(48px, 10vh, 120px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -67,7 +67,23 @@ defineProps({
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.goal-action { color: var(--color-digital); font-weight: 700 }
+.goal-action { color: var(--color-ink); font-weight: 700 }
+
+@media (min-width: 761px) and (max-height: 520px) {
+  .goal-list { --goal-copy-size: clamp(22px, 2.8vw, 26px) }
+  .goal-condition {
+    margin-block-end: clamp(10px, 2vh, 16px);
+    font-size: clamp(18px, 2vw, 22px);
+    line-height: 1.22;
+  }
+  .goal-order { gap: clamp(24px, 4vh, 32px) }
+  .goal-card {
+    grid-template-columns: clamp(38px, 5vw, 48px) minmax(0, 1fr);
+    column-gap: clamp(10px, 1.8vw, 18px);
+  }
+  .goal-number { font-size: clamp(32px, 4vw, 40px) }
+  .goal-sentence { line-height: 1.2 }
+}
 
 @media (max-width: 760px), (max-height: 440px) {
   .goal-list { --goal-copy-size: clamp(18px, 2.8vw, 22px) }
@@ -76,7 +92,7 @@ defineProps({
     font-size: clamp(16px, 2.4vw, 20px);
     line-height: 1.25;
   }
-  .goal-order { gap: clamp(10px, 2vh, 18px) }
+  .goal-order { gap: clamp(12px, 2.8vh, 18px) }
   .goal-card {
     grid-template-columns: clamp(32px, 5vw, 42px) minmax(0, 1fr);
     column-gap: clamp(8px, 1.8vw, 14px);

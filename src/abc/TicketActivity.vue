@@ -16,6 +16,7 @@ const emit = defineEmits(['update:revealed'])
 
 const heading = ref(null)
 const timerToggle = ref(null)
+const answerRegion = ref(null)
 const questionIndex = ref(0)
 const selectedOption = ref(null)
 const isRecall = computed(() => props.card.kind === 'recall')
@@ -55,9 +56,48 @@ function toggleTimer() {
   if (hasQuestionSequence.value && secondsLeft.value === 0 && props.revealed) emit('update:revealed', false)
   toggleThinkTimer()
 }
-function toggleReveal() {
-  if (props.revealed) emit('update:revealed', false)
-  else if (canRevealAnswer.value) emit('update:revealed', true)
+async function toggleReveal() {
+  if (props.revealed) {
+    emit('update:revealed', false)
+    return
+  }
+  if (!canRevealAnswer.value) return
+
+  emit('update:revealed', true)
+  await nextTick()
+
+  const answer = answerRegion.value?.querySelector('.feedback-answer')
+  if (!answer || window.innerWidth > 900) return
+
+  const toolbarBottom = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0
+  const visibleTop = Math.max(8, toolbarBottom + 8)
+  const visibleBottom = window.innerHeight - 8
+  const answerBounds = answer.getBoundingClientRect()
+  const availableHeight = visibleBottom - visibleTop
+  let contentTop = answerBounds.top
+  let contentBottom = answerBounds.bottom
+  const revealButton = answerRegion.value?.parentElement?.querySelector('.ticket-reveal')
+  const revealBounds = revealButton?.getBoundingClientRect()
+  if (revealBounds) {
+    const combinedTop = Math.min(contentTop, revealBounds.top)
+    const combinedBottom = Math.max(contentBottom, revealBounds.bottom)
+    if (combinedBottom - combinedTop <= availableHeight) {
+      contentTop = combinedTop
+      contentBottom = combinedBottom
+    }
+  }
+
+  let scrollDelta = 0
+  if (answerBounds.height > availableHeight || contentTop < visibleTop) {
+    scrollDelta = contentTop - visibleTop
+  } else if (contentBottom > visibleBottom) {
+    scrollDelta = contentBottom - visibleBottom
+  }
+  if (!scrollDelta) return
+
+  const focusBoard = answer.closest('.abc-focus')
+  if (focusBoard) focusBoard.scrollTop += scrollDelta
+  else window.scrollBy(0, scrollDelta)
 }
 function resetAndFocus() {
   resetTimer()
@@ -108,10 +148,10 @@ defineExpose({ heading, resetTimer })
           <span class="choice-label"><MathText :text="option" /></span>
           <span class="choice-mark">
             <template v-if="hasSelection && i === card.answerIndex">
-              <PhCheck aria-hidden="true" /><span class="sr-only">Juist</span>
+              <PhCheck weight="bold" aria-hidden="true" /><span class="sr-only">Juist</span>
             </template>
             <template v-else-if="i === selectedOption">
-              <PhX aria-hidden="true" /><span class="sr-only">Onjuist</span>
+              <PhX weight="bold" aria-hidden="true" /><span class="sr-only">Onjuist</span>
             </template>
           </span>
         </button>
@@ -121,7 +161,7 @@ defineExpose({ heading, resetTimer })
   </div>
 
   <div v-if="isRecall" class="ticket-tools">
-    <div id="ticket-answer" aria-live="polite">
+    <div ref="answerRegion" id="ticket-answer" aria-live="polite">
       <p v-if="revealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="currentQuestion.answer" /></p>
     </div>
     <div class="think-bar">
@@ -212,6 +252,8 @@ defineExpose({ heading, resetTimer })
 }
 .activity-sheet.ticket .recall-cue { margin-block-start: clamp(16px, 2dvh, 28px); color: var(--color-ink-soft) }
 .activity-sheet.activity-exit .ticket-layout--exit {
+  --ticket-correct-highlight: #baf23d;
+  --ticket-incorrect-highlight: #ffc2c2;
   /* Extra hoogte van de grafiek hoort onder de lijst, niet tussen vraag en keuzes. */
   grid-template-areas: 'copy diagram' 'choices diagram' '. diagram';
   grid-template-rows: max-content max-content auto;
@@ -245,13 +287,15 @@ defineExpose({ heading, resetTimer })
   list-style: none;
 }
 .activity-sheet.activity-exit .exit-option {
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   max-width: 100%;
-  min-height: 48px;
+  min-height: 56px;
   grid-template-columns: 1.75em minmax(0, max-content) 1.1em;
   align-items: center;
   gap: clamp(10px, 1vw, 16px);
-  padding: 4px 8px 4px 0;
+  padding: 6px 8px 6px 0;
   border: 0;
   color: var(--color-ink);
   background: transparent;
@@ -261,6 +305,20 @@ defineExpose({ heading, resetTimer })
   line-height: 1.25;
   text-align: start;
   cursor: pointer;
+}
+.activity-sheet.activity-exit .exit-option::before {
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: 2px;
+  content: '';
+  pointer-events: none;
+}
+.activity-sheet.activity-exit .exit-option.choice-correct::before {
+  background: var(--ticket-correct-highlight);
+}
+.activity-sheet.activity-exit .exit-option.choice-incorrect::before {
+  background: var(--ticket-incorrect-highlight);
 }
 .activity-sheet.activity-exit .exit-option:hover .choice-label {
   text-decoration: underline;
@@ -274,9 +332,13 @@ defineExpose({ heading, resetTimer })
   font-weight: 700;
   text-align: center;
 }
-.activity-sheet.activity-exit .choice-mark { display: grid; place-items: center; height: 1.1em }
-.activity-sheet.activity-exit .choice-correct .choice-mark { color: var(--color-workbook) }
-.activity-sheet.activity-exit .choice-incorrect .choice-mark { color: var(--color-presentation) }
+.activity-sheet.activity-exit .choice-mark {
+  display: grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--color-ink);
+}
 
 /* De instapbediening is één groep, los van de lesnavigatie. */
 .activity-sheet.ticket .ticket-tools {

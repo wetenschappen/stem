@@ -70,7 +70,7 @@ De naamkiezer is een aparte sneltoets, geen primaire knop. De presentatie
 neemt het scherm over. Het zelfstandige leerpad gebruikt dezelfde donkere
 kopbalkstijl en papierbasis, maar houdt zijn eigen bediening voor pauzeren,
 schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over. Kopbalk,
-start, leskeuze, leerpad en presentatie blijven buiten de huidige proef ongewijzigd.
+start, leskeuze en leerpad blijven buiten de huidige proef ongewijzigd.
 
 ## Start en leskeuze
 
@@ -107,7 +107,8 @@ nadruk in koppen en lopende tekst lettergewicht in dezelfde inktkleur.
   onthulactie; laat de leerlingvraag en leerkrachtbediening visueel gescheiden.
   Linksonder staan de timer en alle vraagacties samen; rechtsonder kan de
   leerkracht op elk moment naar de presentatie schakelen.
-- **A2 · Presentatie** blijft buiten deze proef en ongewijzigd.
+- **A2 · Presentatie** opent telkens met **Afspraken**: vier herkenbare iconen
+  met korte bullets. Daarna volgen de dia's van de les.
 - **B1 · Oefeningen** toont een overzichtelijke lijst. Voeg boekreferenties toe
   als die bekend zijn. Schrijf de kop, het icoon en de opdrachttekst in donkere
   inkt. Groen markeert alleen de nummers. **Sneller klaar?** volgt dezelfde
@@ -118,8 +119,10 @@ nadruk in koppen en lopende tekst lettergewicht in dezelfde inktkleur.
   zichtbare labels, getallen en een tekstuele samenvatting naast de figuur.
 - **C1 · Exitticket** toont één handgeschreven vraagkop met vier genummerde,
   klikbare regels rechtstreeks op het papier. Het functievoorschrift staat
-  bij de grafiek. Feedback staat als teken naast de keuze; de grafiek en de
-  lijst verschuiven niet. De leerkracht geeft de uitleg.
+  bij de grafiek. Zodra een keuze is aangeklikt, krijgt het juiste antwoord
+  een groene markering met een vinkje. Een gekozen fout antwoord krijgt een
+  lichtrode markering met een kruis. De grafiek en lijst verschuiven niet.
+  De leerkracht geeft de uitleg.
 - **C2 · Doelen bereikt?** opent dezelfde doelenmodal als **Doelen**, met het
   doelwit en **Doelen bereikt?** als kop. De kopbalkknop gebruikt **Onze lesdoelen**.
 
@@ -134,8 +137,10 @@ De kop blijft buiten het doelgebied en het bord scrolt niet mee; focus start op
 de titel en keert bij sluiten terug naar de knop **Doelen** of **Doelen bereikt?**.
 Behoud de bestaande doelteksten en toon precies drie korte doelen in eenvoudige
 leerlingtaal en de ik-vorm (**Ik kan ...**): ze zijn in één oogopslag zichtbaar,
-zonder te scrollen op 320×410 en 640×360. Gebruik een observeerbaar werkwoord
-per doel. Begin met de doelen zelf, tenzij een noodzakelijke gedeelde voorwaarde
+zonder te scrollen op 320×410 en 640×360. Alleen de nummers zijn blauw;
+houd de tekst donker en geef de doelen op grotere schermen meer tussenruimte.
+Gebruik een observeerbaar werkwoord per doel. Begin met de doelen zelf, tenzij
+een noodzakelijke gedeelde voorwaarde
 één keer in donkere tekst bij de lijst moet staan. Leerlingen tonen wat ze
 kunnen in de concrete opdrachten. Bij extreme vergroting mag de tekst schuiven
 zodat alle doelen en de sluitknop bereikbaar blijven. Zie [PROEV: verwachtingen expliciet
@@ -143,10 +148,10 @@ maken](https://proev.be/5-stappen-van-het-model/hoe-zorg-ik-dat-mijn-leerlingen-
 en [nagaan wat leerlingen kennen en kunnen](https://proev.be/5-stappen-van-het-model/hoe-ga-ik-na-wat-mijn-leerlingen-kennen-en-kunnen).
 
 De Toolbox is voor de leerkracht tijdens projectie, terwijl de leerlingen met
-hun boek, papier of rekenmachine werken. Plaats directe links naar hulpmiddelen
-zoals GeoGebra, Desmos of een lesgebonden correctiesleutel rechtstreeks op het
-papier in het compacte venster (maximaal circa 36rem). Een klik opent de
-bestemming in een nieuw tabblad, zodat het lesbord open blijft. Behoud de
+hun boek, papier of rekenmachine werken. Geef directe links naar hulpmiddelen
+zoals GeoGebra, Desmos of een lesgebonden correctiesleutel elk een ruime
+klikzone op het papier in het compacte venster (maximaal circa 36rem). Een klik
+opent de bestemming in een nieuw tabblad, zodat het lesbord open blijft. Behoud de
 stifttitel, het icoon en de handgetekende sluitknop; bij veel links scrolt alleen
 de inhoud. Gebruik voor
 besloten materiaal een bestemming met eigen toegangsbeheer. De naamkiezer heeft

@@ -441,9 +441,14 @@ export function createBoardHelpers(ctx) {
     assert.ok(metrics.goals.every((goal, index) => goal.background === 'rgba(0, 0, 0, 0)'
       && goal.number.text.trim() === String(index + 1) && goal.number.ariaHidden === 'true'
       && goal.number.weight >= 700 && goal.action.weight >= 700
-      && goal.number.color === goal.action.color && goal.action.color !== goal.sentence.color),
-    `De drie transparante doelen hebben stiftcijfers en één gekleurd, vet werkwoord: ${JSON.stringify(metrics.goals)}`)
+      && goal.number.color !== goal.sentence.color && goal.action.color === goal.sentence.color),
+    `De drie doelen hebben blauwe stiftcijfers en één vet werkwoord in donkere inkt: ${JSON.stringify(metrics.goals)}`)
     assert.ok(metrics.goals.slice(1).every((goal, index) => goal.top > metrics.goals[index].bottom), 'De doelen staan in lesvolgorde onder elkaar')
+    if (!allowVerticalScroll && width >= 1280 && metrics.viewport.height >= 720) {
+      const minGap = Math.min(120, Math.max(48, metrics.viewport.height * .1))
+      assert.ok(metrics.goals.slice(1).every((goal, index) => goal.top - metrics.goals[index].bottom >= minGap - 1),
+        `Op ruime projectie staan de doelen duidelijk verder uit elkaar (minimaal ${minGap}px): ${JSON.stringify(metrics.goals)}`)
+    }
     assert.ok(metrics.scroll.content <= metrics.scroll.width + 1 && metrics.list.contentWidth <= metrics.list.width + 1,
       `Geen horizontale overloop in het doelenvenster: ${JSON.stringify(metrics.scroll)}`)
     assert.equal(metrics.text.length, 4, 'De voorwaarde en alle drie ik-zinnen zijn zichtbaar')
@@ -471,6 +476,10 @@ export function createBoardHelpers(ctx) {
       assert.ok(metrics.goals.every(goal => goal.sentence.size >= 18 && goal.sentence.size <= 22
         && goal.number.size >= 28 && goal.number.size <= 38),
       `Doelzinnen en stiftcijfers blijven mobiel compact maar groot: ${JSON.stringify(metrics.goals)}`)
+    } else if (metrics.viewport.height <= 520) {
+      assert.ok(metrics.goals.every(goal => goal.sentence.size >= 22 && goal.sentence.size <= 26
+        && goal.number.size >= 32 && goal.number.size <= 40),
+      `Korte of middelbrede doelen blijven iets compacter zonder scroll: ${JSON.stringify(metrics.goals)}`)
     } else {
       assert.ok(metrics.goals.every(goal => goal.sentence.size >= 32 && goal.sentence.size <= 42),
         `Projectiedoelen blijven 32–42 px: ${JSON.stringify(metrics.goals)}`)

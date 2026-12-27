@@ -75,9 +75,9 @@ overgenomen. De les behandelt `f(x) = ax + b` in drie fasen:
 
 - **A Instap:** A1 bevat twee open retrievalvragen, elk met een verplichte
   denktijd van 40 seconden en een expliciete antwoordonthulling. De lesinhoud
-  omvat de helling bij `f(x) = 2x + 1` met een statische figuur. A2 is de
-  presentatie over `a`, `b`, de waardentabel en evenwijdige rechten; die blijft
-  buiten deze proef en ongewijzigd.
+  omvat de helling bij `f(x) = 2x + 1` met een statische figuur. A2 opent met
+  **Afspraken**, gevolgd door dia's over `a`, `b`, de waardentabel en evenwijdige
+  rechten.
 - **B Verwerken:** B1 is een lijst oefeningen, waaronder de grafiek van
   `f(x) = 2x − 3` tekenen met een waardentabel en de nulwaarde berekenen.
   Verwijs naar boek/pagina als die bekend is; papieren differentiatie is
@@ -95,7 +95,7 @@ overgenomen. De les behandelt `f(x) = ax + b` in drie fasen:
 Zelfgeschreven fysica-demonstratie van circa 20 minuten, geen beproefde
 volledige les. A1: vergelijk gas vóór en na met twee open retrievalvragen; elk
 krijgt 40 seconden verplichte denktijd en een expliciete antwoordonthulling.
-A2 blijft de gezamenlijke uitleg in de ongewijzigde presentatie. B1: zet
+A2 begint met **Afspraken**, gevolgd door de gezamenlijke uitleg. B1: zet
 schriftelijke oefeningen in een lijst; het schetsen van twee cilinders kan als
 papieren differentiatie, maar is niet verplicht. B2: het lab over druk en volume
 met een schuifregelaar voor het gasvolume. C1: een snel, visueel ondersteund
@@ -165,7 +165,7 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 zijn historische referenties waar ze hiermee botsen. De huidige afspraken zijn
 **in proef**: dit document claimt geen uitgevoerde test of goedkeuring. De
 start/landing en leskeuze gelden hier alleen als context/placeholders en blijven
-vast. Ook de kopbalk, A2/presentatie, het optionele leerpad en de ABC-posities,
+vast. Ook de kopbalk, het optionele leerpad en de ABC-posities,
 kaders en mediumrails blijven ongewijzigd. De vaste titels zijn A **Wat weet je nog?** /
 **Presentatie**, B **Oefeningen** / **Leerlab**, C **Exitticket** / **Doelen
 bereikt?**; voeg geen subtitels of krijtstrepen tussen teksten toe. Krijtstreep

@@ -81,10 +81,6 @@ const props = defineProps({
     type: Object,
     default: () => ({})
   },
-  showDisciplineSlide: {
-    type: Boolean,
-    default: false
-  }
 })
 
 const emit = defineEmits(['close'])
@@ -125,19 +121,20 @@ async function copyLink(url) {
     }
 }
 
-// --- DISCIPLINE SLIDE (auto-generated, matches reference design) ---
+// --- OPENING DISCIPLINE SLIDE ---
 const disciplineSlide = computed(() => ({
     layout: 'discipline',
+    title: 'Afspraken',
     cursusLink: props.config?.cursusLink || '',
     rules: props.config?.disciplineRules || [
-        { text: 'In <span class="text-slide-red">stilte</span> binnenkomen en plaatsnemen.' },
-        { text: '<span class="text-slide-red">Jassen uit</span>, cursus op de bank klaarleggen.' },
-        { text: '<span class="text-slide-red">Rust</span> bewaren: praten enkel na hand opsteken en toestemming.' },
-        { text: 'Samen werken van de eerste tot de <span class="text-slide-red">laatste minuut</span>.' }
+        { bullets: ['Kom stil binnen.', 'Sta recht achter je stoel.'] },
+        { bullets: ['Doe je jas uit.', 'Leg je cursus op de bank.'] },
+        { bullets: ['Steek je wijsvinger op.', 'Wacht op je beurt.'] },
+        { bullets: ['Wacht op het teken van de leerkracht.', 'Ruim daarna pas op.'] }
     ]
 }))
 
-// --- SLIDES (with conditionally injected discipline slide) ---
+// --- SLIDES (with the always-present opening slide) ---
 const parsedCursusLink = computed(() => {
     const link = props.config?.cursusLink
     if (!link) return { domain: '', path: '' }
@@ -148,8 +145,7 @@ const parsedCursusLink = computed(() => {
 })
 
 const slidesCopy = computed(() => {
-    if (!props.slides) return []
-    const processedSlides = props.slides.map(slide => {
+    const processedSlides = (Array.isArray(props.slides) ? props.slides : []).map(slide => {
         if (slide.layout === 'recap' && slide.questions) {
             return {
                 ...slide,
@@ -158,11 +154,13 @@ const slidesCopy = computed(() => {
         }
         return slide
     })
-    // Only prepend discipline slide for first/default deck
-    if (props.showDisciplineSlide && props.config) {
-        return [disciplineSlide.value, ...processedSlides]
-    }
-    return processedSlides
+    const openingDisciplineIndex = processedSlides.findIndex(slide => slide.layout === 'discipline')
+    if (openingDisciplineIndex === -1) return [disciplineSlide.value, ...processedSlides]
+
+    // Move only the first authored discipline slide; retain its custom content
+    // and every other authored slide in its original relative order.
+    const [openingDisciplineSlide] = processedSlides.splice(openingDisciplineIndex, 1)
+    return [openingDisciplineSlide, ...processedSlides]
 })
 
 const slides = computed(() => slidesCopy.value)
@@ -285,6 +283,7 @@ watch(() => props.isOpen, open => {
         request?.then(() => { if (!props.isOpen) exitBrowserFullscreen() })
         return
     }
+    // Reopening always returns to the mandatory discipline slide at index 0.
     currentSlide.value = 0
     revealedSteps.value = 0
     selectedAnswer.value = null

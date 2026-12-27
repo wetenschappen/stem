@@ -16,6 +16,7 @@ export async function run() {
       'Ik kan met een tekening van de deeltjes uitleggen waarom de druk verandert.',
       'Ik kan de nieuwe druk berekenen.',
     ]
+    const openingSlide = () => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"')
     async function finishTimer(label) {
       await evaluate('window.originalNow = Date.now; Date.now = () => window.originalNow() + 41000')
       await waitFor(async () => await text('.think-digits') === '0:00', label)
@@ -38,6 +39,9 @@ export async function run() {
 
     async function checkExitChoices(image, figure) {
       const option = number => `.choices li:nth-child(${number}) .exit-option`
+      const highlights = () => evaluate(`[...document.querySelectorAll('.exit-option')].map(button =>
+        getComputedStyle(button, '::before').backgroundColor.match(/[\\d.]+/g).map(Number))`)
+      const transparent = [0, 0, 0, 0]
       const geometry = () => evaluate(`(() => {
         const rect = element => element.getBoundingClientRect().toJSON()
         return [document.querySelector('.ticket-question'), document.querySelector(${JSON.stringify(figure)}),
@@ -62,6 +66,7 @@ export async function run() {
             }) && !document.querySelector('.ticket-reveal, .choice-correct, .choice-incorrect')
             && document.documentElement.scrollWidth <= document.documentElement.clientWidth
         })()`), `${image}: één vraagkop en vier klikbare regels op het papier bij ${width}×${height}`)
+        assert.deepEqual(await highlights(), Array(4).fill(transparent), 'Alle opties beginnen zonder markering')
         if (figure === '.volume-comparison') await checkTicketLayout(width)
         const before = await geometry()
         if (width >= 1280) {
@@ -76,14 +81,20 @@ export async function run() {
         assert.equal(await evaluate(`document.querySelector('${option(1)}').classList.contains('choice-incorrect')`), true)
         assert.equal(await evaluate(`document.querySelector('${option(2)}').classList.contains('choice-correct')`), true)
         assert.equal(await evaluate('document.querySelector(".ticket [role=status]").textContent'), 'Keuze 1 is onjuist. Keuze 2 is juist.')
-        assert.ok(await evaluate(`[...document.querySelectorAll('.exit-option')].every(button =>
-          getComputedStyle(button).backgroundColor === 'rgba(0, 0, 0, 0)')`), 'Feedback blijft zichtbaar als een teken naast de keuze')
+        const [wrong, right, ...unanswered] = await highlights()
+        assert.ok(wrong[0] > wrong[1] && right[1] > right[0] && right[1] > right[2],
+          'De foute keuze krijgt een rode markering en het juiste antwoord een groene')
+        assert.deepEqual(unanswered, [transparent, transparent], 'Onbeantwoorde afleiders blijven neutraal')
+        assert.equal(await evaluate('document.querySelectorAll(".exit-option .choice-mark svg").length'), 2,
+          'Een kruis en vinkje maken de feedback onafhankelijk van kleur')
         assert.equal(await evaluate('!!document.querySelector(".feedback-answer")'), false)
         assert.deepEqual(await geometry(), before, `${image}: de figuur en opties verschuiven niet bij feedback`)
         if (width === 390 || (width === 1280 && height === 720)) await screenshot(`${image}-${width}`, true)
         await hit(option(2))
         assert.equal(await evaluate('document.querySelector(".choices button[aria-pressed=true]").classList.contains("choice-correct")'), true)
         assert.equal(await evaluate('!!document.querySelector(".choice-incorrect")'), false)
+        assert.deepEqual(await highlights(), [transparent, right, transparent, transparent],
+          'Na de juiste keuze blijft alleen het juiste antwoord gemarkeerd')
       }
     }
 
@@ -176,9 +187,13 @@ export async function run() {
     assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
     assert.equal(await text('.think-digits'), '0:40')
     assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), true)
+    assert.equal(await evaluate("!!document.querySelector('.think-guidance, #ticket-reveal-guidance')"), false,
+      'De denktijd heeft geen extra uitlegtekst onder de knoppen')
+    assert.equal(await evaluate("document.querySelector('.ticket-reveal').hasAttribute('aria-describedby')"), false,
+      'De antwoordknop kondigt geen niet-gevraagde extra melding aan')
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie blijft direct vanaf A1 beschikbaar')
     await click('Presentatie')
-    await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'direct naar A2 vanaf de eerste A1-vraag')
+    await waitFor(openingSlide, 'direct naar de tuchtslide vanaf de eerste A1-vraag')
     assert.equal(await evaluate('!!document.querySelector(".feedback-answer")'), false, 'Naar A2 gaan onthult geen A1-antwoord')
     await press('Escape', 27)
     await overviewAfterPresentation('Directe presentatie vanaf A1')
@@ -215,8 +230,22 @@ export async function run() {
     await click('Start denktijd')
     await waitFor(async () => await text('.think-digits') !== '0:40', 'opnieuw gestarte denktijd telt af')
     await finishTimer('denktijd voor de eerste vraag voltooid')
-    await click('Toon antwoord')
+    await resize(320, 410)
+    const revealPoint = await evaluate(`(() => {
+      const button = document.querySelector('.ticket-reveal')
+      button.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const box = button.getBoundingClientRect()
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    })()`)
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await command('Input.dispatchMouseEvent', { type, ...revealPoint, button: 'left', clickCount: 1 })
+    }
+    await waitFor(() => evaluate(`(() => {
+      const answer = document.querySelector('.feedback-answer')?.getBoundingClientRect()
+      return answer && answer.top >= 0 && answer.bottom <= innerHeight + 1
+    })()`), 'Een klik op Toon antwoord brengt het hele antwoord in beeld op 320×410')
     assert.match(await text('.feedback-answer'), /gemiddeld even snel/)
+    await resize(1280, 720)
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
     assert.equal(await evaluate("document.querySelector('.ticket-next-question').disabled"), false)
     await click('Volgende vraag')
@@ -237,7 +266,7 @@ export async function run() {
     assert.match(await text('.feedback-answer'), /ideale gasmodel verdubbelt de absolute druk/)
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie blijft beschikbaar na beide onthulde instapvragen')
     await click('Presentatie')
-    await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'presentatie na beide onthulde instapvragen')
+    await waitFor(openingSlide, 'tuchtslide na beide onthulde instapvragen')
     assert.equal(await text('.think-digits'), '0:40', 'ResetTimer herstart de actieve vraag als presentatie opent')
     assert.equal(await text('.think-status'), 'Denktijd')
     assert.equal(await evaluate('!!document.querySelector(".feedback-answer")'), false)
@@ -259,7 +288,7 @@ export async function run() {
         && getComputedStyle(icon).color === getComputedStyle(heading).color
     })()`), 'Het schrifticoon staat bij de kop, niet naast opdracht 1')
     await click('Terug')
-    await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'Terug opent direct de presentatie')
+    await waitFor(openingSlide, 'Terug opent direct de tuchtslide')
     assert.ok(await evaluate('document.querySelector(".abc-board").inert'))
     assert.doesNotMatch(await text('.abc-board'), /Verklaar het met het deeltjesmodel|Open presentatie/)
     await press('Escape', 27)
@@ -375,6 +404,8 @@ export async function run() {
     assert.match(await evaluate("document.querySelector('.function-figure__formula').textContent.replace(/\\s+/g, '')"), /f\(x\)=2x\+1/)
     assert.equal(await text('.think-digits'), '0:40')
     assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), true)
+    assert.equal(await evaluate("!!document.querySelector('.think-guidance, #ticket-reveal-guidance')"), false,
+      'De wiskundige instap voegt geen extra uitleg onder de knoppen toe')
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
     await checkRecallFooter()
     for (const width of [320, 481, 640, 760]) {

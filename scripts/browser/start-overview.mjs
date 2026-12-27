@@ -73,6 +73,15 @@ export async function run() {
       await image.decode()
       return image.naturalWidth > 0
     })()`), 'Papiertextuur is geladen')
+    assert.ok(await evaluate(`(() => {
+      const board = document.querySelector('.abc-board')
+      const color = getComputedStyle(board).backgroundColor.match(/[\\d.]+/g).map(Number)
+      const base = getComputedStyle(document.documentElement).getPropertyValue('--abc-sheet').trim()
+      const root = base.match(/[\\da-f]{2}/gi).map(value => parseInt(value, 16))
+      return getComputedStyle(board).backgroundImage !== 'none'
+        && color.every((channel, index) => channel - root[index] >= 4)
+        && color.reduce((sum, channel, index) => sum + channel - root[index], 0) >= 18
+    })()`), 'Alleen het ABC-papier is zichtbaar lichter dan de basis, met de matte vezelstructuur behouden')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 5 min', '± 10 min', '± 5 min'])
     assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head =>
       getComputedStyle(head.querySelector('.phase-time')).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'

@@ -71,7 +71,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await click('Start denktijd')
   await waitFor(async () => await text('.think-digits') !== '0:30', 'denktijd loopt in de testles')
   await click('Presentatie')
-  await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'presentatie vanuit de instap')
+  await waitFor(() => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"'), 'tuchtslide vanuit de instap')
   assert.equal(await text('.think-digits'), '0:30', 'De presentatie stopt de lopende denktijd')
   assert.equal(await text('.think-status'), 'Denktijd')
   await key('Escape')

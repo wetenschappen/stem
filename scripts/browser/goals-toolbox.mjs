@@ -12,6 +12,14 @@ export async function run() {
       visiblePicker, enterPassword, unlockPicker, exceptions,
     } = createBoardHelpers(ctx)
 
+    async function checkGoalColors() {
+      assert.ok(await evaluate(`[...document.querySelectorAll('.goal-card')].every(goal => {
+        const color = selector => getComputedStyle(goal.querySelector(selector)).color
+        return color('.goal-action') === color('.goal-sentence')
+          && color('.goal-number') !== color('.goal-sentence')
+      })`), 'Alleen de nummers hebben een accentkleur; de werkwoorden blijven in dezelfde inkt als de doeltekst')
+    }
+
     async function checkToolboxLayout(width) {
       const metrics = await evaluate(`(() => {
         const rect = element => {
@@ -23,15 +31,17 @@ export async function run() {
         const links = [...document.querySelectorAll('.tool-link')].map(link => {
           const title = link.querySelector('.tool-link-title')
           const label = link.querySelector('.tool-link-label')
-          const instructionId = link.getAttribute('aria-describedby')
-          const instruction = instructionId ? document.getElementById(instructionId) : null
+          const instruction = link.querySelector('.tool-link-instruction')
+          const item = link.closest('.tool-item')
           const url = new URL(link.href)
           return {
-            tag: link.tagName, title: title?.innerText.trim(), titleSize: title && parseFloat(getComputedStyle(title).fontSize),
+            tag: link.tagName, title: title?.innerText.trim() ?? null,
             label: label?.innerText.trim(), labelSize: label && parseFloat(getComputedStyle(label).fontSize),
+            instruction: instruction?.innerText.trim() ?? '', describedBy: link.getAttribute('aria-describedby'),
+            itemBackground: getComputedStyle(item).backgroundColor, itemBorder: getComputedStyle(item).borderTopWidth,
+            linkBackground: getComputedStyle(link).backgroundColor,
             rect: rect(link), href: url.href, protocol: url.protocol, host: url.hostname,
-            target: link.getAttribute('target'), rel: link.rel, described: Boolean(instruction && instruction.id === instructionId),
-            instruction: instruction?.innerText.trim() ?? '',
+            target: link.getAttribute('target'), rel: link.rel,
           }
         })
         const close = document.querySelector('.toolbox-dialog .board-dialog-close')
@@ -68,14 +78,15 @@ export async function run() {
       assert.ok(metrics.scroll.overflowX === 'hidden' && metrics.scroll.overflowY === 'auto' && metrics.scroll.height > 0,
         `Toolbox heeft alleen een eigen verticale scroll: ${JSON.stringify(metrics.scroll)}`)
       assert.equal(metrics.scroll.background, 'rgba(0, 0, 0, 0)', 'De links staan rechtstreeks op het papier van het venster')
-      assert.equal(metrics.scroll.color, 'rgb(23, 37, 43)', 'De links en uitleg gebruiken donkere inkt')
+      assert.equal(metrics.scroll.color, 'rgb(23, 37, 43)', 'De directe links gebruiken donkere inkt')
       assert.deepEqual(metrics.links.map(link => link.label), ['GeoGebra', 'Desmos'],
-        `De les toont alleen de directe grafiekhulpen: ${JSON.stringify(metrics.links)}`)
+        `De les toont alleen de directe hulpmiddellinks: ${JSON.stringify(metrics.links)}`)
       assert.equal(metrics.disclosureCount, 0, 'De Toolbox bevat geen uitklap- of disclosurebediening')
-      assert.ok(metrics.links.every(link => link.tag === 'A' && link.title && link.rect.height >= 54
-        && link.titleSize >= 15 && link.labelSize >= 20 && link.described
-        && link.instruction.length > 0 && link.instruction.length <= 180),
-      `Elke directe link heeft een ruim raakvlak en korte, gekoppelde invoerhulp: ${JSON.stringify(metrics.links)}`)
+      assert.ok(metrics.links.every(link => link.tag === 'A' && link.rect.height >= 44
+        && link.labelSize >= 21 && link.title === null && link.instruction === '' && link.describedBy === null
+        && link.itemBackground === 'rgba(0, 0, 0, 0)' && link.itemBorder === '0px'
+        && link.linkBackground === 'rgba(0, 0, 0, 0)'),
+       `Elk hulpmiddel is enkel een directe merklink, zonder kaartvlak of beschrijving: ${JSON.stringify(metrics.links)}`)
       assert.ok(metrics.links.every(link => link.protocol === 'https:' && link.target === '_blank'
         && link.rel.split(/\s+/).includes('noopener') && link.rel.split(/\s+/).includes('noreferrer')),
       `Externe leslinks openen veilig in een nieuw tabblad: ${JSON.stringify(metrics.links.map(({ href, target, rel }) => ({ href, target, rel })))}`)
@@ -124,6 +135,11 @@ export async function run() {
         && goal.bottom <= metrics.scroll.bottom + 1
         && (index === 0 || goal.top > metrics.goals[index - 1].bottom)),
       `De drie doelen staan in volgorde en zonder scroll in beeld: ${JSON.stringify(metrics.goals)}`)
+      if (width >= 1280 && height >= 720) {
+        const minGap = Math.min(120, Math.max(48, height * .1))
+        assert.ok(metrics.goals.slice(1).every((goal, index) => goal.top - metrics.goals[index].bottom >= minGap - 1),
+          `Ook wiskundedoelen staan minimaal ${minGap}px uit elkaar op projectie: ${JSON.stringify(metrics.goals)}`)
+      }
       await checkContrast('.goal-sentence', '.board-goals-sheet', `Wiskundedoelen op ${width}×${height}`)
     }
 
@@ -164,7 +180,7 @@ export async function run() {
     })()`), 'De doelen-shell zelf is transparant en heeft geen paneelrand of schaduw')
     await checkContrast('.goal-condition', '.board-goals-sheet', 'Gezamenlijke voorwaarde op papier')
     await checkContrast('.goal-card .goal-sentence', '.board-goals-sheet', 'Ik-doel op papier')
-    await checkContrast('.goal-card .goal-action', '.board-goals-sheet', 'Gekleurd werkwoordaccent op papier')
+    await checkContrast('.goal-card .goal-action', '.board-goals-sheet', 'Donker werkwoordaccent op papier')
     await checkContrast('.goal-card .goal-number', '.board-goals-sheet', 'Stiftcijfer op papier')
     await checkContrast('.board-dialog-title h2', '.board-goals-sheet', 'Marker op papier')
     await checkContrast('.board-dialog-close', '.board-goals-sheet', 'Ghost-knop op papier')
@@ -213,6 +229,7 @@ export async function run() {
     await press('Enter', 13)
     await waitFor(() => evaluate('document.activeElement.id === "goals-title"'), 'focus op de kop vanuit Terugblik')
     assert.equal(await text('#goals-title'), 'Doelen bereikt?')
+    await checkGoalsLayout(320)
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
       .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`), goals)
     assert.ok(await evaluate('!!document.querySelector(".agenda")'))
@@ -271,9 +288,7 @@ export async function run() {
       assert.ok(scrollReachable.scrolled && scrollReachable.headerFixed && scrollReachable.closeVisible && scrollReachable.lastLinkReachable,
         `Op 320×410 blijven de kop en laatste link bereikbaar in de interne scroll: ${JSON.stringify(scrollReachable)}`)
       await evaluate('document.querySelector(".toolbox-scroll").scrollTop = 0')
-      await checkContrast('.tool-link-title', '.toolbox-dialog', 'Hulpmiddeltitel op papier')
       await checkContrast('.tool-link-label', '.toolbox-dialog', 'Directe hulpmiddellink op papier')
-      await checkContrast('.tool-link-instruction', '.toolbox-dialog', 'Korte invoerhulp op papier')
       await checkContrast('.toolbox-dialog .board-dialog-close', '.toolbox-dialog', 'Toolbox-sluitknop op papier')
       await press('Tab', 9)
       assert.ok(await evaluate(`document.activeElement.matches(".toolbox-scroll:focus-visible")
@@ -336,28 +351,30 @@ export async function run() {
     await evaluate("document.querySelector('.board-tools button').focus()")
     await press('Enter', 13)
     await waitFor(() => evaluate('!!document.querySelector(".board-goals-dialog:modal .goal-card")'), 'wiskundedoelen')
-    for (const [width, height] of [[320, 410], [640, 360], [1280, 720], [1920, 1080]]) {
+    await checkGoalColors()
+    for (const [width, height] of [[320, 410], [640, 360], [761, 441], [900, 500], [1280, 720], [1920, 1080]]) {
       await checkMathGoalsLayout(width, height)
       await ctx.screenshot(`W3-wiskundedoelen-${width}`)
     }
     await click('Sluit doelen')
     assert.equal(await evaluate('document.activeElement.innerText'), 'Doelen', 'Wiskundedoelen sluiten en focus keert terug')
+    await click('Doelen bereikt?')
+    for (const [width, height] of [[320, 410], [640, 360]]) await checkMathGoalsLayout(width, height)
+    await click('Sluit doelen')
     assert.deepEqual(exceptions, [])
   })
 
-  // De openbare lessen hebben hulpmiddelen; de lege toestand staat in een lokale fixture.
+  // De openbare lessen hebben directe links; de lokale fixture heeft er geen.
   await runBrowser('stem-demo-toolbox-empty', async ctx => {
-    const { origin, command, evaluate, click, waitFor, text, checkContrast, exceptions } = createBoardHelpers(ctx)
+    const { origin, command, evaluate, click, waitFor, exceptions } = createBoardHelpers(ctx)
     await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
     await command('Page.navigate', { url: origin + 'scripts/fixtures/?view=dialoog' })
     await waitFor(() => evaluate("!!document.querySelector('#typveld')"), 'Fixture voor lege Toolbox')
     await click('Toolbox')
-    await waitFor(() => evaluate('!!document.querySelector(".toolbox-empty")'), 'lege staat')
-    assert.equal(await text('.toolbox-empty'), 'Er zijn nog geen hulpmiddelen voor deze les.')
+    await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), 'Toolbox zonder hulpmiddellinks')
     assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog details, .toolbox-dialog summary, .tool-link").length'), 0)
+    assert.equal(await evaluate('document.querySelector(".toolbox-scroll").innerText.trim()'), '')
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".toolbox-scroll")).backgroundColor'), 'rgba(0, 0, 0, 0)')
-    assert.equal(await evaluate('getComputedStyle(document.querySelector(".toolbox-empty")).color'), 'rgb(23, 37, 43)')
-    await checkContrast('.toolbox-empty', '.toolbox-dialog', 'Lege melding op papier')
     await click('Sluit toolbox')
     assert.deepEqual(exceptions, [])
   }, { dev: true })

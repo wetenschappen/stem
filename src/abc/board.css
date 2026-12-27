@@ -1,4 +1,5 @@
 .abc-board {
+  --abc-sheet: #f5ffee;
   --radius-card: 0px;
   --radius-control: 0px;
   min-height: 100dvh;
