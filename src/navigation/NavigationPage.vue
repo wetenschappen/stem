@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowLeft, PhArrowRight, PhBookOpen, PhChalkboard, PhPlanet, PhUsersThree } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowRight, PhBookOpen, PhChalkboard, PhFunction, PhPlanet, PhUsersThree } from '@phosphor-icons/vue'
 import { classes, subjects, lessonsFor, readSelection } from '../data/catalog.js'
 
 const props = defineProps({ showLessons: Boolean })
@@ -15,6 +15,7 @@ const fields = [
   { name: 'klas', label: 'Klas', choices: classes, selected: group, icon: PhUsersThree },
   { name: 'vak', label: 'Vak', choices: subjects, selected: subject, icon: PhBookOpen },
 ]
+const subjectIcons = { fysica: PhPlanet, wiskunde: PhFunction }
 </script>
 
 <template>
@@ -39,7 +40,7 @@ const fields = [
             <legend>{{ field.label }}</legend>
             <div class="choice-options">
               <label v-for="choice in field.choices" :key="choice.id" class="navigation-card choice-card">
-                <component :is="field.name === 'vak' && choice.id === 'fysica' ? PhPlanet : field.icon" aria-hidden="true" />
+                <component :is="field.name === 'vak' ? subjectIcons[choice.id] ?? field.icon : field.icon" aria-hidden="true" />
                 <strong>{{ choice.label }}</strong>
                 <input
                   type="radio"

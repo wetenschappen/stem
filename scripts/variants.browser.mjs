@@ -22,7 +22,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await evaluate('document.querySelector("button").focus()')
   await click('Toolbox')
   assert.equal(await text('.toolbox-empty'), 'Er zijn nog geen hulpmiddelen voor deze les.')
-  assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure").length'), 0)
+  assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog:modal a").length'), 0)
   await command('Emulation.setEmulatedMedia', { features: [reducedMotion, { name: 'forced-colors', value: 'active' }] })
   for (const type of ['keyDown', 'keyUp']) {
     await command('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
@@ -70,7 +70,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await openCard('recall')
   await click('Start denktijd')
   await waitFor(async () => await text('.think-digits') !== '0:30', 'denktijd loopt in de testles')
-  await click('Bekijk het deeltjesmodel')
+  await click('Presentatie')
   await waitFor(() => evaluate('!!document.querySelector(".ppt-stage h2")'), 'presentatie vanuit de instap')
   assert.equal(await text('.think-digits'), '0:30', 'De presentatie stopt de lopende denktijd')
   assert.equal(await text('.think-status'), 'Denktijd')

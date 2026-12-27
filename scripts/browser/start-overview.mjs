@@ -16,7 +16,9 @@ export async function run() {
     await at(origin, '.choice-fields')
     assert.equal(await text('.navigation-sheet h1'), 'Kies je klas en vak')
     assert.equal(await evaluate(`document.querySelector('[name=klas]:checked').value`), 'demoklas')
-    assert.equal(await evaluate(`document.querySelector('[name=vak]:checked').value`), 'fysica')
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[name=vak]')].map(input => input.closest('label').innerText.trim())`), ['Fysica', 'Wiskunde'])
+    assert.equal(await evaluate(`!!document.querySelector('[name=vak]:checked')`), false)
+    await action(`document.querySelector('[name=vak][value="fysica"]').click()`)
     await evaluate('document.fonts.ready.then(() => true)')
     await navLayout('00a-Klas-en-vak')
     await visiblePicker()
@@ -31,6 +33,15 @@ export async function run() {
     await navLayout('00b-Leskeuze')
     await hit('.navigation-tab')
     await at(origin + '?klas=demoklas&vak=fysica', '.choice-fields')
+    await action(`document.querySelector('[name=vak][value="wiskunde"]').click()`)
+    await click('Bekijk lessen')
+    await at(origin + 'lessen/?klas=demoklas&vak=wiskunde', '.lesson-list')
+    assert.equal(await text('.selection-context'), 'Demoklas · Wiskunde')
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.lesson-card')].map(card => card.href)`),
+      [origin + 'lessen/eerstegraadsfuncties/'])
+    await hit('.navigation-tab')
+    await at(origin + '?klas=demoklas&vak=wiskunde', '.choice-fields')
+    await action(`document.querySelector('[name=vak][value="fysica"]').click()`)
     await click('Bekijk lessen')
     await at(listUrl, '.lesson-list')
     await action(`(() => {
@@ -79,7 +90,7 @@ export async function run() {
         && frame.borderLeftWidth === '0px' && frame.borderRightWidth === '2px'
         && frame.borderTopWidth === frame.borderRightWidth && frame.borderBottomWidth === frame.borderRightWidth
         && grain.backgroundImage !== 'none' && grain.maskImage !== 'none'
-        && tile.querySelector('.tile-symbol') && tile.querySelector('.tile-foot').textContent.trim()
+        && tile.querySelector('.tile-symbol') && tile.querySelector('.tile-copy').children.length === 1
     })`), 'De kaderlijnen sluiten exact aan op de mediumstrook en laten het volledige klikvlak vrij')
     assert.doesNotMatch(await text('.agenda-heading'), /Fysica|Voorbeeldles/)
     assert.equal(await text('.subject-title'), 'Fysica')
@@ -135,8 +146,10 @@ export async function run() {
       if (width === 1449) await checkFrameCorners()
       if ([390, 768, 1024, 1280, 1449, 1920].includes(width)) await screenshot(`01-ABC-overzicht-${width}`)
     }
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tile-foot')].map(el => el.textContent.trim())`),
-      ['Digitaal', 'Presentatie', 'Schrift / bundel', 'Digitaal', 'Digitaal', 'Schrift / bundel'])
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tile')].map(el => el.innerText.trim())`),
+      ['Wat weet je nog?', 'Presentatie', 'Oefeningen', 'Leerlab', 'Exitticket', 'Doelen bereikt?'])
+    assert.equal(await evaluate(`!!document.querySelector('.agenda .marker-rule')`), false)
+    assert.ok(await evaluate(`!!document.querySelector('#abc-card-lab') && !document.querySelector('#abc-card-leerpad')`))
     assert.equal(await text('#abc-card-voorspel .tile-copy strong'), 'Wat weet je nog?')
     assert.deepEqual(exceptions, [])
   })

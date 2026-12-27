@@ -141,9 +141,13 @@ export function createBoardHelpers(ctx) {
       && layout.answerText.length < 160,
     `${ticket}: antwoord en navigatie passen zonder scroll op ${width}×${height}: ${JSON.stringify(layout)}`)
   }
-  async function ticketImages(ticket) {
+  async function ticketImages(ticket, { requireTimedReveal = false } = {}) {
     assert.equal(await evaluate('!!document.querySelector(".feedback-answer, .choice-correct")'), false)
     assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'false')
+    if (requireTimedReveal) {
+      assert.equal(await text('.think-digits'), '0:00', `${ticket}: de volledige denktijd is verstreken`)
+      assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false, `${ticket}: pas na de denktijd kan het antwoord worden onthuld`)
+    }
     if (ticket === 'instap') assert.equal(await evaluate("document.querySelectorAll('.stepnav > button').length"), 1)
     assert.ok(await evaluate(`(() => {
       const heading = document.activeElement
@@ -499,97 +503,6 @@ export function createBoardHelpers(ctx) {
       await evaluate('document.querySelector(".board-goals-scroll").scrollTop = 0')
     }
   }
-  async function checkToolboxLayout(width) {
-    const metrics = await evaluate(`(() => {
-      const rect = element => {
-        const r = element.getBoundingClientRect()
-        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }
-      }
-      const dialog = document.querySelector('.toolbox-dialog:modal')
-      const scroll = document.querySelector('.toolbox-scroll')
-      const sections = [...document.querySelectorAll('.tool-disclosure')]
-      const rows = sections.map(section => {
-        const summary = section.querySelector('summary')
-        const style = getComputedStyle(summary)
-        return { label: summary.textContent.trim(), rect: rect(summary), size: parseFloat(style.fontSize),
-          background: style.backgroundColor, accent: style.borderInlineStartWidth,
-          indicator: getComputedStyle(summary, '::after').borderBlockEndWidth, name: section.getAttribute('name'), open: section.open }
-      })
-      const graph = document.querySelector('.tool-graph')
-      const link = graph.querySelector('.tool-link')
-      const solution = document.querySelector('.tool-solution')
-      const solutionContent = solution.querySelector('.tool-disclosure-content')
-      return {
-        viewport: { width: innerWidth, height: innerHeight }, dialog: rect(dialog),
-        dialogOverflow: getComputedStyle(dialog).overflowY,
-        dialogWidth: { client: dialog.clientWidth, content: dialog.scrollWidth },
-        bodyOverflow: getComputedStyle(document.body).overflowY,
-        root: { client: document.documentElement.clientWidth, content: document.documentElement.scrollWidth },
-        scroll: { width: scroll.clientWidth, content: scroll.scrollWidth, height: scroll.clientHeight,
-          contentHeight: scroll.scrollHeight, top: scroll.scrollTop, overflowX: getComputedStyle(scroll).overflowX,
-          overflowY: getComputedStyle(scroll).overflowY },
-        scrollBounds: rect(scroll),
-        rows, openCount: sections.filter(section => section.open).length,
-        graph: { open: graph?.open ?? false, linkVisible: !!link?.getClientRects().length,
-          linkHeight: link ? rect(link).height : 0, instruction: graph?.querySelector('.tool-link-instruction')?.innerText ?? '' },
-        solution: { open: solution?.open ?? false,
-          content: solutionContent ? rect(solutionContent) : null },
-        close: (() => {
-          const button = document.querySelector('.toolbox-dialog .board-dialog-close')
-          const style = getComputedStyle(button)
-          return { ...rect(button), size: parseFloat(style.fontSize), family: style.fontFamily,
-            background: style.backgroundColor, border: style.borderTopWidth }
-        })(),
-      }
-    })()`)
-    assert.ok(metrics.dialog.width <= 576 + 1 && (width < 1280 || metrics.dialog.width < metrics.viewport.width / 2),
-      `Toolbox blijft compact op ${width}px: ${JSON.stringify(metrics.dialog)}`)
-    assert.ok(Math.abs((metrics.dialog.left + metrics.dialog.right) / 2 - metrics.viewport.width / 2) <= (width >= 1280 ? 1 : 16),
-      `Toolbox staat gecentreerd bij ${width}px: ${JSON.stringify(metrics.dialog)}`)
-    assert.ok(metrics.dialog.height <= metrics.viewport.height - 31, `Toolbox blijft binnen de viewport bij ${width}px`)
-    assert.ok(metrics.close.height >= 54 && metrics.close.size >= 20 && metrics.close.size <= 24
-      && metrics.close.family.includes('Kalam') && metrics.close.background === 'rgba(0, 0, 0, 0)'
-      && metrics.close.border === '0px', `Toolbox sluit met dezelfde ghost-knop: ${JSON.stringify(metrics.close)}`)
-    assert.equal(metrics.dialogOverflow, 'hidden', 'De dialog zelf krijgt geen tweede scrollbalk')
-    assert.equal(metrics.bodyOverflow, 'hidden', 'De pagina achter de Toolbox scrollt niet mee')
-    assert.ok(metrics.root.content <= metrics.root.client + 1 && metrics.dialogWidth.content <= metrics.dialogWidth.client + 1
-      && metrics.scroll.content <= metrics.scroll.width + 1,
-    `Geen horizontale overloop bij ${width}px: ${JSON.stringify({ root: metrics.root, dialog: metrics.dialogWidth, scroll: metrics.scroll })}`)
-    assert.ok(metrics.scroll.overflowX === 'hidden' && metrics.scroll.overflowY === 'auto',
-      `Toolbox heeft alleen een eigen verticale scroll: ${JSON.stringify(metrics.scroll)}`)
-    assert.deepEqual(metrics.rows.map(row => row.label), ['Vergelijk de cilinders', 'Teken de grafiek', 'Bereken de einddruk'])
-    assert.ok(metrics.rows.every(row => row.name === 'toolbox-section' && row.size >= 20 && row.size <= 24
-      && row.rect.height >= 54 && row.background === 'rgb(255, 255, 255)' && row.accent === '6px'
-      && row.indicator === '2px'), `Drie duidelijke native uitklaprijen: ${JSON.stringify(metrics.rows)}`)
-    assert.ok(metrics.openCount <= 1, `Maximaal één rij staat open: ${JSON.stringify(metrics.rows)}`)
-    if (metrics.graph.open) {
-      assert.ok(metrics.graph.linkVisible && metrics.graph.linkHeight >= 54 && /GeoGebra opent leeg/.test(metrics.graph.instruction),
-        `De grafiekrij bevat de link en invoerinstructie: ${JSON.stringify(metrics.graph)}`)
-    }
-    if (metrics.solution.open && width >= 1280) {
-      assert.ok(metrics.scroll.contentHeight <= metrics.scroll.height + 1
-        && metrics.solution.content.bottom <= metrics.scrollBounds.bottom + 1,
-      `De hele berekening past zonder scroll bij ${width}px: ${JSON.stringify(metrics.scroll)}`)
-    }
-    if (metrics.solution.open && width === 320) {
-      assert.ok(metrics.scroll.contentHeight > metrics.scroll.height, 'De lange uitwerking scrollt binnen de Toolbox op 320×410')
-      const atBottom = await evaluate(`(() => {
-        const scroll = document.querySelector('.toolbox-scroll')
-        const before = document.querySelector('.toolbox-dialog .board-dialog-head').getBoundingClientRect()
-        scroll.scrollTop = scroll.scrollHeight
-        const after = document.querySelector('.toolbox-dialog .board-dialog-head').getBoundingClientRect()
-        const close = document.querySelector('.toolbox-dialog .board-dialog-close').getBoundingClientRect()
-        const last = document.querySelector('.tool-solution p:last-child').getBoundingClientRect()
-        const pane = scroll.getBoundingClientRect()
-        const headerFixed = Math.abs(before.top - after.top) < 1 && Math.abs(before.bottom - after.bottom) < 1
-        const reachable = scroll.scrollTop > 0 && headerFixed && close.top >= 0 && close.bottom <= innerHeight
-          && last.top >= pane.top && last.bottom <= pane.bottom
-        scroll.scrollTop = 0
-        return reachable
-      })()`)
-      assert.ok(atBottom, 'Het antwoord blijft bereikbaar in de interne scroll; kop en sluitknop blijven staan')
-    }
-  }
   return {
     origin, command, evaluate, action, click, waitFor, screenshot, exceptions, visit,
     boardUrl, listUrl, resize, text, hit, key, press, pickerOpen,
@@ -597,6 +510,6 @@ export function createBoardHelpers(ctx) {
     boardPaper, paperTabStyle, sameModalPaper, hasBlurredBackdrop, contrastRatio, checkContrast, reviewImages,
     checkTicketLayout, checkOpenTicketViewport, ticketImages, checkFrameCorners, checkPhase,
     checkProjectedText, checkActivityHeader, overviewAfterPresentation, navLayout,
-    checkGoalsLayout, checkToolboxLayout,
+    checkGoalsLayout,
   }
 }

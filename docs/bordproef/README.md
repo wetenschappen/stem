@@ -19,7 +19,7 @@ iedereen zonder extra uitleg de eerste stap vindt.
 | Lesbord | [Alle zes kaarten](ronde-3/01-ABC-overzicht-1449.webp) · [rechterhoek van de middelste kaart, vóór en na](ronde-3/kader.png) | |
 | Doelen | [Drie doelen](../activiteiten/na/W3-doelen-1280.png) | [Doelen](../activiteiten/na/W3-doelen-390.png) |
 | Instap | [Vraag](ronde-3/instap-dicht-1920.webp) · [antwoord](ronde-3/instap-open-1280.webp) | [Vraag](ronde-3/instap-dicht-390.webp) |
-| Verwerken | [Schrift](../activiteiten/na/W2-schrift-1280.png) · [leerlinglink](../activiteiten/na/W2-leerlinglink-1280.png) | [Schrift](../activiteiten/na/W2-schrift-390.png) · [leerlinglink](../activiteiten/na/W2-leerlinglink-390.png) |
+| Verwerken | [Schrift](../activiteiten/na/W2-schrift-1280.png) · [lab](../activiteiten/na/W2-lab-1280.png) | [Schrift](../activiteiten/na/W2-schrift-390.png) · [lab](../activiteiten/na/W2-lab-390.png) |
 | Exitticket | [Vraag](ronde-3/exit-dicht-1280.webp) · [antwoord](ronde-3/exit-open-1280.webp) | [Vraag](ronde-3/exit-dicht-390.webp) |
 | Toolbox | [Hulpmiddelen](../activiteiten/na/W3-toolbox-1280.png) · [berekening](../activiteiten/na/W3-correctie-1280.png) | [Hulpmiddelen](../activiteiten/na/W3-toolbox-390.png) · [berekening](../activiteiten/na/W3-correctie-390.png) |
 
@@ -98,22 +98,25 @@ De nulmeting en proef doorliepen `npm run check` (6 tests), `npm run build`,
 zijn op 390 en 1280 px pixelgelijk aan de nulmeting.
 
 Na de technische stabilisatie bundelt `npm run verify` de volledige controle:
-43 eenheidstests (inclusief lesregister en een fictieve tweede les), een verse
-build, de smokecontrole, vijf benoemde browserscenario's, de lokale varianten
-en de lesroutecontrole. De opnamen van de les zijn opnieuw vergeleken met de
-nulmeting: 44 van de 59 beelden zijn pixelgelijk. De 320px-opname wijkt
-zichtbaar af omdat de pagina nu binnen de beschikbare breedte past; de
-leerlinglink verschilt alleen in de tijdelijke lokale poort. De overige
-verschillen zijn kleine verschillen in letterweergave en timing van de
-presentatie-animatie die ook tussen twee nieuwe opnamen van dezelfde browserrun
-voorkomen. Bij start, leskeuze en het ABC-overzicht verschillen geen pixels.
+69 eenheidstests (inclusief lesregister, lescontracten en een fictieve tweede
+les), een verse build, de smokecontrole, vijf benoemde browserscenario's,
+de lokale varianten en de lesroutecontrole. De opnamen zijn opnieuw met de
+nulmeting vergeleken. Van de 43 nulmetingsbeelden die nog bij de huidige site
+horen, zijn er 22 pixelgelijk. De verschillen komen door de nieuwe vakkenkeuze
+op de startpagina en doordat de leerpadkaart op het Boyle-bord vervangen is
+door de labkaart; die wijziging is ook zichtbaar achter de doelen- en
+toolboxdialoog. De 16 verdwenen nulmetingsbeelden horen bij het verwijderde
+leerpad. De nieuwe opnamen van de wiskundeles en de labactiviteit staan in
+[de activiteitenoplevering](../activiteiten/README.md).
 
 Op beide tickets zijn de verborgen en getoonde antwoorden getest van
 320 × 410 tot 1920 × 1080; bij 390 px ook de antwoorduitleg bij 200% zoom.
 Verder zijn de timer, toetsenbordfocus, de koppeling van de vraag aan de
-voorwaarde en de terugweg gecontroleerd. De vroegere minimumbreedte van de
-pagina gaf op 320 px met klassieke scrollbar 15 px extra documentbreedte.
-Bij de technische stabilisatie is die minimumbreedte verwijderd. Controleer
-zowel het document als de bediening binnen de beschikbare 305 px.
+voorwaarde en de terugweg gecontroleerd. De wiskundeles doorloopt dezelfde
+controle met haar eigen instap, presentatie, waardentabel, lab, exitticket en
+doelen. De vroegere minimumbreedte van de pagina gaf op 320 px met klassieke
+scrollbar 15 px extra documentbreedte. Bij de technische stabilisatie is die
+minimumbreedte verwijderd. Controleer zowel het document als de bediening
+binnen de beschikbare 305 px.
 
 Dit is een lokale proef. De leesbaarheid op de klasbeamer is nog niet beoordeeld.

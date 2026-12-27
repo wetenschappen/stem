@@ -72,6 +72,27 @@ export const board = {
         heading: 'Maak de korte oefening.',
         prompt: 'Lees het model.\nBeantwoord de controlevraag.\nBereken de lengteverandering.',
       },
+      {
+        id: 'lab',
+        kind: 'lab',
+        title: 'Onderzoek de lengte',
+        heading: 'Verander de temperatuur en kijk naar de grafiek.',
+        headingEmphasis: ['temperatuur'],
+        prompt: 'Wat gebeurt er met de lengte als de temperatuur stijgt?',
+        lab: {
+          type: 'linear-function',
+          a: 1,
+          b: 0,
+          aMin: -2,
+          aMax: 2,
+          bMin: -5,
+          bMax: 5,
+          step: 0.5,
+          domain: [-5, 5],
+          range: [-5, 5],
+          tableValues: [-1, 0, 1],
+        },
+      },
     ] },
     { id: 'C', title: 'Afsluiting', time: '2 min', cards: [
       {
@@ -80,9 +101,8 @@ export const board = {
         title: 'Beantwoord de slotvraag',
         situation: 'Een metalen staaf wordt verwarmd.',
         prompt: 'Wat gebeurt er met de lengte van de staaf?',
-        options: ['De staaf wordt korter.', 'De staaf wordt langer.'],
+        options: ['De staaf wordt korter.', 'De staaf wordt langer.', 'De lengte blijft gelijk.', 'De lengte neemt eerst af en dan toe.'],
         answerIndex: 1,
-        answer: 'De gemiddelde afstand tussen de deeltjes neemt toe. De staaf wordt langer.',
       },
       {
         id: 'terugblik',

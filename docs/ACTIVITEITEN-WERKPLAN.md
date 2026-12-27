@@ -1,44 +1,68 @@
 # Werkplan: alle STEM-schermen in de stijl van het ABC-lesbord
 
-**Status:** start, leskeuze, kopbalk, zelfstandig leerpad en presentatie blijven
-vast. Ook de ABC-indeling, labels, mediumstroken en richttijden blijven staan;
-alleen de kaartcontour valt in ronde 3 in proef. W5 is ingetrokken: verander de
-presentatiemodal, dia’s of grafiekcomponent niet zonder nieuwe opdracht.
-Inventaris op basis van `88e6412`. Met *actief* bedoelen we bereikbaar via de
-publieke voorbeeldles of haar leerlinglink; met *voorbereid* bedoelen we een
-ondersteunde variant die geen publieke les gebruikt. Dat laatste is geen bewijs
-dat de variant werkt.
+**Status:** start/landing, leskeuze, kopbalk, A2/presentatie en het optionele
+zelfstandige leerpad blijven vast. De ABC-posities, kaders, iconen en mediumrails
+blijven behouden; krijtstreep staat alleen op actieknoppen in een actieve
+ABC-activiteit. De huidige aanpassingen voor A1, B1, B2, C1, C2/Doelen en de
+Toolbox-inhoud zijn **in proef**; dit plan claimt geen test of goedkeuring. De
+oude ronde-3-proef en haar beelden zijn historische referenties waar ze met deze
+afspraken botsen. W5 is ingetrokken: verander de presentatiemodal, dia’s of
+grafiekcomponent niet zonder nieuwe opdracht. De inventaris is oorspronkelijk
+gebaseerd op `88e6412`; gebruik dat alleen als historische componentreferentie.
+Met *actief* bedoelen we bereikbaar via de publieke voorbeeldles; met
+*voorbereid* bedoelen we een ondersteunde variant die geen publieke les gebruikt.
+Dat laatste is geen bewijs dat de variant werkt.
 
-**Ronde 3 · in proef.** Bekijk de [bordproef voor projectie](bordproef/README.md)
-voor de nieuwe kaartkaders, instap, schriftopdracht, leerlinglink, exitticket,
-drie korte doelen en lesgebonden Toolbox. De Toolbox behoudt zijn ontwerp.
+**Historische verwijzing:** de [bordproef voor projectie](bordproef/README.md)
+documenteert ronde 3 (kaartcontour en eerdere behandelingen van activiteiten,
+doelen en Toolbox). Gebruik de beelden alleen voor historische vergelijking,
+niet als actuele ontwerp- of acceptatiecriteria waar ze hieronder afwijken.
+
+**Aanvulling na de technische stabilisatie (26 december 2026).** STEM wordt in
+de eerste plaats voor wiskunde gebruikt. De kaart **Oefen stap voor stap** in
+fase B van de Boyle-demo is vervangen door de generieke labkaart **Onderzoek
+druk en volume**; het losse leerpad `/stem/leerpaden/boyle/` is verwijderd. De
+gedeelde labbouwstenen staan in `src/labs/` met `src/abc/LabActivity.vue` en
+het kaarttype `lab`. De eerste openbare wiskundeles is **Eerstegraadsfuncties**
+(3e jaar, `lessen/eerstegraadsfuncties/`) met het lab `linear-function`
+(`a` en `b`, grafiek, waardentabel, nulwaarde en tekentabel). Het kaarttype
+`guided` en `src/guided/GuidedPath.vue` blijven beschikbaar voor lokale
+testlessen, maar geen openbare les gebruikt ze nog.
 
 ## Opdracht om aan een agent te geven
 
 > Werk in `C:/Users/Albert/stem`, niet in de Willebroek-repo. Lees `AGENTS.md`,
-> `docs/DESIGN.md`, `docs/ONTWERP.md` en dit werkplan. Beperk proefronde 3 tot de
-> contour, de vier genoemde activiteiten en Doelen/Toolbox volgens W0–W3 hieronder.
-> Laat start, leskeuze, kopbalk, zelfstandig leerpad en presentatie ongemoeid.
-> Noteer de uitgevoerde controles en leg het resultaat voor ter beoordeling.
+> `docs/DESIGN.md`, `docs/ONTWERP.md` en dit werkplan. Beperk de huidige proef tot
+> A1, B1, B2, C1, C2/Doelen en de Toolbox-inhoud volgens W1–W3 hieronder. Laat
+> start/landing, leskeuze, kopbalk, ABC-posities/kaders/iconen/mediumrails, A2,
+> presentatie en het zelfstandige leerpad ongemoeid. Rapporteer werkelijk
+> uitgevoerde controles en open punten; claim geen test of goedkeuring die niet
+> heeft plaatsgevonden.
 
-Doel: een leerling herkent **waar hij is, wat hij nu moet doen en hoe hij
-verder of terug kan**, ook als lezen en plannen moeite kosten. Geen visuele
-uniformiteit ten koste van het gebruik: een ticket, een papieren opdracht, een
-leerpad en een slide doen verschillend werk.
+Doel: een leerling herkent **waar die is, wat die nu moet doen en hoe die verder
+of terug kan**, ook als lezen en plannen moeite kosten. Geen visuele uniformiteit
+ten koste van het gebruik: een ticket, een oefenlijst, een lab, een leerpad en
+een slide doen verschillend werk. Zet de hiërarchie van boven naar beneden als
+kop/grote leerlingtaak, context/beeld en apart onderaan bediening/lesnavigatie.
+Gebruik donkere tekst met hoog contrast; nooit lichtgrijze tekst.
 
 ## Wat niet verandert
 
-- **Vast:** start, leskeuze, kopbalk, zelfstandig leerpad en presentatie.
-  De ABC-indeling, kaartlabels, mediumstroken, fasen en richttijden blijven ook
-  staan; alleen de ongevulde kaartcontour is in ronde 3 in proef. Referentie:
-  `88e6412`. De terugtab blijft **← ABC-overzicht** naar hetzelfde lesbord.
-  Geen gewijzigde URL’s, lesmatrix of extra navigatie.
-- Lesvolgorde, timing, scores, links, opslag en antwoord-/onthullogica blijven
-  gelijk. Bij de instap hoort een vergelijking van gas vóór en na met eerst een
-  voorspelling; het antwoord blijft verborgen tot de bestaande expliciete
-  onthulling. Boekwerk is geen automatisch gecontroleerd antwoord en leerpad-
-  voortgang is geen cijfer. Voeg geen echte namen, schoolmateriaal of verborgen
-  correctiesleutels toe en importeer geen andere Willebroek-activiteiten.
+- **Vast:** start/landing, leskeuze, kopbalk, zelfstandig leerpad, A2 en
+  presentatie. De ABC-indeling, vaste titels, kaartposities, kaders, iconen,
+  mediumrails, fasen en richttijden blijven ook staan. Krijtstreep hoort alleen
+  op actieknoppen binnen een actieve ABC-activiteit, niet op overzichtkaarten of
+  tussen teksten. `88e6412` en de ronde-3-proef zijn historische referenties.
+  De terugtab blijft **← ABC-overzicht** naar hetzelfde lesbord. Geen gewijzigde
+  URL’s, lesmatrix of extra navigatie.
+- Lesvolgorde, scores, links, opslag en antwoord-/onthullogica blijven gelijk.
+  A1 bevat twee open retrievalvragen, ieder met 40 seconden verplichte denktijd;
+  houd antwoorden verborgen tot expliciete onthulling. Voor Boyle blijft de
+  vergelijking van gas vóór en na de context. C1 is een snelle visueel
+  ondersteunde meerkeuzevraag. Boekwerk is geen automatisch gecontroleerd
+  antwoord en leerpadvoortgang is geen cijfer. Voeg geen echte namen,
+  schoolmateriaal of verborgen correctiesleutels toe en importeer geen andere
+  Willebroek-activiteiten.
 - Gebruik `src/paper-theme.css` voor de kopbalkkleuren, stift en uitlijning en
   `src/style.css` voor leesvlakken, accentkleuren, knoppen en focus. Scope nieuwe
   CSS lokaal. Als je iets deelt, hergebruik wat rol en gedrag deelt; geen
@@ -47,8 +71,9 @@ leerpad en een slide doen verschillend werk.
   activiteiten en het zelfstandige leerpad. Een dialoog blijft een licht vlak
   bovenop het bord. Witte vlakken zijn functioneel (bijvoorbeeld keuzes of
   feedback), geen kader rond de volledige opdracht. De **drager** bepaalt het
-  accent: digitaal blauw, presentatie rood, schrift/bundel groen. Feedback
-  krijgt altijd tekst en zo nodig een icoon.
+  accent: digitaal blauw, presentatie rood, schrift/bundel groen. Tekst blijft
+  donker en hoog contrasterend; gebruik geen lichtgrijs. Feedback krijgt altijd
+  tekst en zo nodig een icoon.
 - De presentatie heeft een eigen 16:9-canvas met rood, wit en marineblauw.
   Laat dat canvas een presentatie blijven: geen papiervezels, ABC-header,
   logo of appnavigatie *op* de slides. De leerkrachtbediening eromheen volgt
@@ -58,12 +83,12 @@ leerpad en een slide doen verschillend werk.
 
 | Pakket | Scherm/familie | Bron en ingang | Te bekijken en te behouden |
 | --- | --- | --- | --- |
-| **W0** | Start, leskeuze, ABC-overzicht en kopbalk | `src/navigation/`, `src/abc/AbcBoard.vue`, `BoardHeader.vue`, `board.css`; zie de routes hieronder | Start, leskeuze, kopbalk en ABC-indeling staan vast. De kaartkaders krijgen rechte krijtlijnen en gesloten hoeken. Controleer de rechterhoeken in alle drie de kolommen, ook op 1449 px. De mediumstrook blijft ongewijzigd. |
-| **W1** | Instapticket `recall` en exitticket `exit` | `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/lessons/boyle.js`; **Wat weet je nog?** (opdracht **Voorspel de druk**), **Beantwoord het exitticket** | Geef de hoofdvraag groot gewicht; gebruik formaat, accent en vorm om situatie en handeling herkenbaar te maken. Houd antwoordactie en leerkrachtbediening apart en benut projectieruimte. Instap toont gas vóór en na en vraagt eerst een voorspelling; antwoord is bij openen verborgen en verschijnt alleen na expliciete onthulling. Behoud timerstanden en genummerde exitticketkeuzes; geen formulier of mondelinge steminstructie op het bord. |
-| **W2** | Boek-/schriftopdracht `paper`, leerlinglink `guided`, terugblik `reflection` | Zelfde ABC-component; **Teken de twee toestanden**, **Oefen stap voor stap**, **Terug naar de doelen** | Voor `paper` en `guided`: geef de hoofdopdracht groot gewicht; laat formaat, mediumaccent en vorm de werksoort verduidelijken en gebruik de projectieruimte. Houd taak, leerkrachtbediening en lesnavigatie uit elkaar. Behoud genummerd schriftwerk en verwijzing naar het schrift; onderscheid openen en kopiëren van de leerlinglink, met kopieerresultaat en leesbare URL. `Reflection` blijft alleen een snelkoppeling naar dezelfde doelen-dialoog, geen apart scherm; vorige/volgende en terugtab blijven gescheiden. |
-| **W3** | Doelen, Toolbox en naamkiezer | `src/abc/LessonGoals.vue`, doelen-`dialog` in `AbcBoard.vue`; `src/abc/BoardToolbox.vue`; `src/teacher/NamePicker.vue`, `src/teacher/dialog.css`, `src/mount-page.js` | Doelen: behoud de vervaagde rand; toon drie korte ik-doelen zonder scroll op 320×410 en 640×360. Benoem de handelingen en voorwaarden kort; laat de leerlingen hun eigen werk als bewijs gebruiken. Bij extreme vergroting blijven de tekst en sluitknop bereikbaar. Toolbox: behoud het compacte venster en de vaste kop. Toon tekenhulp, GeoGebra en een rekenvoorbeeld met MathML in drie uitklaprijen. Test focus, contrast, vergroting, openen, sluiten, heropenen en lege staat. Naamkiezer blijft ongewijzigd: vergrendeling, fout wachtwoord, naam, volgende trekking en lege testlijst; geen zichtbare knop op het bord. |
-| **W4 · buiten R3** | Zelfstandig leerlingpad | `src/guided/GuidedPath.vue`, `src/guided/main.js`, `src/guided/MathText.vue`, `src/guided/progress.js`, `src/guided/feedback.js`, relevante `.fullscreen-*` en `.ticket-option*` in `src/style.css` | Het huidige leerpad blijft ongewijzigd en een eigen ingang, zonder ABC-balk of klaskeuze. De opgesomde gedragstests gelden voor een afzonderlijke opdracht, niet voor proefronde 3. |
-| **W5** | Presentatiemodal en drie gebruikte layouts | `src/components/modals/PresentationModal.vue`, `src/components/presentation/SlideTitle.vue`, `SlideSteps.vue`, `SlidePredict.vue`, slidegedeelte `src/style.css`; **Verklaar het met het deeltjesmodel** | Geen herontwerp. Behoud het bestaande canvas, de onthulbediening op de dia en de navigatie linksonder. |
+| **W0 · vast** | Start/landing, leskeuze, ABC-overzicht en kopbalk | `src/navigation/`, `src/abc/AbcBoard.vue`, `BoardHeader.vue`, `board.css`; zie de routes hieronder | Start/landing en leskeuze zijn context/placeholders en blijven vast. Behoud ABC-titels A **Wat weet je nog?** / **Presentatie**, B **Oefeningen** / **Leerlab**, C **Exitticket** / **Doelen bereikt?**, plus kaartposities, kaders, iconen en mediumrails. Geen subtitels of krijtstrepen tussen teksten; krijtstreep alleen op actieknoppen in een actieve ABC-activiteit. De ronde-3-contour is een historische referentie. |
+| **W1 · proef** | A1 `recall` en C1 `exit` | `src/abc/AbcBoard.vue`, `src/abc/TicketActivity.vue`, lesdata; **Wat weet je nog?**, **Exitticket** | A1 bevat twee open retrievalvragen, ieder met 40 seconden denktijd vóór de expliciete antwoordonthulling. Timer en vraagacties staan linksonder, Presentatie rechtsonder. C1 toont één vraagkop en vier klikbare regels op het papier, met het functievoorschrift bij de grafiek. Feedback blijft in de lijst; de figuur verschuift niet en de leerkracht licht toe. |
+| **W2 · proef** | B1-oefeningen en B2 `lab` | Zelfde ABC-component; **Oefeningen**, **Leerlab** | B1 toont verplichte oefeningen en bekende boekreferenties. Alleen de nummers zijn groen. Extra oefeningen verschijnen via **Sneller klaar?** in de gewone lesknopstijl. B2 gebruikt het schuifregelaar-icoon voor elk leerlab en toont per toestand één viewport. Houd zichtbare labels, waarden, toetsenbordbediening en tekstuele samenvatting bij de figuur. |
+| **W3 · proef** | C2/Doelen en Toolbox-inhoud; naamkiezer ongewijzigd | `src/abc/LessonGoals.vue`, doelen-`dialog` in `AbcBoard.vue`; `src/abc/BoardToolbox.vue`; `src/teacher/NamePicker.vue`, `src/teacher/dialog.css`, `src/mount-page.js` | C2 opent dezelfde modal als **Doelen**, met **Doelen bereikt?** als kop. Toon dezelfde doelen zonder scroll op 320×410 en 640×360; de terugblik gebruikt leerlingwerk als bewijs. In de Toolbox opent de leerkracht de beschikbare tools rechtstreeks in een nieuw tabblad. Naamkiezer blijft ongewijzigd. |
+| **W4 · buiten huidige proef · optioneel** | Zelfstandig leerlingpad | `src/guided/GuidedPath.vue`, `src/guided/main.js`, `src/guided/MathText.vue`, `src/guided/progress.js`, `src/guided/feedback.js`, relevante `.fullscreen-*` en `.ticket-option*` in `src/style.css` | De gedeelde renderer blijft beschikbaar voor lokale testlessen, zonder ABC-balk of klaskeuze. Geen openbare les heeft nog een `guidedPath`; het ABC-bord is zelf de begeleide route. De opgesomde gedragstests gelden alleen voor een afzonderlijke leerpadopdracht. |
+| **W5 · buiten huidige proef** | A2-presentatie, modal en gebruikte layouts | `src/components/modals/PresentationModal.vue`, `src/components/presentation/SlideTitle.vue`, `SlideSteps.vue`, `SlidePredict.vue`, slidegedeelte `src/style.css`; **Verklaar het met het deeltjesmodel** | Geen herontwerp. Behoud het bestaande 16:9-canvas, de onthulbediening op de dia en de navigatie linksonder. |
 | **W6** | Voorbereide varianten en toekomstige schermen | Zie twee lijsten hieronder; `src/components/activities/MathGraphSvg.vue` is alleen een hulprenderer bij bepaalde slides, geen publiek lab op het bord | Geen nieuwe publieke lespagina’s. Per variant vastleggen: lokaal gecontroleerd, te herwerken, of uitgesteld met concrete reden. Niet als goedgekeurd tellen omdat de component compileert. |
 
 ### Voorbereid, niet actief in Boyle
@@ -74,8 +99,9 @@ leerpad en een slide doen verschillend werk.
   formules. Het Boyle-model is tekst en formule; geen simulatie. De flags en
   optionele velden staan in `GuidedPath.vue`. Test ook de opslagwaarschuwing bij
   geweigerde opslag en herstel met bestaande data, niet door de sleutel te wisselen.
-- **Presentatie:** 26 geregistreerde layouts waarvan er drie in Boyle zitten.
-  De 23 overige, volgens `layoutComponentMap` in `PresentationModal.vue`:
+- **Presentatie:** 26 geregistreerde layouts. Boyle gebruikt titel, stappen en
+  denkvraag; de wiskundeles gebruikt daarnaast de waardentabel (`value-table`).
+  De 22 overige, volgens `layoutComponentMap` in `PresentationModal.vue`:
   - Tekst of verhaal: `discipline`, `standard`, `big`, `definition`,
     `realworld`, `summary`, `closing`.
   - Compositie of beeld: `hero`, `image-hero`, `image-grid`, `comparison`,
@@ -103,46 +129,57 @@ layout verwijderen, opsplitsen of publiek maken is een afzonderlijke beslissing.
 - Houd verwachtingen over de exacte inhoud van Boyle gescheiden van de
   controles die voor iedere les gelden. De browsercontrole in
   `scripts/routes.browser.mjs` volgt de leskeuze en vergelijkt de geladen
-  lesvraag, de leerlinglink en de eerste opdracht met de lesgegevens.
-- Gebruik `npm run verify` voor een volledige lokale controle met een nieuwe
-  build. Beoordeel wijzigingen in gedeelde opmaak ook op de andere ingangen.
+  lesvraag, het lab en de eerste opdracht met de lesgegevens.
+- Gebruik `npm run check`, `npm run build` en `npm run smoke` voor de lokale
+  controle. Als de leerlingflow verandert, draai ook `npm run test:browser`.
+  Beoordeel wijzigingen in gedeelde opmaak ook op de andere ingangen.
 
-## Uitvoering · proefronde 3
+## Uitvoering · huidige ontwerp-proef
 
-1. **Houd de scope klein.** Respecteer bestaande wijzigingen. Start, leskeuze,
-   kopbalk, zelfstandig leerpad en presentatie blijven buiten deze proef; W0
-   betreft alleen de kaartcontour. W1 en W2 omvatten de vier geopende activiteiten;
-   W3 omvat doelen en lesgebonden Toolbox-inhoud.
-2. **Pas de afgesproken hiërarchie toe.** Geef elk van de vier activiteiten een
-   grote vraag/opdracht en gebruik formaat, accent en vorm om de werksoort te tonen;
-   benut de ruimte voor projectie. Houd leerlingtaak, leerkrachtbediening en
-   lesnavigatie afzonderlijk herkenbaar. Toon bij de instap gas vóór en na en
-   vraag eerst een voorspelling; geef het antwoord niet bij openen weg.
-3. **Behoud wat vaststaat.** Laat de Toolbox-vorm en -bediening staan; pas alleen
-   de lesgebonden inhoud aan. Houd de drie korte doelen op de twee afgesproken
-   korte schermen zonder scroll en maak overloop bij extreme vergroting toegankelijk.
-4. **Lever voor beoordeling op.** Vergelijk alleen relevante schermen met de
-   bestaande referenties en benoem die als eerdere rondes. Noteer gewijzigde
+1. **Houd de scope klein.** Respecteer bestaand werk. Start/landing, leskeuze,
+   kopbalk, ABC-posities/kaders/iconen/mediumrails, A2/presentatie en het
+   zelfstandige leerpad blijven buiten deze proef. W1–W3 behandelen A1, B1, B2,
+   C1, C2/Doelen en alleen de Toolbox-inhoud.
+2. **Behoud de vaste ABC-titels en vorm.** Gebruik A **Wat weet je nog?** /
+   **Presentatie**, B **Oefeningen** / **Leerlab**, C **Exitticket** /
+   **Doelen bereikt?** Geen subtitels of krijtstreep tussen teksten. Krijtstreep
+   staat alleen op actieknoppen in een actieve ABC-activiteit.
+3. **Pas de activiteitshiërarchie toe.** Zet kop/grote leerlingtaak voorop,
+   context/beeld daarna en bediening/lesnavigatie apart onderaan. A1 heeft twee
+   open retrievalvragen met elk verplicht 40 seconden en expliciete
+   antwoordonthulling. B1 is een oefenlijst met boekreferenties indien bekend en
+   facultatieve papieren differentiatie. B2 toont één viewport per toestand en
+   ontsluit alleen benodigde bediening en latere weergaves stapsgewijs. C1 is
+   een snelle visueel ondersteunde meerkeuzevraag.
+4. **Behoud Doelen en de Toolbox-shell.** C2 opent dezelfde doelenmodal als
+   **Doelen**. Zet de doelteksten voorop en vermeld alleen een noodzakelijke
+   voorwaarde, in donkere inkt. Gebruik de compacte Toolbox voor directe
+   leerkrachtlinks in plaats van uitklaphulp voor leerlingen.
+5. **Lever ter beoordeling op.** Gebruik oudere beelden alleen als historische
+   vergelijking waar ze niet botsen met deze afspraken. Noteer gewijzigde
    bestanden, werkelijk uitgevoerde controles, uitkomsten en open punten. Claim
-   geen test of goedkeuring die niet is uitgevoerd; trek de proef niet verder door
-   vóór beoordeling.
+   geen test of goedkeuring die niet is uitgevoerd; de afspraken blijven in proef
+   tot afzonderlijke beoordeling.
 
 ## Testkaart voor ieder pakket
 
 | Controle | Hoe aantonen |
 | --- | --- |
-| **Routes en terugweg** | Begin op `/stem/`, kies Demoklas · Fysica en **Druk en volume**. Test ook directe `/stem/lessen/druk-en-volume/` en `/stem/leerpaden/boyle/`. De terugtab in een kaart gaat naar hetzelfde ABC-bord; de browserknop Vorige blijft bruikbaar voor leskeuze. |
-| **Mobiel en projectie** | Controleer de vier activiteiten op 320×410, 640×360, 390×844, 1280×720 en 1920×1080. De drie doelen passen zonder scroll op 320×410 en 640×360; bij extreme vergroting blijft toegankelijke overloop mogelijk. Controleer Toolbox op korte schermen en lange tekst/formules; toets de 16:9-schaal apart bij slides. Gebruik bij overflowtests `clientWidth` naast `scrollWidth`, rapporteer eventuele documentbreedte-overloop apart en verander niet ongemerkt vaste pagina’s. |
-| **Toegankelijkheid** | Eén duidelijk hoofdonderwerp, zichtbare labels, niet alleen kleur/hover; streef naar 44×44 px bediening zoals op het bord. Meet contrast van de gebruikte tekst/achtergrond (4,5:1 normale, 3:1 grote tekst); test echte Tab/Shift+Tab, Enter/spatie en Escape, zichtbare focus en focusherstel. Vermijd nieuwe decoratieve beweging; test reduced motion als er overgangsanimatie is. |
-| **Gedrag en toestanden** | Test begin, verandering en einde van de betreffende handeling. Bij instap: gas vóór/na vergelijken, eerst voorspellen en geen antwoord zien bij openen; het antwoord verschijnt alleen na expliciete onthulling. Voor tickets: geen naam na afloop van de timer en geen zichtbaar antwoord vóór onthullen. Voor dialogen: sluit alleen de bovenste laag en focus keert terug. Voor fullscreen: API toegestaan én geweigerd, en herstel van bestaand fullscreen na de presentatie. `N` werkt op de betrokken pagina, niet in een tekstveld; de naamkiezer mag geen slide of leerpadstap bedienen. |
-| **Leerpad · alleen W4** | Alleen bij een afzonderlijke W4-opdracht: controleer foute keuze → uitleg → juiste keuze, optionele hulp en werkbevestiging, pauze/hervat, herladen, reset (en annuleren), geblokkeerde opslag en eindoverzicht. Gebruik sleutel `stem:leerpad:boyle-demo-v1` ongewijzigd. Controleer `MathText`/MathML in tekst, keuzes, feedback en hulp; geen leerpadwijziging in R3. |
+| **Routes en terugweg** | Begin op `/stem/`, kies Demoklas · Fysica en **Druk en volume**, en Demoklas · Wiskunde en **Eerstegraadsfuncties**. Test ook directe `/stem/lessen/druk-en-volume/` en `/stem/lessen/eerstegraadsfuncties/`. De terugtab in een kaart gaat naar hetzelfde ABC-bord; de browserknop Vorige blijft bruikbaar voor leskeuze. De vroegere `/stem/leerpaden/boyle/` bestaat niet meer. |
+| **Mobiel en projectie** | Controleer A1, B1, B2 en C1 op 320×410, 640×360, 390×844, 1280×720 en 1920×1080. Houd bij B2 elke toestand binnen één viewport en toon alleen de taak/bediening die dan nodig is. De drie doelen passen zonder scroll op 320×410 en 640×360; bij extreme vergroting blijft toegankelijke overloop mogelijk. Controleer Toolbox op korte schermen en lange tekst/formules; toets de 16:9-schaal alleen als regressie bij slides. Gebruik bij overflowtests `clientWidth` naast `scrollWidth`, rapporteer eventuele documentbreedte-overloop apart en verander niet ongemerkt vaste pagina’s. |
+| **Toegankelijkheid** | Eén duidelijk hoofdonderwerp, zichtbare labels, niet alleen kleur/hover; streef naar 44×44 px bediening zoals op het bord. Gebruik donkere tekst met hoog contrast en geen lichtgrijze tekst. Meet contrast van tekst/achtergrond (4,5:1 normale, 3:1 grote tekst); test echte Tab/Shift+Tab, Enter/spatie en Escape, zichtbare focus en focusherstel. Vermijd nieuwe decoratieve beweging; test reduced motion als er overgangsanimatie is. |
+| **Gedrag en toestanden** | Test begin, verandering en einde van elke handeling. Bij A1: beide open retrievalvragen zijn aanwezig; elk heeft 40 seconden verplichte denktijd, het antwoord blijft verborgen en verschijnt alleen na expliciete onthulling. Bij B1: lijst en eventuele boekreferenties zijn leesbaar; papieren differentiatie blijft optioneel. Bij B2: elke toestand toont één viewport en ontsluit latere weergaves pas stapsgewijs. Bij C1: snelle visueel ondersteunde meerkeuze; bij C2: dezelfde doelenmodal als **Doelen**. Voor dialogen: sluit alleen de bovenste laag en focus keert terug. `N` werkt op de betrokken pagina, niet in een tekstveld; de naamkiezer mag geen slide of leerpadstap bedienen. |
+| **Leerpad · alleen optionele W4** | Alleen bij een afzonderlijke leerpadopdracht: controleer foute keuze → uitleg → juiste keuze, optionele hulp en werkbevestiging, pauze/hervat, herladen, reset (en annuleren), geblokkeerde opslag en eindoverzicht. De lokale testles gebruikt sleutel `stem:leerpad:fictieve-tweede-les-v1`. Controleer `MathText`/MathML in tekst, keuzes, feedback en hulp. |
 | **Bewijs en grenzen** | Breid `scripts/demo.browser.mjs` uit voor actief, gewijzigd gedrag; bestaande checks niet verzwakken. Voeg voor generieke varianten zo nodig lokale tests toe. Noteer beelden, uitslagen, bekende randgevallen en niet-uitgevoerde tests. Een groot browserbeeld is geen controle op de klasbeamer of in het echte klasgebruik. |
 
 Voer per pakket de volledige controle uit (Chrome, eventueel `CHROME_PATH`).
-De volgorde is `check`, `build`, `smoke`, vervolgens de browsercontroles.
+De volgorde is `check`, `build`, `smoke`, en daarna de relevante
+browsercontroles; bij een wijziging aan de leerlingflow ook `test:browser`.
 
 ```sh
-npm run verify
+npm run check
+npm run build
+npm run smoke
 ```
 
 ## Afspraak voor elk toekomstig scherm
@@ -157,14 +194,16 @@ voeg de vindplaats en bediening toe aan de inventaris en één testbare situatie
 voor fout/lege toestand indien relevant. Een scherm is niet af zonder
 mobiele, toetsenbord- en visuele controle naast de bevroren referentie.
 
-De kaartcontour (W0), vier geopende activiteiten (W1–W2), doelen en Toolbox (W3)
-zijn **in proef**. Zie de [beelden van ronde 3](bordproef/README.md).
-Goedkeuringen en beelden uit eerdere rondes
-gelden alleen voor de toenmalige versies. De naamkiezer blijft ongewijzigd; het
-leerpad (W4) en de presentatie (W5) zijn buiten R3.
-De [nulmeting en ticketproef](proef-w0-w1/README.md) en de
-[eerste oplevering per pakket](activiteiten/README.md) zijn historische
-referenties. Werk de voortgang van dit plan bij met `gepland`, `in proef`,
-`goedgekeurd` of `uitgesteld`, met bewijs of reden. Publiceer geen bundel
-veranderingen vóór de afgesproken beoordeling. Noteer beamer- en klastests pas
-nadat ze werkelijk zijn uitgevoerd.
+W1–W3 (A1, B1, B2, C1, C2/Doelen en Toolbox-inhoud) zijn **in proef**; W0 is
+vast en W4/W5 vallen buiten de huidige proef. In Chrome passen alle vier
+leerlabweergaven van beide lessen zonder scroll op 320×410, 640×360, 390×844,
+1280×720 en 1920×1080. De wiskunde-instap hield in een proef met de echte
+browserklok beide antwoorden minstens 40 seconden geblokkeerd. Ook de drie
+wiskundedoelen pasten op 320×410 en 640×360 met de donker uitgevoerde voorwaarde.
+De [beelden van ronde 3](bordproef/README.md),
+de [nulmeting en ticketproef](proef-w0-w1/README.md) en de [eerste oplevering
+per pakket](activiteiten/README.md) zijn historische referenties; gebruik ze
+alleen voor de versies die ze tonen en niet waar ze met dit plan botsen. Werk de
+voortgang bij met `gepland`, `in proef`, `goedgekeurd` of `uitgesteld`, met bewijs
+of reden. Publiceer geen bundel veranderingen vóór afzonderlijke beoordeling.
+Noteer beamer- en klastests pas nadat ze werkelijk zijn uitgevoerd.

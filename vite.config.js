@@ -12,6 +12,7 @@ const lessonInputs = lessons.flatMap(lesson => [
 export default defineConfig({
   plugins: [vue()],
   base: '/stem/',
+  appType: 'mpa',
   build: {
     rollupOptions: {
       input: {

@@ -5,12 +5,127 @@ import { createBoardHelpers, isMainModule } from './helpers.mjs'
 export async function run() {
   await runBrowser('stem-demo-goals-toolbox', async ctx => {
     const {
-      command, evaluate, click, waitFor,
+      origin, command, evaluate, click, waitFor, screenshot,
       boardUrl, resize, text, key, press, pickerOpen,
       open, at, sameModalPaper, hasBlurredBackdrop, checkContrast,
-      reviewImages, checkGoalsLayout, checkToolboxLayout,
+      reviewImages, checkGoalsLayout,
       visiblePicker, enterPassword, unlockPicker, exceptions,
     } = createBoardHelpers(ctx)
+
+    async function checkToolboxLayout(width) {
+      const metrics = await evaluate(`(() => {
+        const rect = element => {
+          const r = element.getBoundingClientRect()
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }
+        }
+        const dialog = document.querySelector('.toolbox-dialog:modal')
+        const scroll = document.querySelector('.toolbox-scroll')
+        const links = [...document.querySelectorAll('.tool-link')].map(link => {
+          const title = link.querySelector('.tool-link-title')
+          const label = link.querySelector('.tool-link-label')
+          const instructionId = link.getAttribute('aria-describedby')
+          const instruction = instructionId ? document.getElementById(instructionId) : null
+          const url = new URL(link.href)
+          return {
+            tag: link.tagName, title: title?.innerText.trim(), titleSize: title && parseFloat(getComputedStyle(title).fontSize),
+            label: label?.innerText.trim(), labelSize: label && parseFloat(getComputedStyle(label).fontSize),
+            rect: rect(link), href: url.href, protocol: url.protocol, host: url.hostname,
+            target: link.getAttribute('target'), rel: link.rel, described: Boolean(instruction && instruction.id === instructionId),
+            instruction: instruction?.innerText.trim() ?? '',
+          }
+        })
+        const close = document.querySelector('.toolbox-dialog .board-dialog-close')
+        const closeStyle = getComputedStyle(close)
+        return {
+          viewport: { width: innerWidth, height: innerHeight }, dialog: rect(dialog),
+          dialogOverflow: getComputedStyle(dialog).overflowY,
+          dialogWidth: { client: dialog.clientWidth, content: dialog.scrollWidth },
+          bodyOverflow: getComputedStyle(document.body).overflowY,
+          root: { client: document.documentElement.clientWidth, content: document.documentElement.scrollWidth },
+          scroll: { width: scroll.clientWidth, content: scroll.scrollWidth, height: scroll.clientHeight,
+            contentHeight: scroll.scrollHeight, top: scroll.scrollTop, overflowX: getComputedStyle(scroll).overflowX,
+            overflowY: getComputedStyle(scroll).overflowY, background: getComputedStyle(scroll).backgroundColor,
+            color: getComputedStyle(scroll).color },
+          links,
+          disclosureCount: dialog.querySelectorAll('details, summary, .tool-disclosure').length,
+          close: { ...rect(close), size: parseFloat(closeStyle.fontSize), family: closeStyle.fontFamily,
+            background: closeStyle.backgroundColor, border: closeStyle.borderTopWidth },
+        }
+      })()`)
+      assert.ok(metrics.dialog.width <= 576 + 1 && (width < 1280 || metrics.dialog.width < metrics.viewport.width / 2),
+        `Toolbox blijft compact op ${width}px: ${JSON.stringify(metrics.dialog)}`)
+      assert.ok(Math.abs((metrics.dialog.left + metrics.dialog.right) / 2 - metrics.viewport.width / 2) <= (width >= 1280 ? 1 : 16),
+        `Toolbox staat gecentreerd bij ${width}px: ${JSON.stringify(metrics.dialog)}`)
+      assert.ok(metrics.dialog.height <= metrics.viewport.height - 31, `Toolbox blijft binnen de viewport bij ${width}px`)
+      assert.ok(metrics.close.height >= 54 && metrics.close.size >= 20 && metrics.close.size <= 24
+        && metrics.close.family.includes('Kalam') && metrics.close.background === 'rgba(0, 0, 0, 0)'
+        && metrics.close.border === '0px', `De sluitknop blijft ruim en handgetekend: ${JSON.stringify(metrics.close)}`)
+      assert.equal(metrics.dialogOverflow, 'hidden', 'De dialog zelf krijgt geen tweede scrollbalk')
+      assert.equal(metrics.bodyOverflow, 'hidden', 'De pagina achter de Toolbox scrollt niet mee')
+      assert.ok(metrics.root.content <= metrics.root.client + 1 && metrics.dialogWidth.content <= metrics.dialogWidth.client + 1
+        && metrics.scroll.content <= metrics.scroll.width + 1,
+      `Geen horizontale overloop bij ${width}px: ${JSON.stringify({ root: metrics.root, dialog: metrics.dialogWidth, scroll: metrics.scroll })}`)
+      assert.ok(metrics.scroll.overflowX === 'hidden' && metrics.scroll.overflowY === 'auto' && metrics.scroll.height > 0,
+        `Toolbox heeft alleen een eigen verticale scroll: ${JSON.stringify(metrics.scroll)}`)
+      assert.equal(metrics.scroll.background, 'rgba(0, 0, 0, 0)', 'De links staan rechtstreeks op het papier van het venster')
+      assert.equal(metrics.scroll.color, 'rgb(23, 37, 43)', 'De links en uitleg gebruiken donkere inkt')
+      assert.deepEqual(metrics.links.map(link => link.label), ['GeoGebra', 'Desmos'],
+        `De les toont alleen de directe grafiekhulpen: ${JSON.stringify(metrics.links)}`)
+      assert.equal(metrics.disclosureCount, 0, 'De Toolbox bevat geen uitklap- of disclosurebediening')
+      assert.ok(metrics.links.every(link => link.tag === 'A' && link.title && link.rect.height >= 54
+        && link.titleSize >= 15 && link.labelSize >= 20 && link.described
+        && link.instruction.length > 0 && link.instruction.length <= 180),
+      `Elke directe link heeft een ruim raakvlak en korte, gekoppelde invoerhulp: ${JSON.stringify(metrics.links)}`)
+      assert.ok(metrics.links.every(link => link.protocol === 'https:' && link.target === '_blank'
+        && link.rel.split(/\s+/).includes('noopener') && link.rel.split(/\s+/).includes('noreferrer')),
+      `Externe leslinks openen veilig in een nieuw tabblad: ${JSON.stringify(metrics.links.map(({ href, target, rel }) => ({ href, target, rel })))}`)
+      assert.ok(metrics.links.every(link => link.label === 'GeoGebra'
+        ? /(?:^|\.)geogebra\.org$/i.test(link.host)
+        : /(?:^|\.)desmos\.com$/i.test(link.host)),
+      `Elk merklabel verwijst naar het bijbehorende echte domein: ${JSON.stringify(metrics.links.map(({ label, host }) => ({ label, host })))}`)
+    }
+
+    async function checkMathGoalsLayout(width, height) {
+      await resize(width, height)
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
+      const metrics = await evaluate(`(() => {
+        const rect = element => {
+          const r = element.getBoundingClientRect()
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }
+        }
+        const scroll = document.querySelector('.board-goals-scroll')
+        const textInfo = element => ({ ...rect(element),
+          clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+          clientHeight: element.clientHeight, scrollHeight: element.scrollHeight })
+        const goals = [...document.querySelectorAll('.goal-card')]
+        return {
+          viewport: { width: innerWidth, height: innerHeight },
+          conditionCount: document.querySelectorAll('.goal-condition').length,
+          scroll: { ...rect(scroll), width: scroll.clientWidth, contentWidth: scroll.scrollWidth,
+            height: scroll.clientHeight, contentHeight: scroll.scrollHeight },
+          goals: goals.map(goal => ({ ...rect(goal), sentence: textInfo(goal.querySelector('.goal-sentence')) })),
+          root: { client: document.documentElement.clientWidth, content: document.documentElement.scrollWidth },
+        }
+      })()`)
+      assert.deepEqual(metrics.viewport, { width, height })
+      assert.equal(metrics.conditionCount, 0, 'De wiskundedoelen hebben geen inleidende zin')
+      assert.equal(metrics.goals.length, 3, 'Er blijven precies drie doelen zichtbaar')
+      assert.ok(metrics.goals[0].top <= metrics.scroll.top + 24, 'De doelen beginnen direct bovenaan het leesvlak')
+      assert.ok(metrics.scroll.contentWidth <= metrics.scroll.width + 1 && metrics.root.content <= metrics.root.client + 1,
+        `Geen horizontale doelenoverloop bij ${width}×${height}: ${JSON.stringify(metrics)}`)
+      assert.ok(metrics.scroll.contentHeight <= metrics.scroll.height + 1,
+        `De drie doelen passen zonder scroll bij ${width}×${height}: ${JSON.stringify(metrics.scroll)}`)
+      const text = metrics.goals.map(goal => goal.sentence)
+      assert.ok(text.every(item => item.scrollWidth <= item.clientWidth + 1 && item.scrollHeight <= item.clientHeight + 2
+        && item.left >= metrics.scroll.left - 1 && item.right <= metrics.scroll.right + 1
+        && item.top >= metrics.scroll.top - 1 && item.bottom <= metrics.scroll.bottom + 1),
+      `De doelen blijven volledig leesbaar binnen het vaste leesvlak: ${JSON.stringify(text)}`)
+      assert.ok(metrics.goals.every((goal, index) => goal.top >= metrics.scroll.top - 1
+        && goal.bottom <= metrics.scroll.bottom + 1
+        && (index === 0 || goal.top > metrics.goals[index - 1].bottom)),
+      `De drie doelen staan in volgorde en zonder scroll in beeld: ${JSON.stringify(metrics.goals)}`)
+      await checkContrast('.goal-sentence', '.board-goals-sheet', `Wiskundedoelen op ${width}×${height}`)
+    }
 
     // Doelen.
     await resize(1280, 720)
@@ -19,9 +134,16 @@ export async function run() {
     await evaluate("document.querySelector('.board-tools button').focus()")
     await press('Enter', 13)
     await waitFor(() => evaluate('document.activeElement.id === "goals-title"'), 'focus op de kop van de doelen')
+    assert.equal(await text('#goals-title'), 'Onze lesdoelen')
     assert.ok(await evaluate('document.activeElement.tagName === "H2" && document.activeElement.getAttribute("tabindex") === "-1"'), 'Doelen openen met focus op de kop')
     assert.ok(await evaluate(`getComputedStyle(document.activeElement).boxShadow === 'none'
       && getComputedStyle(document.activeElement).outlineStyle === 'none'`), 'De gefocuste kop krijgt geen knopkader')
+    assert.equal(await evaluate('document.querySelectorAll(".board-goals-dialog .board-dialog-head .marker-rule").length'), 0,
+      'De doelenkop heeft geen decoratief krijtstreepje')
+    assert.ok(await evaluate(`(() => {
+      const line = getComputedStyle(document.querySelector('.board-goals-dialog .board-dialog-close'), '::after')
+      return line.content !== 'none' && parseFloat(line.height) >= 3
+    })()`), 'Het krijtstreepje blijft bij de sluitknop')
     await press('Tab', 9)
     assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit doelen', 'Tab gaat van de kop naar Sluit doelen')
     assert.ok(await evaluate(`document.activeElement.matches('.board-dialog-close:focus-visible')
@@ -90,94 +212,108 @@ export async function run() {
     await evaluate(`document.querySelector('${goalsCard}').focus()`)
     await press('Enter', 13)
     await waitFor(() => evaluate('document.activeElement.id === "goals-title"'), 'focus op de kop vanuit Terugblik')
+    assert.equal(await text('#goals-title'), 'Doelen bereikt?')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
       .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`), goals)
     assert.ok(await evaluate('!!document.querySelector(".agenda")'))
     await press('Escape', 27)
     assert.equal(await evaluate('document.activeElement.id'), 'abc-card-terugblik')
+    await click('Doelen')
+    assert.equal(await text('#goals-title'), 'Onze lesdoelen', 'De kopbalk houdt zijn eigen doelentitel na C2')
+    await click('Sluit doelen')
 
-    // Toolbox.
-    await evaluate("[...document.querySelectorAll('.board-tools button')].find(button => button.innerText === 'Toolbox').focus()")
-    await press('Enter', 13)
-    await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), 'Toolbox openen')
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox', 'Toolbox opent met focus op de sluitknop')
-    assert.ok(await sameModalPaper('.toolbox-dialog:modal'))
-    assert.ok(await hasBlurredBackdrop('.toolbox-dialog:modal'), 'Toolbox behoudt de donkere backdrop met blur(14px)')
-    assert.ok(await evaluate(`(() => {
-      const dialog = document.querySelector('.toolbox-dialog:modal')
-      const style = getComputedStyle(dialog)
-      const rect = dialog.getBoundingClientRect()
-      return dialog.classList.contains('lesson-paper') && style.backgroundImage !== 'none'
-        && Math.abs((rect.left + rect.right) / 2 - innerWidth / 2) <= 16
-    })()`), 'Toolbox blijft gecentreerd op papier')
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tool-disclosure summary')].map(summary => summary.textContent.trim())`),
-      ['Vergelijk de cilinders', 'Teken de grafiek', 'Bereken de einddruk'])
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 0, 'Alle drie de rijen starten dicht')
-    assert.equal(await evaluate('new Set([...document.querySelectorAll(".tool-disclosure")].map(section => section.getAttribute("name"))).size'), 1,
-      'Native details delen één accordionnaam')
-    await reviewImages('W3-toolbox', false, checkToolboxLayout)
-    await checkContrast('.tool-cylinders summary', '.tool-cylinders summary', 'Uitklaprij op wit')
-    await press('Tab', 9)
-    assert.ok(await evaluate('document.activeElement.matches(".toolbox-scroll")'), 'De interne scrollregio is toetsenbordbedienbaar')
-    assert.ok(await evaluate(`document.activeElement.matches('.toolbox-scroll:focus-visible')
-      && getComputedStyle(document.activeElement).outlineStyle !== 'none'
-      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'De interne scrollregio toont een zichtbare toetsenbordfocusrand')
-    await press('Tab', 9)
-    assert.ok(await evaluate(`document.activeElement.matches('.tool-cylinders summary:focus-visible')
-      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'Eerste uitklaprij toont toetsenbordfocus')
-    await press('Tab', 9)
-    assert.ok(await evaluate(`document.activeElement.matches('.tool-graph summary:focus-visible')
-      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'Grafiekrij toont toetsenbordfocus')
-    await press('Tab', 9)
-    assert.ok(await evaluate(`document.activeElement.matches('.tool-solution summary:focus-visible')
-      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'Rekenrij toont toetsenbordfocus')
-    await press('Enter', 13)
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 1)
-    await reviewImages('W3-correctie', false, checkToolboxLayout)
-    assert.equal(await evaluate('document.querySelectorAll(".tool-solution[open] math").length'), 4, 'De uitwerking houdt alle MathML-stappen')
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tool-solution strong')].map(label => label.textContent.replace(/:$/, '').trim())`),
-      ['Gegeven', 'Voorspel', 'Wet', 'Vul in', 'Antwoord'])
-    await evaluate("document.querySelector('.tool-graph summary').focus()")
-    await press('Enter', 13)
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 1, 'Openen sluit de vorige native detailrij')
-    assert.equal(await evaluate('document.querySelector(".tool-solution").open'), false)
-    await reviewImages('W3-grafiek', false, checkToolboxLayout)
-    const graphInstruction = await text('.tool-link-instruction')
-    assert.match(graphInstruction, /GeoGebra opent leeg[\s\S]*10800[\s\S]*x[\s\S]*y[\s\S]*Zoom uit/)
-    assert.doesNotMatch(graphInstruction, /\(60,\s*180\)|180\s*kPa/, 'De grafiekinstructie verklapt de uitkomst niet')
-    assert.ok(await evaluate(`(() => {
-      const link = document.querySelector('.tool-graph .tool-link')
-      return link.getAttribute('aria-describedby') === document.querySelector('.tool-link-instruction').id
-        && link.href === 'https://www.geogebra.org/graphing'
-        && link.target === '_blank' && link.rel.includes('noopener') && link.rel.includes('noreferrer')
-    })()`), 'GeoGebra blijft veilig gelinkt en krijgt zijn instructie als beschrijving')
-    assert.ok(await evaluate('!!document.querySelector(".tool-link-instruction math")'), 'De grafiekinstructie behoudt MathML')
-    await checkContrast('.tool-graph .tool-link', '.tool-graph .tool-link', 'GeoGebra-link op wit')
-    await checkContrast('.tool-link-instruction', '.tool-disclosure-content', 'GeoGebra-instructie op wit')
-    await evaluate("document.querySelector('.tool-cylinders summary').focus()")
-    await press('Enter', 13)
-    const cylinderHelp = await text('.tool-cylinders')
-    assert.match(cylinderHelp, /even brede cilinders.*evenveel deeltjes.*half zo hoog.*botsen.*stukje wand/s)
-    assert.doesNotMatch(cylinderHelp, /stippen/)
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 1)
-    await checkContrast('.tool-cylinders p', '.tool-cylinders .tool-disclosure-content', 'Cilinderhulp op wit')
-    await checkContrast('.tool-cylinders strong', '.tool-cylinders .tool-disclosure-content', 'Cilinderlabel op wit')
-    await evaluate("document.querySelector('.tool-solution summary').focus()")
-    await press('Enter', 13)
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 1)
-    assert.ok(await evaluate('document.querySelector(".tool-solution").open && document.querySelectorAll(".tool-solution math").length === 4'))
-    await checkContrast('.tool-solution strong', '.tool-solution .tool-disclosure-content', 'Rekenlabel op wit')
-    await checkContrast('.toolbox-dialog .board-dialog-close', '.toolbox-dialog', 'Toolbox-sluitknop op papier')
-    await evaluate("document.querySelector('.tool-solution summary').focus()")
-    await key('Escape')
-    assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), false)
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Escape herstelt focus naar de Toolbox-knop')
-    await press('Enter', 13)
-    await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), 'Toolbox heropenen')
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox')
-    assert.equal(await evaluate('document.querySelectorAll(".tool-disclosure[open]").length'), 0, 'Alle rijen zijn bij heropenen weer dicht')
-    await click('Sluit toolbox')
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Klikken op sluiten herstelt focus naar de oproepknop')
+    // Toolbox: alleen direct bruikbare leslinks, geen uitklapbediening of leerlingstappen.
+    async function checkToolboxForCurrentLesson(label) {
+      await evaluate("[...document.querySelectorAll('.board-tools button')].find(button => button.innerText === 'Toolbox').focus()")
+      await press('Enter', 13)
+      await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), `${label}: Toolbox openen`)
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox', 'Toolbox opent met focus op de sluitknop')
+      assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog .board-dialog-head .marker-rule").length'), 0,
+        'De Toolboxkop heeft geen decoratief krijtstreepje')
+      assert.ok(await evaluate(`(() => {
+        const line = getComputedStyle(document.querySelector('.toolbox-dialog .board-dialog-close'), '::after')
+        return line.content !== 'none' && parseFloat(line.height) >= 3
+      })()`), 'Het krijtstreepje blijft bij de sluitknop')
+      assert.ok(await sameModalPaper('.toolbox-dialog:modal'))
+      assert.ok(await hasBlurredBackdrop('.toolbox-dialog:modal'), 'Toolbox behoudt de donkere backdrop met blur(14px)')
+      assert.ok(await evaluate(`(() => {
+        const dialog = document.querySelector('.toolbox-dialog:modal')
+        const style = getComputedStyle(dialog)
+        const rect = dialog.getBoundingClientRect()
+        return dialog.classList.contains('lesson-paper') && style.backgroundImage !== 'none'
+          && Math.abs((rect.left + rect.right) / 2 - innerWidth / 2) <= 16
+      })()`), 'Toolbox blijft gecentreerd op papier')
+      await reviewImages(`W3-toolbox-${label}`, false, checkToolboxLayout)
+      for (const [width, height] of [[320, 410], [640, 360]]) {
+        await resize(width, height)
+        await checkToolboxLayout(width)
+        await screenshot(`W3-toolbox-${label}-${width}x${height}`)
+      }
+      await resize(320, 410)
+      const scrollReachable = await evaluate(`(() => {
+        const pane = document.querySelector('.toolbox-scroll')
+        const header = document.querySelector('.toolbox-dialog .board-dialog-head')
+        const close = document.querySelector('.toolbox-dialog .board-dialog-close')
+        const lastLink = document.querySelector('.tool-item:last-child .tool-link')
+        const before = header.getBoundingClientRect()
+        pane.scrollTop = pane.scrollHeight
+        const after = header.getBoundingClientRect()
+        const closeRect = close.getBoundingClientRect()
+        const paneRect = pane.getBoundingClientRect()
+        const lastRect = lastLink.getBoundingClientRect()
+        return {
+          scrolled: pane.scrollTop > 0 || pane.scrollHeight <= pane.clientHeight,
+          headerFixed: Math.abs(before.top - after.top) < 1 && Math.abs(before.bottom - after.bottom) < 1,
+          closeVisible: closeRect.top >= 0 && closeRect.bottom <= innerHeight,
+          lastLinkReachable: lastRect.bottom > paneRect.top && lastRect.top < paneRect.bottom,
+        }
+      })()`)
+      assert.ok(scrollReachable.scrolled && scrollReachable.headerFixed && scrollReachable.closeVisible && scrollReachable.lastLinkReachable,
+        `Op 320×410 blijven de kop en laatste link bereikbaar in de interne scroll: ${JSON.stringify(scrollReachable)}`)
+      await evaluate('document.querySelector(".toolbox-scroll").scrollTop = 0')
+      await checkContrast('.tool-link-title', '.toolbox-dialog', 'Hulpmiddeltitel op papier')
+      await checkContrast('.tool-link-label', '.toolbox-dialog', 'Directe hulpmiddellink op papier')
+      await checkContrast('.tool-link-instruction', '.toolbox-dialog', 'Korte invoerhulp op papier')
+      await checkContrast('.toolbox-dialog .board-dialog-close', '.toolbox-dialog', 'Toolbox-sluitknop op papier')
+      await press('Tab', 9)
+      assert.ok(await evaluate(`document.activeElement.matches(".toolbox-scroll:focus-visible")
+        && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`),
+      'De interne scrollregio is toetsenbordbedienbaar met zichtbare focus')
+      await press('Tab', 9)
+      assert.ok(await evaluate(`document.activeElement.matches(".tool-link:focus-visible")
+        && document.activeElement.querySelector(".tool-link-label").innerText === "GeoGebra"
+        && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`),
+      'De eerste directe link krijgt toetsenbordfocus zonder disclosure')
+      await press('Tab', 9)
+      assert.ok(await evaluate(`document.activeElement.matches(".tool-link:focus-visible")
+        && document.activeElement.querySelector(".tool-link-label").innerText === "Desmos"
+        && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`),
+      'De tweede directe link krijgt toetsenbordfocus zonder extra bediening')
+      await press('Escape', 27)
+      assert.equal(await evaluate('!!document.querySelector(".toolbox-dialog:modal")'), false)
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Escape herstelt focus naar de Toolbox-knop')
+      assert.ok(await evaluate('!!document.querySelector(".agenda, .activity-sheet")'), 'Na sluiten blijft de les zichtbaar')
+      await click('Toolbox')
+      await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), 'Toolbox opnieuw openen')
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox')
+      await resize(320, 410)
+      await command('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
+      assert.equal(await evaluate('visualViewport.scale'), 2)
+      assert.ok(await evaluate(`(() => {
+        const close = document.querySelector('.toolbox-dialog .board-dialog-close').getBoundingClientRect()
+        const view = visualViewport
+        return close.height >= 54 && close.right > view.offsetLeft && close.left < view.offsetLeft + view.width
+          && close.bottom > view.offsetTop && close.top < view.offsetTop + view.height
+      })()`), 'De sluitknop blijft op 200% vergroting bereikbaar')
+      await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
+      await click('Sluit toolbox')
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Sluiten herstelt focus naar de oproepknop')
+    }
+
+    await checkToolboxForCurrentLesson('fysica')
+    await open('lessen/eerstegraadsfuncties/')
+    await at(origin + 'lessen/eerstegraadsfuncties/', '.agenda h1')
+    await checkToolboxForCurrentLesson('wiskunde')
 
     // Naamkiezer.
     await visiblePicker()
@@ -193,8 +329,38 @@ export async function run() {
     assert.notEqual(secondName, firstName)
     await key('Escape')
     assert.equal(await pickerOpen(), false)
+
+    // De wiskundedoelen beginnen direct onder de kop en passen zonder scroll.
+    await open('lessen/eerstegraadsfuncties/')
+    await at(origin + 'lessen/eerstegraadsfuncties/', '.agenda h1')
+    await evaluate("document.querySelector('.board-tools button').focus()")
+    await press('Enter', 13)
+    await waitFor(() => evaluate('!!document.querySelector(".board-goals-dialog:modal .goal-card")'), 'wiskundedoelen')
+    for (const [width, height] of [[320, 410], [640, 360], [1280, 720], [1920, 1080]]) {
+      await checkMathGoalsLayout(width, height)
+      await ctx.screenshot(`W3-wiskundedoelen-${width}`)
+    }
+    await click('Sluit doelen')
+    assert.equal(await evaluate('document.activeElement.innerText'), 'Doelen', 'Wiskundedoelen sluiten en focus keert terug')
     assert.deepEqual(exceptions, [])
   })
+
+  // De openbare lessen hebben hulpmiddelen; de lege toestand staat in een lokale fixture.
+  await runBrowser('stem-demo-toolbox-empty', async ctx => {
+    const { origin, command, evaluate, click, waitFor, text, checkContrast, exceptions } = createBoardHelpers(ctx)
+    await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
+    await command('Page.navigate', { url: origin + 'scripts/fixtures/?view=dialoog' })
+    await waitFor(() => evaluate("!!document.querySelector('#typveld')"), 'Fixture voor lege Toolbox')
+    await click('Toolbox')
+    await waitFor(() => evaluate('!!document.querySelector(".toolbox-empty")'), 'lege staat')
+    assert.equal(await text('.toolbox-empty'), 'Er zijn nog geen hulpmiddelen voor deze les.')
+    assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog details, .toolbox-dialog summary, .tool-link").length'), 0)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".toolbox-scroll")).backgroundColor'), 'rgba(0, 0, 0, 0)')
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".toolbox-empty")).color'), 'rgb(23, 37, 43)')
+    await checkContrast('.toolbox-empty', '.toolbox-dialog', 'Lege melding op papier')
+    await click('Sluit toolbox')
+    assert.deepEqual(exceptions, [])
+  }, { dev: true })
 }
 
 if (isMainModule(import.meta.url)) await run()

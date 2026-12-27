@@ -6,14 +6,15 @@ const props = defineProps({
   beforeVolume: { type: String, required: true },
   afterVolume: { type: String, required: true },
   warmer: { type: Boolean, default: false },
+  showTemperatureLabel: { type: Boolean, default: true },
 })
 const id = `gas-volume-${useId()}`
 const captionId = `${id}-caption`
 const validation = computed(() => validateGasVolume(props.beforeVolume, props.afterVolume))
 const description = computed(() => {
-  const temperature = props.warmer
-    ? 'Tijdens de verandering warmt het gas op.'
-    : 'De temperatuur blijft gelijk.'
+  const temperature = props.showTemperatureLabel
+    ? props.warmer ? 'Tijdens de verandering warmt het gas op.' : 'De temperatuur blijft gelijk.'
+    : props.warmer ? 'Boven de na-toestand staan drie golvende lijnen.' : 'Er staan geen golvende lijnen boven de cilinders.'
   return `Twee even brede cilinders met elk acht deeltjes. Het gasvolume gaat van ${props.beforeVolume} naar ${props.afterVolume}. ${temperature} De druk wordt niet afgebeeld.`
 })
 
@@ -58,7 +59,7 @@ const afterParticles = [
       </span>
       <span class="volume-comparison__notes" aria-hidden="true">
         <span>Evenveel deeltjes</span>
-        <span>{{ warmer ? 'Gas warmt op' : 'Temperatuur gelijk' }}</span>
+        <span v-if="showTemperatureLabel">{{ warmer ? 'Gas warmt op' : 'Temperatuur gelijk' }}</span>
       </span>
     </figcaption>
   </figure>

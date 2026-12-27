@@ -1,9 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import { PhCheck, PhX } from '@phosphor-icons/vue'
 import MathText from '../guided/MathText.vue'
 import { useThinkTimer } from '../composables/useThinkTimer.js'
 import ActivityText from './ActivityText.vue'
 import GasVolumeComparison from './GasVolumeComparison.vue'
+import FunctionFigure from '../labs/FunctionFigure.vue'
 
 const props = defineProps({
   card: { type: Object, required: true },
@@ -13,49 +15,116 @@ const props = defineProps({
 const emit = defineEmits(['update:revealed'])
 
 const heading = ref(null)
-defineExpose({ heading, resetTimer: () => resetTimer() })
-
+const timerToggle = ref(null)
+const questionIndex = ref(0)
+const selectedOption = ref(null)
+const isRecall = computed(() => props.card.kind === 'recall')
+const isExit = computed(() => props.card.kind === 'exit')
+const questions = computed(() => isRecall.value && Array.isArray(props.card.questions) ? props.card.questions : null)
+const hasQuestionSequence = computed(() => Boolean(questions.value?.length))
+const questionCount = computed(() => questions.value?.length ?? 1)
+const currentQuestion = computed(() => {
+  if (!questions.value?.length) return props.card
+  return questions.value[Math.min(questionIndex.value, questions.value.length - 1)]
+})
+const visualization = computed(() => currentQuestion.value.visualization)
 const duration = computed(() => props.card?.thinkSeconds ?? 40)
 const {
   secondsLeft, running, started: timerStarted, status: timerStatus, clock, progress,
-  toggle: toggleTimer, reset: resetTimer,
+  toggle: toggleThinkTimer, reset: clearTimer,
 } = useThinkTimer(duration)
-const timerToggle = ref(null)
-const isRecall = computed(() => props.card.kind === 'recall')
-const isExit = computed(() => props.card.kind === 'exit')
-const hasVisualization = computed(() => props.card.visualization?.type === 'gas-volume')
+const isGasVolume = computed(() => visualization.value?.type === 'gas-volume')
+const isLinearFunction = computed(() => visualization.value?.type === 'linear-function')
+const hasVisualization = computed(() => isGasVolume.value || isLinearFunction.value)
+const canRevealAnswer = computed(() => !hasQuestionSequence.value || secondsLeft.value === 0)
+const hasNextQuestion = computed(() => hasQuestionSequence.value && questionIndex.value < questionCount.value - 1)
+const canAdvanceQuestion = computed(() => hasNextQuestion.value && canRevealAnswer.value && props.revealed)
+const hasSelection = computed(() => selectedOption.value !== null)
+const choiceFeedback = computed(() => {
+  if (!hasSelection.value) return ''
+  const correct = props.card.answerIndex + 1
+  if (selectedOption.value === props.card.answerIndex) return `Keuze ${correct} is juist.`
+  return `Keuze ${selectedOption.value + 1} is onjuist. Keuze ${correct} is juist.`
+})
 
-function toggleReveal() { emit('update:revealed', !props.revealed) }
+function resetTimer() {
+  clearTimer()
+  if (hasQuestionSequence.value && props.revealed) emit('update:revealed', false)
+}
+function toggleTimer() {
+  if (hasQuestionSequence.value && secondsLeft.value === 0 && props.revealed) emit('update:revealed', false)
+  toggleThinkTimer()
+}
+function toggleReveal() {
+  if (props.revealed) emit('update:revealed', false)
+  else if (canRevealAnswer.value) emit('update:revealed', true)
+}
 function resetAndFocus() {
   resetTimer()
   timerToggle.value?.focus()
 }
+async function nextQuestion() {
+  if (!canAdvanceQuestion.value) return
+  questionIndex.value += 1
+  resetTimer()
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+  heading.value?.closest('main')?.scrollTo(0, 0)
+  window.scrollTo(0, 0)
+}
+
+defineExpose({ heading, resetTimer })
 </script>
 
 <template>
   <div class="ticket-layout" :class="{ 'ticket-layout--exit': isExit, 'ticket-layout--solo': !hasVisualization }">
     <div class="activity-copy ticket-copy">
-      <div v-if="card.situation" class="ticket-context">
-        <component :is="icon" class="activity-icon situation-icon" aria-hidden="true" focusable="false" />
-        <p id="ticket-situation" class="recall-situation"><ActivityText :text="card.situation" :emphasis="card.situationEmphasis ?? []" /></p>
-      </div>
-      <h1 ref="heading" tabindex="-1" class="ticket-question" :aria-describedby="card.situation ? 'ticket-situation' : undefined"><ActivityText :text="card.prompt" :emphasis="card.promptEmphasis ?? []" /></h1>
-      <p v-if="card.cue" class="recall-cue">{{ card.cue }}</p>
+      <p v-if="isRecall && currentQuestion.situation" id="ticket-situation" class="recall-situation"><ActivityText :text="currentQuestion.situation" :emphasis="currentQuestion.situationEmphasis ?? []" tone="ink" /></p>
+      <p v-if="hasQuestionSequence" class="ticket-sequence" aria-live="polite" aria-atomic="true">Vraag {{ questionIndex + 1 }} van {{ questionCount }}</p>
+      <h1 ref="heading" tabindex="-1" class="ticket-question" :aria-describedby="currentQuestion.situation ? 'ticket-situation' : undefined">
+        <component :is="icon" class="activity-icon ticket-question-icon" aria-hidden="true" focusable="false" />
+        <span><ActivityText :text="currentQuestion.prompt" :emphasis="currentQuestion.promptEmphasis ?? []" tone="ink" /></span>
+      </h1>
+      <p v-if="isExit && currentQuestion.situation" id="ticket-situation" class="exit-situation"><ActivityText :text="currentQuestion.situation" /></p>
+      <p v-if="currentQuestion.cue" class="recall-cue">{{ currentQuestion.cue }}</p>
     </div>
-    <GasVolumeComparison v-if="hasVisualization"
-      :before-volume="card.visualization.beforeVolume"
-      :after-volume="card.visualization.afterVolume"
-      :warmer="card.visualization.warmer" />
+    <GasVolumeComparison v-if="isGasVolume"
+      :before-volume="visualization.beforeVolume"
+      :after-volume="visualization.afterVolume"
+      :warmer="visualization.warmer"
+      :show-temperature-label="visualization.showTemperatureLabel !== false" />
+    <FunctionFigure v-else-if="isLinearFunction"
+      :a="visualization.a"
+      :b="visualization.b"
+      :domain="visualization.domain"
+      :range="visualization.range"
+      :show-details="!isExit" />
     <ol v-if="isExit" class="choices" role="list">
-      <li v-for="(option, i) in card.options" :key="option" :class="{ 'choice-correct': revealed && i === card.answerIndex }">
-        <b aria-hidden="true">{{ i + 1 }}</b>
-        <div><MathText :text="option" /><strong v-if="revealed && i === card.answerIndex" class="choice-mark">Juist</strong></div>
+      <li v-for="(option, i) in card.options" :key="i">
+        <button type="button" class="exit-option"
+          :class="{ 'choice-correct': hasSelection && i === card.answerIndex, 'choice-incorrect': i === selectedOption && i !== card.answerIndex }"
+          :aria-pressed="i === selectedOption" @click="selectedOption = i">
+          <span class="choice-number">{{ i + 1 }}</span>
+          <span class="choice-label"><MathText :text="option" /></span>
+          <span class="choice-mark">
+            <template v-if="hasSelection && i === card.answerIndex">
+              <PhCheck aria-hidden="true" /><span class="sr-only">Juist</span>
+            </template>
+            <template v-else-if="i === selectedOption">
+              <PhX aria-hidden="true" /><span class="sr-only">Onjuist</span>
+            </template>
+          </span>
+        </button>
       </li>
     </ol>
+    <p v-if="isExit" class="sr-only" role="status">{{ choiceFeedback }}</p>
   </div>
 
-  <div class="ticket-tools" :class="{ 'ticket-tools--timed': isRecall, 'ticket-tools--revealed': revealed }">
-    <div v-if="isRecall" class="think-bar">
+  <div v-if="isRecall" class="ticket-tools">
+    <div id="ticket-answer" aria-live="polite">
+      <p v-if="revealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="currentQuestion.answer" /></p>
+    </div>
+    <div class="think-bar">
       <div class="think-clock">
         <span class="think-status" aria-live="polite">{{ timerStatus }}</span>
         <span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span>
@@ -63,20 +132,16 @@ function resetAndFocus() {
       </div>
       <div class="think-controls">
         <button ref="timerToggle" class="btn" :class="!timerStarted && !revealed ? 'btn-primary' : 'btn-ghost'" @click="toggleTimer">{{ running ? 'Pauzeer' : secondsLeft === 0 ? 'Opnieuw' : timerStarted ? 'Hervat' : 'Start denktijd' }}</button>
-        <button v-if="timerStarted" class="btn btn-ghost" @click="resetAndFocus">Reset</button>
+        <button v-if="timerStarted && (!hasQuestionSequence || secondsLeft > 0)" class="btn btn-ghost" @click="resetAndFocus">Reset</button>
+        <button class="btn ticket-reveal" :class="!revealed && canRevealAnswer && timerStarted ? 'btn-primary' : 'btn-ghost'" :aria-expanded="revealed" aria-controls="ticket-answer" :disabled="!canRevealAnswer" @click="toggleReveal">{{ revealed ? 'Verberg antwoord' : 'Toon antwoord' }}</button>
+        <button v-if="canAdvanceQuestion" class="btn btn-primary ticket-next-question" @click="nextQuestion">Volgende vraag</button>
       </div>
-    </div>
-    <div class="ticket-answer-control">
-      <button class="btn ticket-reveal" :class="!revealed && (isExit || timerStarted) ? 'btn-primary' : 'btn-ghost'" :aria-expanded="revealed" aria-controls="ticket-answer" @click="toggleReveal">{{ revealed ? 'Verberg antwoord' : 'Toon antwoord' }}</button>
-    </div>
-    <div id="ticket-answer" aria-live="polite">
-      <p v-if="revealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="card.answer" /></p>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Tickets volgen situatie → vraag → vergelijking → bediening. */
+/* De vraag is de hoofdkop; het kleine bijschrift en de figuur geven context. */
 .activity-sheet.ticket .ticket-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr);
@@ -93,118 +158,134 @@ function resetAndFocus() {
 .activity-sheet.ticket .ticket-layout--solo > .ticket-copy {
   max-width: none;
 }
-.activity-sheet.ticket .ticket-copy { min-width: 0; max-width: 48rem }
-.activity-sheet.ticket .ticket-context {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: clamp(12px, 1.6vw, 20px);
+.activity-sheet.ticket .ticket-copy {
+  --ticket-icon-size: clamp(28px, 3.2vw, 44px);
+  --ticket-icon-gap: clamp(10px, 1.5vw, 20px);
+  min-width: 0;
+  max-width: 48rem;
 }
-.activity-sheet.ticket .ticket-context .activity-icon {
-  width: clamp(36px, 3.2vw, 48px);
-  height: clamp(36px, 3.2vw, 48px);
-  margin-block-start: .16em;
+.activity-sheet.ticket .ticket-question .ticket-question-icon {
+  width: var(--ticket-icon-size);
+  height: var(--ticket-icon-size);
+  margin-block-start: .08em;
+  color: inherit;
 }
 .activity-sheet.ticket .recall-situation {
-  grid-column: 2;
   max-width: 54ch;
-  margin: 0;
+  margin: 0 0 clamp(8px, 1.5dvh, 18px);
+  margin-inline-start: calc(var(--ticket-icon-size) + var(--ticket-icon-gap));
   color: var(--color-ink);
   font-size: clamp(22px, 2vw, 28px);
   font-weight: 600;
   line-height: 1.4;
   text-wrap: pretty;
 }
+.activity-sheet.ticket .ticket-sequence {
+  margin: 0 0 clamp(8px, 1dvh, 12px);
+  margin-inline-start: calc(var(--ticket-icon-size) + var(--ticket-icon-gap));
+  color: var(--color-ink-soft);
+  font-size: clamp(18px, 1.35vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+}
 .activity-sheet.ticket .ticket-question {
-  max-width: 29ch;
+  display: grid;
+  grid-template-columns: var(--ticket-icon-size) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--ticket-icon-gap);
+  max-width: 36ch;
   margin: 0;
   color: var(--color-ink);
-  font-family: inherit;
-  font-size: clamp(34px, 3.2vw, 52px);
+  font-family: var(--abc-marker-font);
+  font-size: clamp(34px, 2.8vw, 44px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -.025em;
   text-wrap: balance;
 }
-.activity-sheet.ticket .ticket-context + .ticket-question { margin-block-start: clamp(12px, 1.5dvh, 18px) }
+.activity-sheet.ticket .exit-situation {
+  margin: clamp(6px, 1dvh, 12px) 0 0;
+  margin-inline-start: calc(var(--ticket-icon-size) + var(--ticket-icon-gap));
+  color: var(--color-ink);
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.3;
+}
 .activity-sheet.ticket .recall-cue { margin-block-start: clamp(16px, 2dvh, 28px); color: var(--color-ink-soft) }
 .activity-sheet.activity-exit .ticket-layout--exit {
-  grid-template-areas: 'copy diagram' 'choices diagram';
-  grid-template-rows: auto auto;
+  /* Extra hoogte van de grafiek hoort onder de lijst, niet tussen vraag en keuzes. */
+  grid-template-areas: 'copy diagram' 'choices diagram' '. diagram';
+  grid-template-rows: max-content max-content auto;
   align-items: start;
 }
 .activity-sheet.activity-exit .ticket-layout--exit > .ticket-copy { grid-area: copy }
-.activity-sheet.activity-exit .ticket-layout--exit > .volume-comparison { grid-area: diagram; align-self: center }
+.activity-sheet.activity-exit .ticket-layout--exit > .volume-comparison,
+.activity-sheet.activity-exit .ticket-layout--exit > .function-figure { grid-area: diagram; align-self: center }
 .activity-sheet.activity-exit .ticket-layout--exit > .choices { grid-area: choices; margin: 0 }
 .activity-sheet.activity-exit .ticket-layout--exit.ticket-layout--solo {
   grid-template-areas: 'copy' 'choices';
   grid-template-rows: auto auto;
 }
 @media (min-width: 901px) {
+  .activity-sheet.ticket .ticket-layout > .volume-comparison,
+  .activity-sheet.ticket .ticket-layout > .function-figure { justify-self: center }
   .activity-sheet.ticket .ticket-layout > .volume-comparison {
     width: min(100%, clamp(22rem, 60dvh, 36rem));
-    justify-self: center;
+  }
+  .activity-sheet.ticket .ticket-layout > .function-figure {
+    width: min(100%, clamp(18rem, 48dvh, 34rem));
   }
 }
 .activity-sheet.activity-exit .choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(10px, 1.6dvh, 18px);
-  max-width: none;
+  gap: clamp(8px, 1.3dvh, 16px);
   min-width: 0;
-  margin: clamp(12px, 1.6dvh, 20px) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.activity-sheet.activity-exit .choices li {
-  display: grid;
-  grid-template-columns: 1.8em minmax(0, 1fr);
-  align-items: start;
+.activity-sheet.activity-exit .exit-option {
+  display: inline-grid;
+  max-width: 100%;
+  min-height: 48px;
+  grid-template-columns: 1.75em minmax(0, max-content) 1.1em;
+  align-items: center;
   gap: clamp(10px, 1vw, 16px);
-  padding: 4px 0;
+  padding: 4px 8px 4px 0;
+  border: 0;
   color: var(--color-ink);
+  background: transparent;
+  font: inherit;
   font-size: clamp(23px, 2vw, 30px);
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
 }
-.activity-sheet.activity-exit .choices b {
+.activity-sheet.activity-exit .exit-option:hover .choice-label {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.activity-sheet.activity-exit .exit-option:focus-visible { outline-offset: 0 }
+.activity-sheet.activity-exit .choice-number {
   color: var(--color-digital);
   font-family: var(--abc-marker-font);
   font-size: 1.18em;
   font-weight: 700;
   text-align: center;
 }
-.activity-sheet.activity-exit .choice-correct > div { font-weight: 700 }
-.activity-sheet.activity-exit .choice-mark {
-  display: inline-block;
-  margin-inline-start: .5em;
-  color: var(--color-digital);
-  font-size: .82em;
-  font-weight: 800;
-}
+.activity-sheet.activity-exit .choice-mark { display: grid; place-items: center; height: 1.1em }
+.activity-sheet.activity-exit .choice-correct .choice-mark { color: var(--color-workbook) }
+.activity-sheet.activity-exit .choice-incorrect .choice-mark { color: var(--color-presentation) }
 
-/* Timer en antwoordactie staan naast elkaar; feedback gebruikt de volle breedte. */
+/* De instapbediening is één groep, los van de lesnavigatie. */
 .activity-sheet.ticket .ticket-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 0;
+  min-width: 0;
   margin-block-start: clamp(12px, 2dvh, 24px);
 }
-.activity-sheet.ticket .ticket-tools--timed {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'think action';
-  align-items: start;
-  column-gap: clamp(16px, 2vw, 32px);
-}
-.activity-sheet.ticket .ticket-tools--timed.ticket-tools--revealed {
-  grid-template-areas: 'think action' 'feedback feedback';
-  row-gap: clamp(12px, 1.6dvh, 20px);
-}
 .activity-sheet.ticket .think-bar {
-  display: grid;
-  grid-area: think;
-  grid-template-columns: minmax(0, 19rem) auto;
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px clamp(12px, 2vw, 24px);
   min-width: 0;
@@ -215,7 +296,7 @@ function resetAndFocus() {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 12px;
-  width: min(100%, 19rem);
+  flex: 0 1 clamp(12.5rem, 19vw, 19rem);
   min-width: 0;
 }
 .activity-sheet.ticket .think-status {
@@ -233,19 +314,15 @@ function resetAndFocus() {
 }
 .activity-sheet.ticket .think-rail { grid-column: 1 / -1; height: 5px; background: rgb(32 61 52 / .18) }
 .activity-sheet.ticket .think-fill { height: 100%; background: var(--color-digital) }
-.activity-sheet.ticket .think-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.activity-sheet.ticket .ticket-answer-control { min-width: 0 }
-.activity-sheet.ticket .ticket-tools--timed .ticket-answer-control { grid-area: action }
-.activity-sheet.ticket #ticket-answer {
-  grid-column: 1;
+.activity-sheet.ticket .think-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  width: 100%;
 }
-.activity-sheet.ticket .ticket-tools--timed.ticket-tools--revealed #ticket-answer { grid-area: feedback }
-.activity-sheet.ticket .ticket-tools:not(.ticket-tools--revealed) > #ticket-answer { display: none }
-.activity-sheet.ticket .ticket-tools--revealed:not(.ticket-tools--timed) { row-gap: clamp(12px, 1.6dvh, 20px) }
 .activity-sheet.ticket .feedback-answer {
-  margin: 0;
+  margin: 0 0 clamp(12px, 1.6dvh, 20px);
   padding: 0 0 0 14px;
   color: var(--color-ink);
   background: transparent;
@@ -270,17 +347,10 @@ function resetAndFocus() {
     grid-template-areas: 'copy' 'choices';
     grid-template-rows: auto auto;
   }
-  .activity-sheet.ticket .ticket-layout > .volume-comparison { width: min(100%, 31rem); justify-self: center }
+  .activity-sheet.ticket .ticket-layout > .volume-comparison,
+  .activity-sheet.ticket .ticket-layout > .function-figure { width: min(100%, 31rem); justify-self: center }
 }
 @media (max-width: 760px) {
-  .activity-sheet.ticket .ticket-tools--timed {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'think' 'action';
-    column-gap: 0;
-  }
-  .activity-sheet.ticket .ticket-tools--timed.ticket-tools--revealed { grid-template-areas: 'think' 'action' 'feedback' }
-  .activity-sheet.ticket .think-bar { grid-template-columns: minmax(0, 1fr); align-items: start }
-  .activity-sheet.ticket .think-controls { gap: 8px }
   .activity-sheet.activity-exit .choices { gap: 12px }
 }
 </style>

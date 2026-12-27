@@ -2,18 +2,28 @@
 
 De [derde bordproef](../bordproef/README.md) bundelt de nieuwste beelden van het lesbord en de klassikale activiteiten. De tabellen hieronder tonen de schermen op 390 en 1280 px breed. De vóór-beelden horen bij de [eerste ticketproef](../proef-w0-w1/README.md). Een streepje geeft aan dat die extra toestand alleen bij de oplevering is vastgelegd.
 
-## W2 · Schriftopdracht, leerlinglink en terugblik
+## W2 · Schriftopdracht, lab en terugblik
 
-De fase staat in de kopbalk. Op het papier staat de opdracht groot boven de stappen. Bij het schriftwerk stuurt de nummering de volgorde; bij het leerpad blijven openen, kopiëren en het selecteerbare adres afzonderlijk herkenbaar. De kaart **Terug naar de doelen** opent rechtstreeks het doelenvenster uit de kopbalk.
+De fase staat in de kopbalk. Op het papier staat de opdracht groot boven de stappen. Bij het schriftwerk stuurt de nummering de volgorde; bij het lab staan grafiek, schuifregelaars, voorschrift en waardentabel rechtstreeks op het bord, met zichtbare labels en een tekstuele samenvatting naast de figuur. De kaart **Terug naar de doelen** opent rechtstreeks het doelenvenster uit de kopbalk.
 
-Vanuit de les zijn alle drie de kaarten en hun vervolgactie doorlopen. De linkbestemming, de naar het klembord gekopieerde URL en de handmatige terugval bij een geweigerd klembord zijn gecontroleerd. Ook vanuit het exitticket opent dezelfde dialoog; sluiten brengt de focus terug naar de doelenkaart op het bord.
+Vanuit de les zijn alle kaarten en hun vervolgactie doorlopen. In het lab (druk en volume) verandert het volume met de pijltjestoets en met de stapknoppen; de berekende druk, het product en de locatie van het punt in de grafiek veranderen mee. De eerste wiskundeles gebruikt hetzelfde labsysteem voor `f(x) = ax + b` met schuifregelaars voor `a` en `b`, een live grafiek, waardentabel, nulwaarde en tekentabel. Ook vanuit het exitticket opent dezelfde doelen-dialoog; sluiten brengt de focus terug naar de doelenkaart op het bord.
 
-Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`.
+Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/abc/LabActivity.vue`, `src/labs/`.
 
-| Scherm | Mobiel vóór | Mobiel na | Desktop vóór | Desktop na |
-| --- | --- | --- | --- | --- |
-| schrift | [voor](voor/W2-schrift-390.png) | [na](na/W2-schrift-390.png) | [voor](voor/W2-schrift-1280.png) | [na](na/W2-schrift-1280.png) |
-| leerlinglink | [voor](voor/W2-leerlinglink-390.png) | [na](na/W2-leerlinglink-390.png) | [voor](voor/W2-leerlinglink-1280.png) | [na](na/W2-leerlinglink-1280.png) |
+| Scherm | Mobiel na | Desktop na |
+| --- | --- | --- |
+| lab | [na](na/W2-lab-390.png) | [na](na/W2-lab-1280.png) |
+| schrift | [na](na/W2-schrift-390.png) | [na](na/W2-schrift-1280.png) |
+
+## Wiskunde · eerstegraadsfuncties
+
+De eerste openbare wiskundeles (`lessen/eerstegraadsfuncties/`, 3e jaar, gebaseerd op Nando 3 M12/M15) gebruikt de nieuwe labkaart **Ontdek wat a en b doen** in fase B. De instap en het exitticket tonen een vaste grafiek van een lineaire functie; de presentatie gebruikt naast titel, stappen en denkvraag ook de waardentabeldia. Het lab heeft schuifregelaars voor `a` en `b`, een live coördinatenstelsel, het voorschrift, het snijpunt met de y-as, de nulwaarde, de tekentabel en een waardentabel.
+
+| Scherm | Mobiel | Desktop |
+| --- | --- | --- |
+| Instap met functiefiguur | [na](na/W5-wiskunde-instap-390.png) | [na](na/W5-wiskunde-instap-1280.png) |
+| Lab `f(x) = ax + b` | [na](na/W5-lab-wiskunde-390.png) | [na](na/W5-lab-wiskunde-1280.png) |
+| Exitticket met functiefiguur | [na](na/W5-wiskunde-exit-390.png) | [na](na/W5-wiskunde-exit-1280.png) |
 
 ## W3 · Doelen, Toolbox en naamkiezer
 
@@ -32,13 +42,15 @@ Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/abc/LessonGoals.v
 | correctie | — | [na](na/W3-correctie-390.png) | — | [na](na/W3-correctie-1280.png) |
 | naamkiezer | [voor](voor/W3-naamkiezer-390.png) | [na](na/W3-naamkiezer-390.png) | [voor](voor/W3-naamkiezer-1280.png) | [na](na/W3-naamkiezer-1280.png) |
 
-## W4 · Zelfstandig leerlingpad
+## W4 · Optioneel zelfstandig leerlingpad
+
+De openbare lessen gebruiken geen afzonderlijk leerpad meer: het ABC-bord is zelf de begeleide route en de kaart in fase B is vervangen door een lab. De gedeelde renderer en voortgangslogica blijven beschikbaar voor lokale testlessen; `/stem/leerpaden/boyle/` is verwijderd.
 
 Na de review: een compacte donkere kopbalk met eigen leerlingbediening. Na de eerste fout blijft de gekozen misvatting met één vervolginstructie zichtbaar; de hulpvraag verschijnt pas zodra die route beschikbaar is. De schriftopdracht heeft alleen het mediumlabel **Schrift**, zonder herhaling als bronregel.
 
 De leerling ziet per stap één wit leesvlak, met een blauwe strook voor digitaal werk en een groene voor het schrift. De voortgang staat buiten dat leesvlak. Op een kort scherm kunnen ook kop en voet meescrollen. Bij het wissen van voortgang krijgt Annuleren de toetsenbordfocus.
 
-Getest zijn start, model met MathML, fout antwoord met misvattingsfeedback, juiste herkansing, vorige stap, schriftwerk, open en gesloten hulp, afronden, pauze, herladen, hervatten, reset annuleren en bevestigen. Chrome is naar fullscreen en terug geschakeld. Met geweigerde fullscreen en opslag kon de leerling doorwerken. Nadat de opslag weer beschikbaar kwam, werd de eerder bewaarde voortgang uit `stem:leerpad:boyle-demo-v1` hersteld.
+Getest zijn start, model met MathML, fout antwoord met misvattingsfeedback, juiste herkansing, vorige stap, schriftwerk, open en gesloten hulp, afronden, pauze, herladen, hervatten, reset annuleren en bevestigen. Chrome is naar fullscreen en terug geschakeld. Met geweigerde fullscreen en opslag kon de leerling doorwerken. Nadat de opslag weer beschikbaar kwam, werd de eerder bewaarde voortgang uit `stem:leerpad:fictieve-tweede-les-v1` hersteld.
 
 Bestanden · `src/guided/GuidedPath.vue`.
 
@@ -68,9 +80,9 @@ De fixtures staan in `scripts/fixtures/`. De lokale Vite-ontwikkelserver laadt z
 | Strategie, opmerking en link | De test leest de strategie en de opmerking en controleert het nieuwe tabblad van de link. |
 | Lange formule en hulp | Op 320 px scrolt de lange displayformule binnen het leesvlak. Openklappen van de aanwijzing toont de formule met MathML. |
 
-De 23 aanvullende diapresentatielayouts blijven ongewijzigd en vallen buiten deze oplevering. De gedeelde testbediening staat in `scripts/demo.browser.mjs`, `scripts/browser/`, `scripts/lib/browser-harness.mjs` en `package.json`.
+De 22 aanvullende diapresentatielayouts blijven ongewijzigd en vallen buiten deze oplevering. De gedeelde testbediening staat in `scripts/demo.browser.mjs`, `scripts/browser/`, `scripts/lib/browser-harness.mjs` en `package.json`.
 
-Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve les. Die toetst of een tekstvraag de ruimte van een ontbrekende illustratie benut en of de leerlinglink naar het eigen leerpad verwijst. Een aparte tekstproef controleert nadruk naast een formule en de foutmelding bij een ongeldige volumeverhouding.
+Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve les. Die toetst of een tekstvraag de ruimte van een ontbrekende illustratie benut, of de leerlinglink naar het eigen leerpad verwijst en of een lab van een andere les dan Boyle werkt. Een aparte tekstproef controleert nadruk naast een formule en de foutmelding bij een ongeldige volumeverhouding.
 
 ## Eindcontrole
 
@@ -81,7 +93,7 @@ Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve l
 | `npm run smoke` | 4 van 4 routes met JS en CSS geladen onder `/stem/` |
 | `npm run verify` | Vanaf een verse build: vijf benoemde browserscenario’s, de lokale varianten en de lesroutecontrole in Chrome |
 
-De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Op 320 px volgt de pagina de beschikbare breedte, ook als een klassieke scrollbar 15 px inneemt. De acht vaste referentiebeelden van start, leskeuze en ABC zijn op pixelniveau vergeleken met W0.
+De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Op 320 px volgt de pagina de beschikbare breedte, ook als een klassieke scrollbar 15 px inneemt. De vaste referentiebeelden van start, leskeuze en ABC zijn opnieuw met W0 vergeleken. De leskeuze blijft pixelgelijk; de startpagina toont nu naast Fysica ook Wiskunde en het ABC-overzicht heeft een labkaart in plaats van de leerpadkaart.
 
 De contrastverhoudingen van de gebruikte kleuren op wit zijn 15,72∶1 voor hoofdtekst, 9,73∶1 voor toelichting, 7,56∶1 voor digitaal blauw en 5,31∶1 voor schriftgroen. Marineblauw op wit in de presentatie haalt 12,60∶1. Het rood van de grote diakoppen haalt 4,25∶1. Door de vaste 16:9-verhouding worden de dia’s op een smal scherm sterk verkleind.
 

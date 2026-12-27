@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhPlanet, PhTarget, PhToolbox } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhMathOperations, PhPlanet, PhTarget, PhToolbox } from '@phosphor-icons/vue'
 
 defineProps({
   subject: { type: String, required: true },
@@ -15,6 +15,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
     <div class="toolbar-inner" :class="{ 'with-phase': inActivity && phase }">
       <div class="board-subject">
         <PhPlanet v-if="subject === 'Fysica'" class="subject-icon" aria-hidden="true" focusable="false" />
+        <PhMathOperations v-else-if="subject === 'Wiskunde'" class="subject-icon subject-icon--math" aria-hidden="true" focusable="false" />
         <span class="subject-title">{{ subject }}</span>
       </div>
       <div v-if="inActivity" class="board-trail">
@@ -135,5 +136,11 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   .board-context { min-height:44px }
   .header-action { padding-block:3px }
   .board-current { min-height:36px }
+}
+@media (max-width:360px) {
+  .toolbar-inner:has(.subject-icon--math) { column-gap:4px; padding-inline-end:8px }
+  .board-subject:has(.subject-icon--math) { gap:4px }
+  .subject-icon--math { width:22px; height:22px }
+  .toolbar-inner:has(.subject-icon--math) .header-action { padding-inline:2px }
 }
 </style>

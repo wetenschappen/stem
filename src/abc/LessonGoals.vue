@@ -22,27 +22,21 @@ defineProps({
 <style scoped>
 .goal-list {
   --goal-copy-size: clamp(32px, min(3.2vw, 6.6vh), 42px);
-  display: flex;
-  flex-direction: column;
   width: min(100%, 72ch);
-  min-height: 100%;
   margin-inline: auto;
   font-size: var(--goal-copy-size);
 }
 .goal-condition {
-  flex: 0 0 auto;
   margin: 0 0 clamp(16px, 2.2vh, 28px);
   color: var(--color-ink);
   font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 600;
   line-height: 1.3;
   text-wrap: pretty;
 }
 .goal-order {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: clamp(16px, 2.5vh, 32px);
+  display: grid;
+  gap: clamp(20px, 5vh, 56px);
   margin: 0;
   padding: 0;
   list-style: none;

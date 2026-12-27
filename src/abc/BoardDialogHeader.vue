@@ -1,5 +1,4 @@
 <script setup>
-import PaperMarker from '../components/PaperMarker.vue'
 import '../paper-theme.css'
 import '../teacher/dialog.css'
 
@@ -19,7 +18,6 @@ defineEmits(['close'])
       <h2 :id="titleId" tabindex="-1">{{ title }}</h2>
     </div>
     <button type="button" class="btn btn-ghost board-dialog-close" autofocus @click="$emit('close')">{{ closeLabel }}</button>
-    <PaperMarker />
   </header>
 </template>
 
@@ -101,7 +99,6 @@ body:has(.toolbox-dialog:modal, .board-goals-dialog:modal) { overflow: hidden }
   box-shadow: none;
 }
 .teacher-dialog.board-dialog .board-dialog-head .board-dialog-close:is(:hover, :focus-visible)::after { height: 4px }
-.board-dialog-head .marker-rule { grid-column: 1 / -1; width: clamp(64px, 7vw, 84px) }
 @media (max-width: 380px) {
   .board-dialog-head { grid-template-columns: minmax(0, 1fr); }
   .teacher-dialog.board-dialog .board-dialog-head .board-dialog-close { justify-self: start; }

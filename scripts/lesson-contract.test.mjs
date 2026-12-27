@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { lessons } from '../src/data/catalog.js'
 import { createProgressSystem } from '../src/guided/progress.js'
-import { secondLesson } from './fixtures/second-lesson.js'
+import { lesson, steps, STORAGE_KEY, secondLesson } from './fixtures/second-lesson.js'
 import { validateLessons } from './lesson-contract.mjs'
 
 test('Alle geregistreerde lessen en de lokale oefenles zijn geldig en onafhankelijk', async () => {
@@ -18,16 +18,63 @@ test('Een les zonder leerlingingang heeft geen leerlingdata of opslagsleutel nod
   await assert.rejects(validateLessons([{ ...entry, guidedPath: secondLesson.guidedPath }]), /guidedPath.*geen bijbehorende/)
 })
 
+test('De oude recall-fixture blijft enkelvoudig, behoudt haar antwoord en telt 30 seconden', async () => {
+  const { board } = await secondLesson.load()
+  const recall = board.phases[0].cards.find(card => card.kind === 'recall')
+  assert.equal(recall.questions, undefined)
+  assert.equal(recall.thinkSeconds, 30)
+  assert.equal(recall.prompt, 'Wat gebeurt er met de lengte van de staaf?')
+  assert.equal(recall.answer, 'De staaf wordt iets langer. De gemiddelde afstand tussen de deeltjes neemt toe.')
+  await validateLessons([secondLesson])
+})
+
+test('Een nieuw instapticket valideert twee open vragen met een visualisatie bij de eerste', async () => {
+  const data = structuredClone(await secondLesson.load())
+  const recall = data.board.phases[0].cards.find(card => card.kind === 'recall')
+  delete recall.prompt
+  delete recall.answer
+  recall.thinkSeconds = 40
+  recall.questions = [
+    {
+      id: 'eerste', prompt: 'Wat zie je?', answer: 'Een rechte lijn.',
+      visualization: { type: 'gas-volume', beforeVolume: '100 mL', afterVolume: '50 mL', warmer: false },
+    },
+    { id: 'tweede', prompt: 'Wat verwacht je?', answer: 'Een gevolg.' },
+  ]
+  await validateLessons([{ ...secondLesson, load: async () => data }])
+})
+
 // Elke afwijking wordt op een verse kopie aangebracht. Controleer ook de diagnose voor de lesauteur.
 const errors = [
   ['kaarttype', ({ recall }) => { recall.kind = 'recalll' }, /kaart "voorspel".*kind.*onbekend/],
   ['ontbrekende vraag', ({ recall }) => { recall.prompt = ' ' }, /voorspel.*prompt/],
+  ['te weinig open retrievalvragen', ({ recall }) => {
+    recall.thinkSeconds = 40
+    recall.questions = [{ id: 'eerste', prompt: 'Vraag?', answer: 'Antwoord.' }]
+  }, /voorspel.*questions.*minstens 2/],
+  ['open retrieval zonder volle denktijd', ({ recall }) => {
+    recall.thinkSeconds = 30
+    recall.questions = [
+      { id: 'eerste', prompt: 'Vraag?', answer: 'Antwoord.' },
+      { id: 'tweede', prompt: 'Vraag?', answer: 'Antwoord.' },
+    ]
+  }, /voorspel.*thinkSeconds.*40 seconden/],
+  ['meerkeuze in open retrieval', ({ recall }) => {
+    recall.thinkSeconds = 40
+    recall.questions = [
+      { id: 'eerste', prompt: 'Vraag?', answer: 'Antwoord.', options: ['A', 'B'] },
+      { id: 'tweede', prompt: 'Vraag?', answer: 'Antwoord.' },
+    ]
+  }, /voorspel.*questions\[0\]\.options.*geen antwoordkeuzes/],
+  ['extra opdracht buiten schriftwerk', ({ recall }) => { recall.extraInstructions = ['Extra.'] }, /voorspel.*extraInstructions.*schriftopdracht/],
+  ['lege extra schriftopdracht', ({ paper }) => { paper.extraInstructions = [' '] }, /schets.*extraInstructions\[0\].*tekst ontbreekt/],
   ['dubbele kaart', ({ paper }) => { paper.id = 'voorspel' }, /voorspel.*id.*dubbele/],
   ['lege opdracht', ({ paper }) => { paper.instructions = [] }, /schets.*instructions/],
   ['volgorde', ({ board }) => board.phases.reverse(), /phases.*A, B, C/],
   ['doelen', ({ board }) => { board.objectives = [] }, /objectives/],
   ['werkwoord', ({ board }) => { delete board.objectives[0].verb }, /objectives\[0\].verb/],
-  ['keuze buiten lijst', ({ exit }) => { exit.answerIndex = 2 }, /slotvraag.*answerIndex/],
+  ['keuze buiten lijst', ({ exit }) => { exit.answerIndex = exit.options.length }, /slotvraag.*answerIndex/],
+  ['exitticket zonder vier opties', ({ exit }) => { exit.options.pop() }, /slotvraag.*options.*vier antwoordkeuzes/],
   ['keuze als tekst', ({ exit }) => { exit.answerIndex = '1' }, /slotvraag.*answerIndex/],
   ['quizantwoord', ({ steps }) => { steps[1].answer = -1 }, /controle.*answer/],
   ['ontbrekende feedback', ({ steps }) => {
@@ -52,6 +99,23 @@ const errors = [
   ['volume zonder eenheid', ({ recall }) => {
     recall.visualization = { type: 'gas-volume', beforeVolume: 100, afterVolume: 50 }
   }, /voorspel.*volume-eenheid/],
+  ['temperatuurlabel geen boolean', ({ exit }) => {
+    exit.visualization = { type: 'gas-volume', beforeVolume: '100 mL', afterVolume: '50 mL', showTemperatureLabel: 'nee' }
+  }, /slotvraag.*showTemperatureLabel.*boolean/],
+  ['lab zonder configuratie', ({ lab }) => { delete lab.lab }, /lab.*lab.*verwacht een labobject/],
+  ['onbekend labtype', ({ lab }) => { lab.lab.type = 'onbekend' }, /lab.*lab\.type.*onbekend labtype/],
+  ['a buiten bereik', ({ lab }) => { lab.lab.a = 9 }, /lab.*lab\.a.*valt buiten aMin\.\.aMax/],
+  ['b buiten bereik', ({ lab }) => { lab.lab.b = -99 }, /lab.*lab\.b.*valt buiten bMin\.\.bMax/],
+  ['ongeldige labstap', ({ lab }) => { lab.lab.step = 0 }, /lab.*lab\.step.*positieve stap/],
+  ['ongeldig domein', ({ lab }) => { lab.lab.domain = [3, 3] }, /lab.*lab\.domain.*minimum < maximum/],
+  ['waardentabel buiten domein', ({ lab }) => { lab.lab.tableValues = [99] }, /lab.*lab\.tableValues/],
+  ['formule in labtekst', ({ lab }) => { lab.heading = String.raw`Lengte \(x` }, /lab.*heading.*formule/],
+  ['linear figuur zonder getal', ({ recall }) => {
+    recall.visualization = { type: 'linear-function', a: '2', b: 1 }
+  }, /voorspel.*visualization\.a.*getal/],
+  ['onbekende figuur bij lab', ({ lab }) => {
+    lab.visualization = { type: 'gas-volume', beforeVolume: '100 mL', afterVolume: '50 mL' }
+  }, /lab.*visualization\.type.*instap of exitticket/],
 ]
 
 for (const [name, change, diagnosis] of errors) {
@@ -80,13 +144,50 @@ test('Dubbele routes, les-ID’s en opslagsleutels worden afzonderlijk afgekeurd
   }
 })
 
+test('Een geldige omgekeerd evenredige lables wordt aanvaard', async () => {
+  const data = structuredClone(await secondLesson.load())
+  const lab = data.board.phases[1].cards.find(card => card.kind === 'lab')
+  lab.lab = {
+    type: 'inverse-proportion',
+    c: 10800,
+    x: 90,
+    xMin: 30,
+    xMax: 120,
+    step: 10,
+    domain: [0, 130],
+    range: [0, 380],
+    symbolX: 'V',
+    symbolY: 'p',
+    nameX: 'volume',
+    nameY: 'druk',
+    unitX: 'mL',
+    unitY: 'kPa',
+    xLabel: 'V (mL)',
+    yLabel: 'p (kPa)',
+    tableValues: [30, 60, 90, 120],
+  }
+  await validateLessons([{ ...secondLesson, load: async () => data }])
+  for (const change of [
+    lab => { lab.c = 0 },
+    lab => { lab.xMin = 0 },
+    lab => { lab.x = 999 },
+    lab => { lab.tableValues = [0, 30, 60] },
+  ]) {
+    const broken = structuredClone(data)
+    change(broken.board.phases[1].cards.find(card => card.kind === 'lab').lab)
+    await assert.rejects(validateLessons([{ ...secondLesson, load: async () => broken }]), /lab\./)
+  }
+})
+
 test('Hervatten en opnieuw beginnen beïnvloeden alleen de eigen les', async () => {
   const values = new Map()
   const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
-  const [a, b] = await Promise.all([lessons.find(item => item.id === 'druk-en-volume'), secondLesson].map(async entry => {
-    const { lesson, steps, STORAGE_KEY } = await entry.load()
-    return createProgressSystem(lesson, steps, STORAGE_KEY)
-  }))
+  const otherLesson = { id: 'andere-les-v1' }
+  const otherSteps = [{
+    id: 'lees', type: 'read', section: 'Model', title: 'Lees', instructions: ['Lees het model.'],
+  }]
+  const a = createProgressSystem(otherLesson, otherSteps, 'stem:leerpad:andere-les-v1')
+  const b = createProgressSystem(lesson, steps, STORAGE_KEY)
   const savedA = a.advance(a.freshProgress())
   const savedB = b.advance(b.freshProgress())
   a.saveProgress(storage, savedA)

@@ -6,16 +6,12 @@
   font-size: clamp(19px, 1.65vw, 26px);
   line-height: 1.4;
 }
-.surface { max-width: 1440px; margin-inline: auto; padding-inline: var(--abc-inset) }
-.surface { padding-block: 20px 32px }
-.stepnav { display:flex; align-items:center; gap:12px }
-.activity-sheet :deep(.btn) { border-radius:0; min-height:44px; font-size:17px; box-shadow:none }
-.activity-sheet :deep(.btn-ghost) { background:var(--color-panel); color:var(--color-ink); border:1px solid var(--color-line) }
+.surface { max-width: 1440px; margin-inline: auto; padding: 20px var(--abc-inset) 32px }
 .abc-board button:focus-visible,.abc-board a:focus-visible { outline:3px solid var(--color-digital); outline-offset:2px }
 .stepnav svg { width:1.2em; height:1.2em; flex-shrink:0 }
 .surface :deep(h1:focus) { box-shadow:none }
 
-/* Titel als lesvraag, met één stiftstreep in de marge. */
+/* De lesvraag en de kaarten worden gegroepeerd met witruimte. */
 .agenda { padding-block-start: clamp(24px, 3vw, 44px) }
 .agenda-heading { margin-block-end: clamp(24px, 3vw, 40px) }
 .surface :deep(h1) {
@@ -111,10 +107,8 @@
 .tile-paper { --medium:var(--color-workbook) }
 .tile-presentation { --medium:var(--color-presentation) }
 .tile-symbol { width:1.6em; height:1.6em; flex-shrink:0; color:var(--medium) }
-.tile-copy { display:grid; gap:5px; min-width:0; flex:1 }
-.tile .marker-rule { width:clamp(42px,4vw,56px); margin-block-start:2px; color:var(--medium) }
+.tile-copy { min-width:0; flex:1 }
 .tile strong { font-size:clamp(20px,1.75vw,27px); font-weight:700; line-height:1.22; color:var(--color-ink); overflow-wrap:anywhere; text-wrap:balance }
-.tile-foot { font-size:clamp(19px,1.65vw,23px); line-height:1.3; font-weight:600; color:var(--color-ink) }
 .tile:is(:hover,:focus-visible) { background:transparent }
 .tile:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.16em }
 
@@ -184,8 +178,7 @@
   .board-goals-sheet { padding: 6px }
   .board-goals-sheet > .board-dialog-head { gap: 2px; margin-block-end: 4px }
   .board-goals-sheet > .board-dialog-head :deep(.board-dialog-title h2) { font-size: 18px; line-height: 1.08 }
-  .board-goals-sheet > .board-dialog-head :deep(.board-dialog-title > svg),
-  .board-goals-sheet > .board-dialog-head :deep(.marker-rule) { display: none }
+  .board-goals-sheet > .board-dialog-head :deep(.board-dialog-title > svg) { display: none }
 }
 @media (min-height: 221px) and (min-width: 381px) {
   .board-goals-scroll { padding-block-end: clamp(16px, 1.1vw, 22px) }
@@ -210,8 +203,8 @@
 .activity-sheet :deep(.activity-title) {
   max-width: 32ch;
   margin: 0 0 clamp(16px, 2.5dvh, 32px);
-  color: var(--color-ink);
-  font-family: inherit;
+  color: var(--abc-marker);
+  font-family: var(--abc-marker-font);
   font-size: clamp(34px, 3.1vw, 48px);
   font-weight: 700;
   line-height: 1.14;
@@ -234,7 +227,6 @@
   height: clamp(36px, 3.2vw, 48px);
   color: var(--color-digital);
 }
-.activity-sheet :deep(.activity-icon-paper) { color: var(--color-workbook) }
 .activity-sheet :deep(.activity-with-icon) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -247,6 +239,8 @@
   min-height: 54px;
   padding: 12px 18px;
   border: 0;
+  border-radius: 0;
+  box-shadow: none;
   font-family: var(--abc-marker-font);
   font-size: clamp(20px, 1.6vw, 24px);
   font-weight: 700;
@@ -279,6 +273,14 @@
 }
 .activity-sheet :deep(.btn-ghost:hover) { color: var(--color-ink); background: transparent }
 .activity-sheet :deep(.btn-ghost:is(:hover, :focus-visible)::after) { height: 4px }
+.activity-sheet :deep(.btn:disabled) {
+  border-color: var(--abc-rule);
+  color: var(--abc-marker);
+  background: transparent;
+  opacity: 1;
+  cursor: default;
+}
+.activity-sheet :deep(.btn-ghost:disabled::after) { display: none }
 .activity-sheet :deep(button:focus-visible),
 .activity-sheet :deep(a:focus-visible) { outline: 4px solid var(--color-digital); outline-offset: 3px }
 .activity-sheet .stepnav {
@@ -295,19 +297,49 @@
 
 @media (min-width: 901px) {
   .activity-sheet { min-height: calc(100dvh - 62px) }
-  .activity-sheet:not(.ticket) {
+  .activity-sheet:not(.ticket, .activity-lab) {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
   }
-  .activity-sheet:not(.ticket) :deep(.activity-main) { align-self: center }
-  .activity-sheet:not(.ticket) > .stepnav { align-self: end; margin-block-start: 0 }
+  .activity-sheet:not(.ticket, .activity-lab) :deep(.activity-main) { align-self: center }
+  .activity-sheet:not(.ticket, .activity-lab) > .stepnav { align-self: end; margin-block-start: 0 }
   .activity-sheet.ticket :deep(.ticket-layout) { flex: 1 1 auto }
-  .activity-sheet.ticket :deep(.ticket-tools) { flex: 0 0 auto }
   .activity-sheet.ticket > .stepnav { margin-block-start: auto }
-  .activity-sheet.ticket :deep(.ticket-tools) { margin-block-end: clamp(12px, 3dvh, 36px) }
-  .activity-sheet.ticket :deep(.ticket-tools--revealed) { margin-block-end: 10px }
+  .activity-sheet.activity-recall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    column-gap: clamp(16px, 3vw, 40px);
+  }
+  .activity-sheet.activity-recall :deep(.ticket-layout) { grid-column: 1 / -1; align-self: stretch }
+  .activity-sheet.activity-recall > .stepnav { margin-block-start: 0 }
 }
-@media (max-width: 480px) {
-  .activity-sheet .stepnav { align-items: stretch; flex-direction: column }
-  .activity-sheet .stepnav .btn { width: 100%; justify-content: center }
+/* Het leerlab gebruikt de ruimte tussen de bestaande kopbalk en lesnavigatie. */
+.abc-lab-view {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.activity-sheet.activity-lab {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  padding-block: clamp(6px, 1.5dvh, 18px) clamp(6px, 1.2dvh, 14px);
+}
+.activity-sheet.activity-lab :deep(.activity-main) {
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+}
+.activity-sheet.activity-lab .stepnav {
+  align-self: stretch;
+  gap: 4px 12px;
+  margin-block-start: 4px;
+}
+.activity-sheet.activity-lab .stepnav .btn {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding-block: 6px 9px;
+  font-size: clamp(18px, 1.5vw, 22px);
 }

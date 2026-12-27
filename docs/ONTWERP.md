@@ -1,9 +1,10 @@
 # Ontwerpafspraken voor de overgang
 
 De drie bewaarde onderdelen hebben elk een eigen rol: **ABC is het klassikale
-overzicht, de presentatie draagt de gezamenlijke uitleg, het leerpad begeleidt
-het individuele werk.** Integreer op lesniveau, niet door ABC-kolommen boven
-op elke leerlingstap te tonen.
+overzicht, de presentatie draagt de gezamenlijke uitleg en de activiteiten op
+het bord begeleiden het individuele werk.** STEM gebruikt wiskunde als
+hoofdtoepassing; de fysicailes over Boyle blijft als compacte demo. Integreer
+op lesniveau, niet door ABC-kolommen boven op elke leerlingstap te tonen.
 
 ## Start en leskeuze
 
@@ -17,47 +18,89 @@ op elke leerlingstap te tonen.
 - `/stem/lessen/druk-en-volume/`: rechtstreekse ABC-link zonder klaskeuze nodig.
   De terugtab in een kaart blijft **← ABC-overzicht**; de browserknop Vorige
   gaat terug naar de leskeuze als je daarvandaan kwam.
-- `/stem/leerpaden/boyle/`: ongewijzigde, afzonderlijke leerlingingang.
+- `/stem/lessen/eerstegraadsfuncties/`: rechtstreekse ABC-link naar de
+  wiskundeles over `f(x) = ax + b`.
 
 `src/data/catalog.js` koppelt openbare klaslabels, vakken en lesmetadata aan
-de module met lesinhoud. Nu is er alleen **Demoklas · Fysica**. De leskeuze,
+de module met lesinhoud. Nu zijn er **Demoklas · Fysica** (demo-les Druk en
+volume) en **Demoklas · Wiskunde** (les Eerstegraadsfuncties). De leskeuze,
 de bord- en leerlingingangen, Vite en de routecontroles gebruiken dezelfde
-catalogus. Houd het aanbod schoolonafhankelijk.
+catalogus. Houd het aanbod schoolonafhankelijk. De vroegere afzonderlijke
+leerlingingang `/stem/leerpaden/boyle/` is verwijderd: de wiskunde- en
+fysicalessen leiden zelf via het ABC-bord.
 
 ### Een volgende les toevoegen
 
 1. Maak een eigen module in `src/lessons/`. Geef het bord drie fasen met
-   herkenbare kaart-ID’s. Kies per kaart een bestaand `kind`. Een doel bestaat
-   uit `prefix`, `verb` en `suffix`; de grenzen tussen de woorden horen bij de
-   tekst. De gasillustratie is bedoeld voor twee even brede cilinders waarin
-   het tweede volume de helft is van het eerste. Laat `visualization` weg
-   bij een gewone tekstvraag.
+   herkenbare kaart-ID’s. Kies per kaart een bestaand `kind`. Zet bij `recall`
+   `thinkSeconds: 40` en twee items in `questions`, telkens met een eigen `id`,
+   `prompt` en `answer`. Voeg `visualization` toe bij de vraag die beeld nodig
+   heeft. De gasillustratie vergelijkt twee even brede cilinders, waarvan het
+   tweede gasvolume de helft is van het eerste; de lineaire figuur toont
+   `f(x) = ax + b`. Zet bij `paper` de verplichte oefeningen in `instructions`
+   en zet eventuele opdrachten voor **Sneller klaar?** in `extraInstructions`.
+   Geef een `exit`-kaart precies vier `options` en wijs de juiste keuze aan
+   met `answerIndex` (vanaf nul). De leerkracht licht het antwoord mondeling toe.
+   Kies bij `lab` een bestaand interactief model. Werk nieuwe leerlabs één voor
+   één met de leerkracht uit en beoordeel elk lab in zijn lescontext.
+   Een doel bestaat uit `prefix`, `verb` en `suffix`; de spaties tussen de
+   onderdelen horen bij de tekst.
 2. Registreer de les in `src/data/catalog.js` met een uniek `id`, `path`,
    doelgroep, vak, titel en `load` voor de module. Gebruik voor de pagina’s
    paden zonder voorloopslash en mét afsluitende slash. Vite voegt `/stem/` toe.
-3. Heeft de les een eigen leerpad, leg dan ook `guidedPath` vast. De
-   `guided`-kaart verwijst naar dat pad. Kies een eigen versiegebonden
-   `lesson.id` en `STORAGE_KEY` onder `stem:`. Verander de versie wanneer de
-   opgeslagen antwoorden niet meer passen bij de nieuwe opdrachten.
+3. Een les kan zonder afzonderlijk leerpad. Wil je toch een eigen leerlingpad,
+   leg dan `guidedPath` vast en gebruik een `guided`-kaart met dat pad. Kies
+   een eigen versiegebonden `lesson.id` en `STORAGE_KEY` onder `stem:`. De
+   openbare lessen gebruiken momenteel geen `guided`-kaart: het ABC-bord is
+   zelf de begeleide route. De renderer en de contractcontrole blijven
+   beschikbaar voor lokale testlessen.
 4. Voeg voor ieder geregistreerd pad een `index.html` toe zoals bij Boyle.
-   Gebruik `/src/abc/main.js` met als paginatitel `STEM · ABC-lesbord` en
-   `/src/guided/main.js` met als paginatitel `<lestitel> · STEM-leerpad`.
-   Beide ingangen kiezen hun les via de URL. Een onbekende URL mag nooit
-   ongemerkt het eerste item uit de catalogus laden.
-5. Draai `npm run verify`. Controleer in de browser ook de leesbaarheid van
-   de eigen lesinhoud. De tweede testles in `scripts/fixtures/` is uitsluitend
-   voor lokale controles en hoort buiten de openbare catalogus.
+   Gebruik `/src/abc/main.js` met als paginatitel `STEM · ABC-lesbord`. Heeft
+   een les wel een leerpad, dan hoort daar `/src/guided/main.js` met als
+   paginatitel `<lestitel> · STEM-leerpad` bij. De ingangen kiezen hun les via
+   de URL. Een onbekende URL mag nooit ongemerkt het eerste item uit de
+   catalogus laden.
+5. Draai `npm run check`, `npm run build` en `npm run smoke`. Als de leerlingflow
+   verandert, draai ook `npm run test:browser` en controleer de leesbaarheid in de
+   browser. De tweede testles in `scripts/fixtures/` is uitsluitend voor lokale
+   controles en hoort buiten de openbare catalogus.
+
+## Wiskundeles: eerstegraadsfuncties
+
+De eerste wiskundeles in de openbare catalogus is bedoeld voor het derde jaar
+middelbaar en gebaseerd op onderwerpen uit de methode Nando 3: module 12
+(Eerstegraadsfuncties en constante functies) en module 15 (Vergelijking van
+rechten). Alle lesteksten zijn zelf geschreven; er is geen cursusmateriaal
+overgenomen. De les behandelt `f(x) = ax + b` in drie fasen:
+
+- **A Instap:** A1 bevat twee open retrievalvragen, elk met een verplichte
+  denktijd van 40 seconden en een expliciete antwoordonthulling. De lesinhoud
+  omvat de helling bij `f(x) = 2x + 1` met een statische figuur. A2 is de
+  presentatie over `a`, `b`, de waardentabel en evenwijdige rechten; die blijft
+  buiten deze proef en ongewijzigd.
+- **B Verwerken:** B1 is een lijst oefeningen, waaronder de grafiek van
+  `f(x) = 2x − 3` tekenen met een waardentabel en de nulwaarde berekenen.
+  Verwijs naar boek/pagina als die bekend is; papieren differentiatie is
+  facultatief. B2 is het lab **Ontdek wat a en b doen**: schuifregelaars voor
+  `a` en `b`, een live grafiek, het voorschrift, de waardentabel, het snijpunt
+  met de y-as, het nulpunt en de tekentabel. Toon per toestand één viewport en
+  ontsluit latere weergaves stapsgewijs.
+- **C Afsluiting:** C1 is een snelle meerkeuzevraag met vier antwoordknoppen
+  over het snijpunt met de x-as, met een statische figuur van `f(x) = −2x + 4`.
+  De juiste keuze licht op zonder de figuur te verschuiven. C2 opent dezelfde
+  doelenmodal als de knop **Doelen**, met **Doelen bereikt?** als kop.
 
 ## Voorbeeldles
 
-Zelfgeschreven demonstratie van circa 20 minuten, geen beproefde volledige
-les. Instap: vergelijk gas vóór en na, vraag eerst om een voorspelling met
-denktijd en toon het antwoord pas na de expliciete onthulling; daarna volgt
-gezamenlijke uitleg. Verwerken: twee cilinders schetsen in het schrift, daarna
-een kort zelfstandig leerpad (model → begripsfeedback → toepassing). De
-toepassing uit het leerpad komt uit op 180 kPa absolute druk. Afsluiting:
-klassikaal exitticket over de voorwaarde van gelijke temperatuur, daarna het
-bewijs bij de doelen aanwijzen.
+Zelfgeschreven fysica-demonstratie van circa 20 minuten, geen beproefde
+volledige les. A1: vergelijk gas vóór en na met twee open retrievalvragen; elk
+krijgt 40 seconden verplichte denktijd en een expliciete antwoordonthulling.
+A2 blijft de gezamenlijke uitleg in de ongewijzigde presentatie. B1: zet
+schriftelijke oefeningen in een lijst; het schetsen van twee cilinders kan als
+papieren differentiatie, maar is niet verplicht. B2: het lab over druk en volume
+met een schuifregelaar voor het gasvolume. C1: een snel, visueel ondersteund
+meerkeuze-exitticket over de voorwaarde van gelijke temperatuur. C2: dezelfde
+doelenmodal, waarbij leerlingen hun werk als bewijs gebruiken.
 Er is geen toestel, handboek of afdruk vereist. De richttijden zijn geen slot.
 Zie ook de didactische keuzes achter het [6DF-bord](https://github.com/wetenschappen/willebroek/blob/main/docs/LAATSTE-LES.md)
 en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/main/docs/BEGELEIDE-LEERPADEN.md).
@@ -67,14 +110,31 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
 - `src/abc/AbcBoard.vue` ontvangt een lesobject met doelen en drie geordende
   fasen. Kaarten krijgen een stabiele `id` en `kind`. De gedeelde metadata staan
   in `src/abc/card-kinds.js`; types: `recall`, `presentation`, `paper`,
-  `guided`, `exit`, `reflection`. De kaart `reflection` opent hetzelfde
+  `lab`, `guided`, `exit`, `reflection`. De kaart `reflection` opent hetzelfde
   doelenvenster als de knop **Doelen**, geen afzonderlijk scherm. De
   opdrachten staan in `TicketActivity.vue` (instap en exitticket),
-  `PaperActivity.vue` (schrift) en `GuidedActivity.vue` (leerlinglink).
+  `PaperActivity.vue` (schrift), `LabActivity.vue` (lab) en
+  `GuidedActivity.vue` (gedeelde infrastructuur voor een leerlinglink).
   `src/composables/useThinkTimer.js` beheert de denktijd en
   `src/composables/useBoardNavigation.js` de kaartvolgorde, overgangen en
   focus. Tekst met nadruk en formules loopt via `ActivityText.vue` en
   `src/guided/math.js`; de kernwoorden worden alleen buiten formules gezocht.
+- `src/abc/LabActivity.vue` toont een labkaart: een kop, een korte opdracht en
+  het lab dat in `card.lab.type` gekozen wordt. De gedeelde labmetadata staan in
+  `src/labs/kinds.js` (zonder Vue-imports, zodat de lescontrole ze in Node kan
+  lezen). `src/labs/registry.js` koppelt een labtype aan zijn component:
+  - `linear-function` (`LinearFunctionLab.vue`): schuifregelaars voor `a` en
+    `b`, live grafiek, voorschrift, waardentabel, snijpunt met de y-as,
+    nulpunt en tekentabel.
+  - `inverse-proportion` (`InverseProportionLab.vue`): schuifregelaar voor
+    de veranderlijke, hyperbooltak, actuele waarde, product `x · y` en
+    waardentabel. Dezelfde configuratie werkt voor algemene evenredigheden
+    en voor de Boyle-demo.
+  - Gemeenschappelijke bouwstenen: `src/labs/CoordinatePlane.vue`,
+    `src/labs/ValueTable.vue`, `src/labs/ParameterControl.vue` en de pure
+    rekenfuncties in `src/labs/plot.js`, `src/labs/linear-function.js` en
+    `src/labs/inverse-proportion.js`. `FunctionFigure.vue` toont een vaste
+    grafiek in een ticket.
 - `src/abc/GasVolumeComparison.vue` toont de gasvergelijking voor twee even
   brede cilinders met een halvering van het volume. `src/abc/gas-volume.js`
   controleert die verhouding; een andere verhouding geeft een duidelijke melding
@@ -87,46 +147,59 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
   slidelayout ze nodig heeft. Het voorbeeld gebruikt titel, stappen en denkvraag;
   het is geen browsertest van ieder bestaand slidetype.
 - `src/guided/GuidedPath.vue` en `src/guided/progress.js` zijn de gedeelde
-  renderer en voortgangslogica. De algemene ingang `src/guided/main.js` kiest
-  het leerpad via de catalogus en de URL. Eén leerlingingang per leerpad, met
-  `lesson`, `steps` en een unieke, versiegebonden `storageKey`. Een `work`-stap
-  met `completion: 'button'` is een zelfbevestiging, geen controle. Gebruik
-  `MathText` met expliciete `\( … \)` / `\[ … \]` voor begeleide tekst.
-- `src/lessons/boyle.js` koppelt de concrete lesinhoud aan de bouwstenen. Een
-  volgende les krijgt eigen data. Zet leerlingnamen noch gesloten materiaal
-  in lesbestanden, de catalogus of publiceerbare assets.
+  renderer en voortgangslogica voor een optioneel afzonderlijk leerpad. De
+  algemene ingang `src/guided/main.js` kiest het leerpad via de catalogus en de
+  URL. Eén leerlingingang per leerpad, met `lesson`, `steps` en een unieke,
+  versiegebonden `storageKey`. Een `work`-stap met `completion: 'button'` is
+  een zelfbevestiging, geen controle. Gebruik `MathText` met expliciete
+  `\( … \)` / `\[ … \]` voor begeleide tekst. De huidige openbare lessen hebben
+  geen `guidedPath`; de renderer blijft beschikbaar voor lokale testlessen.
+- `src/lessons/eerstegraadsfuncties.js` en `src/lessons/boyle.js` koppelen de
+  concrete lesinhoud aan de bouwstenen. Een volgende les krijgt eigen data. Zet
+  leerlingnamen noch gesloten materiaal in lesbestanden, de catalogus of
+  publiceerbare assets.
 
 ## Bediening en ontwerp
 
-[DESIGN.md](DESIGN.md) is de nieuwe basis; eerdere ontwerpregels uit
-Willebroek of eerdere STEM-versies gelden niet als afspraak. De inhoud, indeling,
-labels, mediumstroken en richttijden van het goedgekeurde ABC-overzicht blijven
-vast; alleen de kaartcontour is in ronde 3 in proef. Start, leskeuze, kopbalk,
-zelfstandig leerpad en presentatiemodal blijven ongewijzigd.
+[DESIGN.md](DESIGN.md) is de actuele basis; eerdere ontwerpregels en proefbeelden
+zijn historische referenties waar ze hiermee botsen. De huidige afspraken zijn
+**in proef**: dit document claimt geen uitgevoerde test of goedkeuring. De
+start/landing en leskeuze gelden hier alleen als context/placeholders en blijven
+vast. Ook de kopbalk, A2/presentatie, het optionele leerpad en de ABC-posities,
+kaders en mediumrails blijven ongewijzigd. De vaste titels zijn A **Wat weet je nog?** /
+**Presentatie**, B **Oefeningen** / **Leerlab**, C **Exitticket** / **Doelen
+bereikt?**; voeg geen subtitels of krijtstrepen tussen teksten toe. Krijtstreep
+staat alleen op actieknoppen binnen een actieve ABC-activiteit.
 
-- `BoardHeader.vue` toont `lesson.subject`, de context/terugweg, Doelen,
+- `BoardHeader.vue` toont het vakicoon, `lesson.subject`, de context/terugweg, Doelen,
   Toolbox en Schermvullend. In een activiteit staat de actieve lesfase als
-  tekst in de kopbalk; op het overzicht volstaat **Lesbord**. Deze kopbalkindeling
-  blijft in ronde 3 vast. `BoardToolbox.vue` leest `lesson.tools`: lesgebonden
-  inhoud zoals tekenhulp, een grafiek in GeoGebra en een rekenvoorbeeld. Alle
-  drie beginnen ingeklapt. De Toolbox blijft compact, met witte uitklaprijen
-  en een intern scrollvlak. Voor een echte gesloten correctiesleutel:
-  gebruik een externe link met eigen toegangsbeheer, geen bestand of geheime URL
-  in deze publieke build.
-- De vier geopende activiteiten zijn instap (`recall`), schriftopdracht (`paper`),
-  leerlinglink (`guided`) en exitticket (`exit`). Geef de hoofdvraag/opdracht de
-  grootste nadruk; gebruik mediumaccent, formaat en vorm om werksoort en handeling
-  herkenbaar te maken en benut de projectieruimte. Houd leerkrachtbediening en
-  lesnavigatie apart van de leerlingtaak.
-  Bij de instap vergelijkt de leerling gas vóór en na en voorspelt eerst; het
-  antwoord blijft verborgen tot de bestaande expliciete onthulling.
-- Dezelfde **Doelen**-knop en terugblikkaart openen één schermvullende doelendialoog:
-  een transparante shell laat de donkere blur-rand rond een papieren leesvlak zien.
-  Toon drie korte doelen in eenvoudige ik-taal, zonder scroll in één oogopslag op
-  320×410 en 640×360. Behoud een observeerbare handeling en de nodige voorwaarde;
-  bij de terugblik gebruiken leerlingen hun eigen werk als bewijs. De app
-  controleert het schriftwerk niet. Bij extreme vergroting blijft de volledige
-  tekst bereikbaar door te scrollen.
+  tekst in de kopbalk; op het overzicht volstaat **Lesbord**. Laat deze indeling
+  ongewijzigd. `BoardToolbox.vue` toont de links uit `lesson.tools` rechtstreeks.
+  Een hulpmiddel heeft een `title` en `link: { label, href }`, bijvoorbeeld voor
+  GeoGebra, Desmos of een lesgebonden correctiesleutel. De bestemming opent in
+  een nieuw tabblad. Voor een besloten
+  correctiesleutel gebruik je een bestemming met eigen toegangsbeheer, zonder
+  bestanden of geheime links in deze publieke build.
+- De actieve ABC-schermen volgen de hiërarchie kop/grote leerlingtaak, context/beeld,
+  en apart onderaan bediening en lesnavigatie. Gebruik donkere tekst met hoog
+  contrast, nooit lichtgrijs. A1 (`recall`) toont twee open retrievalvragen, elk
+  met verplichte denktijd van 40 seconden voor antwoordonthulling. De leerkracht
+  bedient de timer en vragen linksonder en kan rechtsonder op elk moment A2
+  (`presentation`) openen. B1 (`paper`) toont een lijst
+  oefeningen met boekreferenties als die bekend zijn; extra oefeningen staan
+  achter **Sneller klaar?**. B2 (`lab`) toont per toestand één viewport, alleen de dan
+  nodige opdracht en bediening, en ontsluit latere weergaves stapsgewijs. C1
+  (`exit`) toont genummerde, klikbare regels op het papier en zet het
+  functievoorschrift bij de grafiek. De leerkracht licht het antwoord toe.
+  C2 (`reflection`) opent dezelfde doelenmodal als **Doelen**
+  met **Doelen bereikt?** als kop. `guided` blijft
+  technisch beschikbaar voor lokale testlessen; geen openbare les gebruikt het.
+- Behoud de bestaande doelen zelf. De knop **Doelen** en C2 openen één
+  schermvullende doelendialoog met de donkere blur-rand rond het papieren leesvlak.
+  Toon de drie korte ik-doelen zonder scroll op 320×410 en 640×360; houd de
+  noodzakelijke voorwaarde zichtbaar in donkere tekst met hoog contrast. Bij de
+  terugblik gebruiken leerlingen hun eigen werk als bewijs. De app controleert
+  het schriftwerk niet. Bij extreme vergroting blijft de volledige tekst bereikbaar.
 - `src/mount-page.js` koppelt dezelfde naamkiezer aan start, leskeuze, bord,
   activiteit, presentatie en zelfstandige leerlingingang. **N** opent de dialoog, behalve
   bij typen in een tekstveld. De demo vraagt bij elk openen opnieuw het

@@ -29,7 +29,7 @@ export function useBoardNavigation({ lesson, heading, openGoals }) {
       // Ook na het exitticket sluit het doelenvenster terug naar de kaart op het bord.
       if (active.value) await go(null)
       document.getElementById(`abc-card-${card.id}`)?.focus()
-      openGoals?.()
+      openGoals?.(true)
       return
     }
     resetActivity()

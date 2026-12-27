@@ -5,7 +5,7 @@ import BoardToolbox from '../../src/abc/BoardToolbox.vue'
 import ActivityText from '../../src/abc/ActivityText.vue'
 import GasVolumeComparison from '../../src/abc/GasVolumeComparison.vue'
 import NamePicker from '../../src/teacher/NamePicker.vue'
-import { lesson } from '../../src/lessons/boyle.js'
+import { lesson } from './second-lesson.js'
 
 const view = new URLSearchParams(location.search).get('view')
 const toolbox = ref(null)

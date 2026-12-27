@@ -24,27 +24,63 @@ await runBrowser('stem-routes', async ({ origin, command, evaluate, waitFor, cli
     assert.equal(await text('.agenda h1'), board.title, `Verkeerd lesbord op ${url}`)
 
     const cards = board.phases.flatMap(phase => phase.cards)
+    const openCard = card => evaluate(`document.getElementById(${JSON.stringify(`abc-card-${card.id}`)}).click()`)
     assert.equal(await evaluate(`document.querySelectorAll('.agenda .tile').length`), cards.length)
     await click('Doelen')
     await at(url, '.board-goals-dialog:modal .goal-card')
     assert.equal(await evaluate(`document.querySelectorAll('.goal-card').length`), board.objectives.length)
     if (board.objectiveCondition) assert.equal(await text('.goal-condition'), board.objectiveCondition)
+    else assert.equal(await evaluate('document.querySelector(".goal-condition")'), null)
     await click('Sluit doelen')
-    if (Object.keys(board.tools ?? {}).length) {
+
+    const reflectionCard = cards.find(card => card.kind === 'reflection')
+    if (reflectionCard) {
+      await openCard(reflectionCard)
+      await at(url, '.board-goals-dialog:modal .goal-card')
+      await click('Sluit doelen')
+      assert.equal(await evaluate('document.activeElement.id'), `abc-card-${reflectionCard.id}`)
+    }
+
+    const toolUrls = Object.values(board.tools ?? {}).flatMap(tool => tool.link ? [tool.link.href] : [])
+    if (toolUrls.length) {
       await click('Toolbox')
-      await at(url, '.toolbox-dialog:modal summary')
-      await evaluate(`document.querySelector('.tool-disclosure summary').click()`)
-      await at(url, '.tool-disclosure[open] summary')
+      await at(url, '.toolbox-dialog:modal a')
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.toolbox-dialog:modal a')]
+        .filter(link => link.getClientRects().length).map(link => link.href)`), toolUrls)
       await click('Sluit toolbox')
-      await click('Toolbox')
-      await at(url, '.toolbox-dialog:modal summary')
-      assert.equal(await evaluate(`document.querySelectorAll('.tool-disclosure[open]').length`), 0)
-      await click('Sluit toolbox')
+    }
+
+    const paperCard = cards.find(card => card.kind === 'paper')
+    if (paperCard) {
+      await openCard(paperCard)
+      await at(url, '.activity-paper .tasks')
+      assert.equal(await evaluate(`document.querySelectorAll('.paper-reading > .tasks li').length`), paperCard.instructions.length)
+      if (paperCard.extraInstructions?.length) {
+        const visibleExtra = () => evaluate(`[...document.querySelectorAll('.paper-extra-tasks li')]
+          .filter(task => task.getClientRects().length).length`)
+        assert.equal(await visibleExtra(), 0)
+        await click('Sneller klaar?')
+        await waitFor(async () => await visibleExtra() === paperCard.extraInstructions.length, 'Extra oefeningen na openen')
+        await click('Verberg extra opdrachten')
+        assert.equal(await visibleExtra(), 0)
+      }
+      await click('ABC-overzicht')
+      await at(url, '.agenda h1')
+    }
+
+    const labCard = cards.find(card => card.kind === 'lab')
+    if (labCard) {
+      await openCard(labCard)
+      await at(url, '.activity-lab h1')
+      assert.equal(await evaluate(`document.querySelectorAll('.lab-activity .coordinate-plane').length`), 1,
+        `Lab op ${url} toont een coördinatenstelsel`)
+      await click('ABC-overzicht')
+      await at(url, '.agenda h1')
     }
 
     if (entry.guidedPath) {
       const card = cards.find(card => card.kind === 'guided')
-      await evaluate(`document.getElementById(${JSON.stringify(`abc-card-${card.id}`)}).click()`)
+      await openCard(card)
       await at(url, '.guided-launch a')
       const target = await evaluate(`document.querySelector('.guided-launch a').href`)
       assert.equal(target, origin + entry.guidedPath, `Onjuiste leerlinglink voor ${entry.id}`)

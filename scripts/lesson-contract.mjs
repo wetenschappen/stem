@@ -2,6 +2,7 @@ import { cardKinds } from '../src/abc/card-kinds.js'
 import { isHalfVolume } from '../src/abc/gas-volume.js'
 import { classes, subjects } from '../src/data/catalog.js'
 import { parseMathText } from '../src/guided/math.js'
+import { labTypeIds } from '../src/labs/kinds.js'
 
 // Deze controles draaien uitsluitend in Node. De locatie gaat mee tot in de foutmelding.
 function requireField(condition, field, reason) {
@@ -56,26 +57,129 @@ function checkChoices(item, key, where) {
     `${where}.${key}`, `verwacht een antwoordindex van 0 tot ${item.options.length - 1}`)
 }
 
+function number(value, field) {
+  requireField(typeof value === 'number' && Number.isFinite(value), field, 'verwacht een getal')
+}
+
+function checkSpan(value, field, [min, max] = [-1000, 1000]) {
+  requireField(Array.isArray(value) && value.length === 2 && value.every(item => typeof item === 'number' && Number.isFinite(item))
+    && value[0] < value[1], field, 'verwacht [minimum, maximum] met minimum < maximum')
+  requireField(value[0] >= min && value[1] <= max, field, `verwacht waarden tussen ${min} en ${max}`)
+}
+
+function checkNumbers(value, field, min = 2, max = 12) {
+  requireField(Array.isArray(value) && value.length >= min && value.length <= max
+    && value.every(item => typeof item === 'number' && Number.isFinite(item)),
+  field, `verwacht ${min} tot ${max} getallen`)
+  requireField(new Set(value).size === value.length, field, 'dubbele waarde')
+}
+
+function checkLab(card, where) {
+  const lab = card.lab
+  requireField(lab && typeof lab === 'object' && !Array.isArray(lab), `${where}.lab`, 'verwacht een labobject')
+  requireField(labTypeIds.includes(lab.type), `${where}.lab.type`, `onbekend labtype "${lab.type}"`)
+  if (lab.type === 'linear-function') {
+    for (const key of ['a', 'b', 'aMin', 'aMax', 'bMin', 'bMax', 'step']) number(lab[key], `${where}.lab.${key}`)
+    requireField(lab.aMin < lab.aMax, `${where}.lab.aMin`, 'verwacht aMin < aMax')
+    requireField(lab.bMin < lab.bMax, `${where}.lab.bMin`, 'verwacht bMin < bMax')
+    requireField(lab.a >= lab.aMin && lab.a <= lab.aMax, `${where}.lab.a`, 'valt buiten aMin..aMax')
+    requireField(lab.b >= lab.bMin && lab.b <= lab.bMax, `${where}.lab.b`, 'valt buiten bMin..bMax')
+    requireField(lab.step > 0, `${where}.lab.step`, 'verwacht een positieve stap')
+    checkSpan(lab.domain, `${where}.lab.domain`)
+    checkSpan(lab.range, `${where}.lab.range`)
+    checkNumbers(lab.tableValues, `${where}.lab.tableValues`)
+    requireField(lab.tableValues.every(value => value >= lab.domain[0] && value <= lab.domain[1]),
+      `${where}.lab.tableValues`, 'valt buiten het domein')
+  }
+  if (lab.type === 'inverse-proportion') {
+    for (const key of ['c', 'x', 'xMin', 'xMax', 'step']) number(lab[key], `${where}.lab.${key}`)
+    requireField(lab.c > 0, `${where}.lab.c`, 'verwacht een positieve constante')
+    requireField(lab.xMin > 0 && lab.xMin < lab.xMax, `${where}.lab.xMin`, 'verwacht 0 < xMin < xMax')
+    requireField(lab.x >= lab.xMin && lab.x <= lab.xMax, `${where}.lab.x`, 'valt buiten xMin..xMax')
+    requireField(lab.step > 0, `${where}.lab.step`, 'verwacht een positieve stap')
+    checkSpan(lab.domain, `${where}.lab.domain`, [0, 1000])
+    checkSpan(lab.range, `${where}.lab.range`, [0, 1000])
+    checkNumbers(lab.tableValues, `${where}.lab.tableValues`)
+    requireField(lab.tableValues.every(value => value > 0 && value >= lab.domain[0] && value <= lab.domain[1]),
+      `${where}.lab.tableValues`, 'valt buiten het domein of is niet positief')
+    for (const key of ['symbolX', 'symbolY', 'nameX', 'nameY', 'xLabel', 'yLabel']) text(lab[key], `${where}.lab.${key}`)
+    for (const key of ['unitX', 'unitY']) {
+      if (lab[key] !== undefined) requireField(typeof lab[key] === 'string', `${where}.lab.${key}`, 'verwacht tekst')
+    }
+  }
+}
+
+function checkVisualization(card, where) {
+  const figure = card.visualization
+  requireField(['recall', 'exit'].includes(card.kind), `${where}.visualization.type`, 'illustratie hoort bij instap of exitticket')
+  if (figure?.type === 'gas-volume') {
+    requireField(isHalfVolume(figure.beforeVolume, figure.afterVolume), `${where}.visualization.afterVolume`,
+      'verwacht de helft van beforeVolume in dezelfde volume-eenheid')
+    if (figure.warmer !== undefined) requireField(typeof figure.warmer === 'boolean', `${where}.visualization.warmer`, 'verwacht een boolean')
+    if (figure.showTemperatureLabel !== undefined) {
+      requireField(typeof figure.showTemperatureLabel === 'boolean', `${where}.visualization.showTemperatureLabel`, 'verwacht een boolean')
+    }
+    return
+  }
+  if (figure?.type === 'linear-function') {
+    number(figure.a, `${where}.visualization.a`)
+    number(figure.b, `${where}.visualization.b`)
+    if (figure.domain !== undefined) checkSpan(figure.domain, `${where}.visualization.domain`)
+    if (figure.range !== undefined) checkSpan(figure.range, `${where}.visualization.range`)
+    return
+  }
+  throw new Error(`${where}.visualization.type: onbekende of ongeschikte illustratie`)
+}
+
+function checkRecallQuestions(card, where) {
+  const questions = list(card.questions, `${where}.questions`, 2)
+  requireField(questions.length === 2, `${where}.questions`, 'verwacht precies twee open vragen')
+  requireField(card.thinkSeconds === 40, `${where}.thinkSeconds`, 'verwacht 40 seconden per open vraag')
+  const ids = new Set()
+  questions.forEach((question, index) => {
+    const location = `${where}.questions[${index}]`
+    requireField(question && typeof question === 'object' && !Array.isArray(question), location, 'verwacht een vraagobject')
+    unique(ids, question.id, `${location}.id`)
+    fields(question, location, ['prompt', 'answer'])
+    requireField(question.options === undefined, `${location}.options`, 'een open vraag heeft geen antwoordkeuzes')
+    for (const key of ['situation', 'cue']) {
+      if (question[key] !== undefined) text(question[key], `${location}.${key}`)
+    }
+    if (question.visualization !== undefined) {
+      checkVisualization({ kind: 'recall', visualization: question.visualization }, location)
+    }
+    for (const key of ['situation', 'prompt']) {
+      if (question[`${key}Emphasis`] !== undefined) texts(question[`${key}Emphasis`], `${location}.${key}Emphasis`, 0)
+    }
+    checkMath(question, location)
+  })
+}
+
 function checkCard(card, where) {
   requireField(card && typeof card === 'object', where, 'verwacht een kaartobject')
   fields(card, where, ['title', 'kind'])
   requireField(cardKinds.includes(card.kind), `${where}.kind`, `onbekend kaarttype "${card.kind}"`)
-  if (card.kind === 'recall' || card.kind === 'exit') {
+  if (card.questions !== undefined) {
+    requireField(card.kind === 'recall', `${where}.questions`, 'open vraagreeks hoort bij een instapticket')
+    checkRecallQuestions(card, where)
+  } else if (card.kind === 'recall') {
     fields(card, where, ['prompt', 'answer'])
-    if (card.kind === 'exit') checkChoices(card, 'answerIndex', where)
-    if (card.thinkSeconds !== undefined) {
-      requireField(Number.isInteger(card.thinkSeconds) && card.thinkSeconds > 0, `${where}.thinkSeconds`, 'verwacht positieve hele seconden')
-    }
   }
-  if (card.visualization !== undefined) {
-    const figure = card.visualization
-    requireField(['recall', 'exit'].includes(card.kind) && figure?.type === 'gas-volume',
-      `${where}.visualization.type`, 'onbekende of ongeschikte illustratie')
-    requireField(isHalfVolume(figure.beforeVolume, figure.afterVolume), `${where}.visualization.afterVolume`,
-      'verwacht de helft van beforeVolume in dezelfde volume-eenheid')
-    if (figure.warmer !== undefined) requireField(typeof figure.warmer === 'boolean', `${where}.visualization.warmer`, 'verwacht een boolean')
+  if (card.kind === 'exit') {
+    fields(card, where, ['prompt'])
+    checkChoices(card, 'answerIndex', where)
+    requireField(card.options.length === 4, `${where}.options`, 'verwacht vier antwoordkeuzes')
   }
+  if ((card.kind === 'recall' || card.kind === 'exit') && card.thinkSeconds !== undefined) {
+    requireField(Number.isInteger(card.thinkSeconds) && card.thinkSeconds > 0, `${where}.thinkSeconds`, 'verwacht positieve hele seconden')
+  }
+  if (card.visualization !== undefined) checkVisualization(card, where)
   if (card.kind === 'paper') texts(card.instructions, `${where}.instructions`)
+  if (card.extraInstructions !== undefined) {
+    requireField(card.kind === 'paper', `${where}.extraInstructions`, 'extra opdracht hoort bij een schriftopdracht')
+    texts(card.extraInstructions, `${where}.extraInstructions`)
+  }
+  if (card.kind === 'lab') checkLab(card, where)
   if (card.kind === 'guided') fields(card, where, ['path', 'prompt'])
   if (card.kind === 'presentation') {
     list(card.slides, `${where}.slides`).forEach((slide, i) => {

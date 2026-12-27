@@ -1,6 +1,6 @@
 // Alleen openbare lesmetadata. De eerste combinatie is schoolonafhankelijk.
 export const classes = [{ id: 'demoklas', label: 'Demoklas' }]
-export const subjects = [{ id: 'fysica', label: 'Fysica' }]
+export const subjects = [{ id: 'fysica', label: 'Fysica' }, { id: 'wiskunde', label: 'Wiskunde' }]
 
 export const lessons = [
   {
@@ -10,8 +10,16 @@ export const lessons = [
     subjectId: 'fysica',
     classIds: ['demoklas'],
     path: 'lessen/druk-en-volume/',
-    guidedPath: 'leerpaden/boyle/',
     load: async () => import('../lessons/boyle.js'),
+  },
+  {
+    id: 'eerstegraadsfuncties',
+    title: 'Eerstegraadsfuncties',
+    label: '3e jaar · f(x) = ax + b',
+    subjectId: 'wiskunde',
+    classIds: ['demoklas'],
+    path: 'lessen/eerstegraadsfuncties/',
+    load: async () => import('../lessons/eerstegraadsfuncties.js'),
   },
 ]
 
