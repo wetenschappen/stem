@@ -27,6 +27,14 @@ import SlideValueTable from '../presentation/SlideValueTable.vue'
 import SlideProperties from '../presentation/SlideProperties.vue'
 import SlideEquationSolver from '../presentation/SlideEquationSolver.vue'
 import SlideTheoremProof from '../presentation/SlideTheoremProof.vue'
+import SlideLinearFunction from '../presentation/SlideLinearFunction.vue'
+import SlideSignTable from '../presentation/SlideSignTable.vue'
+import SlideTriangleFigure from '../presentation/SlideTriangleFigure.vue'
+import SlideNumberLine from '../presentation/SlideNumberLine.vue'
+import SlideAngleFigure from '../presentation/SlideAngleFigure.vue'
+import SlideHistogram from '../presentation/SlideHistogram.vue'
+import SlideQuadraticFigure from '../presentation/SlideQuadraticFigure.vue'
+import SlideLinearSystem from '../presentation/SlideLinearSystem.vue'
 
 const layoutComponentMap = {
     'discipline': SlideDiscipline,
@@ -54,7 +62,15 @@ const layoutComponentMap = {
     'value-table': SlideValueTable,
     'properties': SlideProperties,
     'equation-solver': SlideEquationSolver,
-    'theorem-proof': SlideTheoremProof
+    'theorem-proof': SlideTheoremProof,
+    'triangle-figure': SlideTriangleFigure,
+    'number-line': SlideNumberLine,
+    'angle-figure': SlideAngleFigure,
+    'histogram': SlideHistogram,
+    'quadratic-figure': SlideQuadraticFigure,
+    'linear-system': SlideLinearSystem,
+    'linear-function': SlideLinearFunction,
+    'sign-table': SlideSignTable
 }
 
 import {
@@ -551,7 +567,6 @@ function resolveImageUrl(url) {
 <style scoped>
 .presentation-contents { position: absolute; top: 20px; left: 20px; z-index: 80; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 104px); background: var(--color-panel); color: var(--color-ink); padding: 4px 8px; border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); }
 .presentation-contents select { min-width: 0; max-width: 360px; padding: 4px; color: var(--color-ink); background: var(--color-panel); }
-@media (max-width: 600px) { .presentation-contents span { display: none; } .presentation-contents select { max-width: 220px; } }
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(30px); }
     to { opacity: 1; transform: translateY(0); }

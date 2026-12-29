@@ -1,5 +1,7 @@
 # Bordproef · Druk en volume
 
+> **Historische momentopname.** Dit verslag hoort bij ronde 3 van de bordproef. De actuele ontwerpafspraken en lessen staan in [DESIGN.md](../DESIGN.md) en [WISKUNDE-VERVOLG.md](../WISKUNDE-VERVOLG.md).
+
 De proef begint op `/stem/lessen/druk-en-volume/`.
 Vergelijk het overzicht en open **Wat weet je nog?** en **Beantwoord het
 exitticket**. Beoordeel op de klasbeamer of vanaf de achterste rij de gegeven

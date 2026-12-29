@@ -33,7 +33,7 @@ export const board = {
     },
   ],
   phases: [
-    { id: 'A', title: 'Instap', time: '5 min', cards: [
+    { id: 'A', title: 'Instap', time: '15 min', cards: [
       {
         id: 'voorspel', kind: 'recall', title: 'Voorspel de druk', thinkSeconds: 40,
         questions: [
@@ -64,18 +64,7 @@ export const board = {
         { layout: 'predict', title: 'De wet van Boyle', question: 'Wat gebeurt er met de absolute druk als het volume verdubbelt, bij dezelfde hoeveelheid gas en temperatuur?', revealText: 'De druk halveert. Voor een ideaal gas blijft het product p · V gelijk.' },
       ] },
     ] },
-    { id: 'B', title: 'Verwerken', time: '10 min', cards: [
-      {
-        id: 'schets', kind: 'paper', title: 'Teken de twee toestanden',
-        heading: 'Teken in je schrift twee even brede cilinders.', headingEmphasis: ['even brede cilinders'],
-        instructions: [
-          'Maak het tweede gasvak half zo hoog als het eerste.',
-          'Teken in beide gasvakken evenveel stippen.',
-          'Noteer wat gelijk blijft. Leg uit waar de druk hoger is en waarom.',
-        ],
-        instructionEmphasis: [['half zo hoog'], ['evenveel stippen'], ['wat gelijk blijft', 'druk hoger']],
-        extraInstructions: ['Teken nog een toestand met hetzelfde gasvolume maar een hogere temperatuur. Voorspel wat er met de druk gebeurt.'],
-      },
+    { id: 'B', title: 'Verwerken', time: '30 min', cards: [
       {
         id: 'lab', kind: 'lab', title: 'Onderzoek druk en volume',
         heading: 'Verander het volume van het gas.', headingEmphasis: ['volume'],
@@ -100,6 +89,17 @@ export const board = {
           yLabel: 'p (kPa)',
           tableValues: [30, 60, 90, 120],
         },
+      },
+      {
+        id: 'schets', kind: 'paper', title: 'Teken de twee toestanden',
+        heading: 'Teken in je schrift twee even brede cilinders.', headingEmphasis: ['even brede cilinders'],
+        instructions: [
+          'Maak het tweede gasvak half zo hoog als het eerste.',
+          'Teken in beide gasvakken evenveel stippen.',
+          'Noteer wat gelijk blijft. Leg uit waar de druk hoger is en waarom.',
+        ],
+        instructionEmphasis: [['half zo hoog'], ['evenveel stippen'], ['wat gelijk blijft', 'druk hoger']],
+        extraInstructions: ['Teken nog een toestand met hetzelfde gasvolume maar een hogere temperatuur. Voorspel wat er met de druk gebeurt.'],
       },
     ] },
     { id: 'C', title: 'Afsluiting', time: '5 min', cards: [

@@ -1,5 +1,7 @@
 # Lokale oplevering W2–W6
 
+> **Historische momentopname.** De aantallen tests, routes en layouts hieronder horen bij deze oplevering van toen. De actuele stand en leslijst staan in [WISKUNDE-VERVOLG.md](../WISKUNDE-VERVOLG.md) en in de code.
+
 De [derde bordproef](../bordproef/README.md) bundelt de nieuwste beelden van het lesbord en de klassikale activiteiten. De tabellen hieronder tonen de schermen op 390 en 1280 px breed. De vóór-beelden horen bij de [eerste ticketproef](../proef-w0-w1/README.md). Een streepje geeft aan dat die extra toestand alleen bij de oplevering is vastgelegd.
 
 ## W2 · Schriftopdracht, lab en terugblik
@@ -17,7 +19,7 @@ Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/abc/LabActivity.v
 
 ## Wiskunde · eerstegraadsfuncties
 
-De eerste openbare wiskundeles (`lessen/eerstegraadsfuncties/`, 3e jaar, gebaseerd op Nando 3 M12/M15) gebruikt de nieuwe labkaart **Ontdek wat a en b doen** in fase B. De instap en het exitticket tonen een vaste grafiek van een lineaire functie; de presentatie gebruikt naast titel, stappen en denkvraag ook de waardentabeldia. Het lab heeft schuifregelaars voor `a` en `b`, een live coördinatenstelsel, het voorschrift, het snijpunt met de y-as, de nulwaarde, de tekentabel en een waardentabel.
+De eerste openbare wiskundeles (`lessen/eerstegraadsfuncties/`, 3e jaar, gebaseerd op Nando 3 M12/M15) gebruikt de nieuwe labkaart **Ontdek wat a en b doen** in fase B. De instap en het exitticket tonen een vaste grafiek van een lineaire functie; de presentatie gebruikt naast titel, stappen en denkvraag ook de waardentabeldia. Het lab heeft schuifregelaars voor `a` en `b`, een live coördinatenstelsel dat het beschikbare vlak vult, het voorschrift in de grafiek, het snijpunt met de y-as, de nulwaarde, de tekentabel en een waardentabel. De kenmerken in het lab staan als losse schrijfregels op het papier, zonder kaders.
 
 | Scherm | Mobiel | Desktop |
 | --- | --- | --- |
@@ -27,9 +29,9 @@ De eerste openbare wiskundeles (`lessen/eerstegraadsfuncties/`, 3e jaar, gebasee
 
 ## W3 · Doelen, Toolbox en naamkiezer
 
-Doelen en Toolbox delen de stiftkop, het icoon en de onderstreepte sluitknop. Doelen vult het scherm met een smalle wazige rand rond het papier. De drie doelen passen samen in beeld. Leerlingen lezen bij de start wat ze zullen leren en kunnen achteraf in hun tekening, voorspelling en berekening aanwijzen wat al lukt. Focus start op de kop, Tab gaat naar **Sluit doelen** en Escape brengt de focus terug naar de oproepknop of de terugblikkaart.
+Doelen en Toolbox delen de stiftkop, het icoon en de onderstreepte sluitknop. Doelen vult het scherm met een smalle wazige rand rond het papier. De drie doelen passen samen in beeld. Leerlingen lezen bij de start wat ze zullen leren en kunnen achteraf in hun tekening, voorspelling en berekening aanwijzen wat al lukt. Focus start op de kop, Tab gaat naar **Sluiten** en Escape brengt de focus terug naar de oproepknop of de terugblikkaart.
 
-De Toolbox blijft compact en gecentreerd (maximaal circa 36rem). Drie uitklaprijen geven hulp bij de tekening, de grafiek in GeoGebra en de berekening. Bij het openen zijn de drie rijen dicht. Formules gebruiken MathML. Op een kort scherm kan de inhoud onder de vaste kop scrollen. Focus start op **Sluit toolbox** en keert na sluiten terug naar de Toolbox-knop. De naamkiezer blijft een afzonderlijke dialoog.
+De Toolbox blijft compact en gecentreerd (maximaal circa 36rem). Drie uitklaprijen geven hulp bij de tekening, de grafiek in GeoGebra en de berekening. Bij het openen zijn de drie rijen dicht. Formules gebruiken MathML. Op een kort scherm kan de inhoud onder de vaste kop scrollen. Focus start op **Sluiten** en keert na sluiten terug naar de Toolbox-knop. De naamkiezer blijft een afzonderlijke dialoog.
 
 Tab, Enter, N en Escape doorlopen de dialooglagen. Vanuit doelen opent N de naamkiezer; Escape daaruit keert terug naar de doelen-sluitknop, daarna naar de oorspronkelijke oproepknop of terugblikkaart. De suite controleert 320×410, 390×844, 1280×720 en 1920×1080, 200% page scale, leesmaten/contrast, GeoGebra, de correctie met MathML en de focusroutes. Ook de vergrendelde naamkiezer, een fout wachtwoord, opeenvolgende trekkingen en de lege Toolbox/namenlijst blijven gecontroleerd.
 

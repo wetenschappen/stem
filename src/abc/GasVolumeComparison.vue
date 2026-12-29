@@ -179,8 +179,4 @@ const afterParticles = [
   white-space: nowrap;
   border: 0;
 }
-@media (max-width: 760px) {
-  .volume-comparison { width: min(100%, 31rem); justify-self: center }
-  .volume-comparison__drawing { max-height: 230px }
-}
 </style>

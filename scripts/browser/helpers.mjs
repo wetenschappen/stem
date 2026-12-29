@@ -16,10 +16,14 @@ export function createBoardHelpers(ctx) {
   const listUrl = origin + listPath
   const resize = (width, height) => command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   const text = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).innerText`)
-  const hit = selector => action(`document.querySelector(${JSON.stringify(selector)}).click()`)
+  const hit = selector => action(`(() => {
+    const element = document.querySelector(${JSON.stringify(selector)})
+    if (!element) throw new Error('Element niet gevonden: ' + ${JSON.stringify(selector)})
+    element.click()
+  })()`)
   const key = value => action(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(value)}, bubbles: true }))`)
   async function reviewImages(name, fullPage = false, inspect = null) {
-    for (const [width, height] of [[320, 410], [390, 844], [1920, 1080], [1280, 720]]) {
+    for (const [width, height] of [[1920, 1080], [1280, 720]]) {
       await resize(width, height)
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
       if (inspect) await inspect(width, height)
@@ -29,16 +33,9 @@ export function createBoardHelpers(ctx) {
         return { width: pane.clientWidth, content: pane.scrollWidth, height: r.height }
       })()`)
       assert.ok(area.content <= area.width + 1 && area.height > 0, `${name} op ${width}px: ${JSON.stringify(area)}`)
-      if ([320, 390].includes(width)) {
-        const extent = await evaluate('({ client: document.documentElement.clientWidth, content: document.documentElement.scrollWidth })')
-        assert.ok(extent.content <= extent.client, `${name}-${width}: geen horizontale overloop: ${JSON.stringify(extent)}`)
-      }
-      if (width === 390) {
-        await command('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
-        assert.equal(await evaluate('visualViewport.scale'), 2)
-        await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
-      }
-      if ([390, 1280].includes(width) || (width === 1920 && /^W2-/.test(name))) {
+      const extent = await evaluate('({ client: document.documentElement.clientWidth, content: document.documentElement.scrollWidth })')
+      assert.ok(extent.content <= extent.client, `${name}-${width}: geen horizontale overloop: ${JSON.stringify(extent)}`)
+      if (width === 1280 || (width === 1920 && /^W2-/.test(name))) {
         await screenshot(`${name}-${width}`, fullPage)
       }
     }
@@ -86,10 +83,8 @@ export function createBoardHelpers(ctx) {
           emphasisColor: emphasis && getComputedStyle(emphasis).color,
           emphasisWeight: emphasis && Number(getComputedStyle(emphasis).fontWeight),
         },
-        composition: ${width} > 900
-          ? question.right <= diagram.left + 1
-            && Math.abs((question.top + question.height / 2) - (diagram.top + diagram.height / 2)) < 180
-          : diagram.top >= question.bottom - 1,
+        composition: question.right <= diagram.left + 1
+          && Math.abs((question.top + question.height / 2) - (diagram.top + diagram.height / 2)) < 180,
       }
     })()`)
     assert.ok(sizes.fits, `Ticketbediening bij ${width}px: ${JSON.stringify(sizes)}`)
@@ -141,12 +136,12 @@ export function createBoardHelpers(ctx) {
       && layout.answerText.length < 160,
     `${ticket}: antwoord en navigatie passen zonder scroll op ${width}×${height}: ${JSON.stringify(layout)}`)
   }
-  async function ticketImages(ticket, { requireTimedReveal = false } = {}) {
+  async function ticketImages(ticket, { expectTimerElapsed = false } = {}) {
     assert.equal(await evaluate('!!document.querySelector(".feedback-answer, .choice-correct")'), false)
     assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'false')
-    if (requireTimedReveal) {
+    if (expectTimerElapsed) {
       assert.equal(await text('.think-digits'), '0:00', `${ticket}: de volledige denktijd is verstreken`)
-      assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false, `${ticket}: pas na de denktijd kan het antwoord worden onthuld`)
+      assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false, `${ticket}: na de volledige denktijd blijft de antwoordknop beschikbaar`)
     }
     if (ticket === 'instap') assert.equal(await evaluate("document.querySelectorAll('.stepnav > button').length"), 1)
     assert.ok(await evaluate(`(() => {
@@ -157,16 +152,16 @@ export function createBoardHelpers(ctx) {
         && !!(context.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
     })()`), `${ticket}: de gefocuste hoofdvraag verwijst naar de zichtbare voorwaarde`)
     for (const [width, height] of [
-      [320, 410], [640, 360], [1152, 648], [1280, 600], [1366, 768],
-      [1440, 810], [1536, 864], [1920, 1080], [390, 844], [1280, 720],
+      [901, 600], [1024, 768], [1152, 648], [1280, 600], [1366, 768],
+      [1440, 810], [1536, 864], [1920, 1080], [1280, 720],
     ]) {
       await resize(width, height)
       await checkTicketLayout(width)
       assert.ok(await evaluate(`document.querySelector('.recall-situation').getBoundingClientRect().bottom
         <= document.querySelector('.ticket h1').getBoundingClientRect().top + 1`))
-      if ([390, 1280, 1920].includes(width) && height !== 600) await screenshot(`${ticket}-dicht-${width}`, true)
+      if ([1280, 1920].includes(width) && height !== 600) await screenshot(`${ticket}-dicht-${width}`, true)
       if (width === 1280 && height === 600) await screenshot(`${ticket}-kort-1280x600-dicht`, true)
-      await click('Toon antwoord')
+      await hit('.ticket-reveal')
       assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'true')
       if (width >= 1280) {
         assert.ok(await evaluate(`[...document.querySelectorAll('.feedback-answer, .choices li')].every(el => {
@@ -176,21 +171,9 @@ export function createBoardHelpers(ctx) {
       }
       await checkTicketLayout(width)
       if (width >= 1152) await checkOpenTicketViewport(ticket, width, height)
-      if ([390, 1280, 1920].includes(width) && height !== 600) await screenshot(`${ticket}-open-${width}`, true)
+      if ([1280, 1920].includes(width) && height !== 600) await screenshot(`${ticket}-open-${width}`, true)
       if (width === 1280 && height === 600) await screenshot(`${ticket}-kort-1280x600-open`, true)
-      if (width === 390) {
-        await command('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
-        assert.equal(await evaluate('visualViewport.scale'), 2)
-        await evaluate("document.querySelector('.feedback-answer').scrollIntoView()")
-        assert.ok(await evaluate(`(() => {
-          const answer = document.querySelector('.feedback-answer').getBoundingClientRect()
-          return answer.bottom > visualViewport.offsetTop &&
-            answer.top < visualViewport.offsetTop + visualViewport.height
-        })()`))
-        await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
-        await evaluate('window.scrollTo(0,0)')
-      }
-      await click('Verberg antwoord')
+      await hit('.ticket-reveal')
       assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'false')
       assert.equal(await evaluate('!!document.querySelector(".feedback-answer, .choice-correct")'), false)
     }
@@ -260,11 +243,8 @@ export function createBoardHelpers(ctx) {
       const fits = buttons.length === 4 && buttons.every(b =>
         b.width >= 44 && b.height >= 44 && b.left >= 0 && b.right <= document.documentElement.clientWidth)
       const byTab = phase.left > back.right && phase.top >= back.top && phase.bottom <= back.bottom
-      const bySubject = phase.top >= subject.bottom && phase.left === subject.left && phase.right <= back.left
       const singleRow = back.left >= subject.right && back.right <= tools.left
-        && (bySubject || (byTab && phase.right <= tools.left)) && header.height <= 62
-      const secondRow = byTab && back.top >= Math.max(subject.bottom, tools.bottom)
-        && tools.left >= subject.right && header.height <= 104
+        && byTab && phase.right <= tools.left && header.height <= 62
       const sameHeight = buttons.every(b => b.height === buttons[0].height)
       const backStyle = getComputedStyle(document.querySelector('.board-back'))
       const actionStyle = getComputedStyle(document.querySelector('.header-action'))
@@ -272,7 +252,7 @@ export function createBoardHelpers(ctx) {
         .every(prop => backStyle[prop] === actionStyle[prop])
       return fits && sameHeight && sameType && phase.right <= document.documentElement.clientWidth && phase.bottom <= header.bottom
         && back.top - header.top >= 6 && header.bottom - back.bottom >= 6
-        && (${width} > 480 ? singleRow : secondRow)
+        && singleRow
     })()`), `Vak, terugweg, fase en hulpmiddelen blijven leesbaar en gescheiden bij ${width} px`)
   }
   const enterPassword = password => action(`(() => {
@@ -306,7 +286,7 @@ export function createBoardHelpers(ctx) {
     })()`), `${label}: focus en scroll zijn terug op het ABC-overzicht zonder presentatiestatus`)
   }
   const navLayout = async label => {
-    for (const [width, height] of [[320, 410], [390, 844], [760, 768], [1280, 720]]) {
+    for (const [width, height] of [[901, 600], [1024, 768], [1280, 720], [1920, 1080]]) {
       await resize(width, height)
       assert.ok(await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), `${label} past bij ${width} px zonder horizontaal scrollen`)
       assert.ok(await evaluate(`(() => {
@@ -317,7 +297,7 @@ export function createBoardHelpers(ctx) {
         return tab.top - header.top >= 6 && header.bottom - tab.bottom >= 6
           && actions.every(r => r.height >= 44 && r.left >= 0 && r.right <= document.documentElement.clientWidth)
       })()`), `${label}: papiertab en bediening bij ${width} px`)
-      if ([390, 1280].includes(width)) await screenshot(`${label}-${width}`)
+      if (width === 1280) await screenshot(`${label}-${width}`)
     }
   }
   const sameModalPaper = selector => evaluate(`(() => {
@@ -463,27 +443,16 @@ export function createBoardHelpers(ctx) {
     assert.equal(metrics.scroll.overflowX, 'hidden')
     assert.equal(metrics.scroll.overflowY, 'auto')
     assert.ok(metrics.list.width <= metrics.list.maxWidth + 1, `Leesbreedte blijft maximaal 72ch: ${JSON.stringify(metrics.list)}`)
-    const rootAllowance = allowVerticalScroll ? Math.max(metrics.root.client, 320) : metrics.root.client
-    assert.ok(metrics.root.content <= rootAllowance, `Geen documentbrede horizontale overloop bij ${width}px: ${JSON.stringify(metrics.root)}`)
+    assert.ok(metrics.root.content <= metrics.root.client, `Geen documentbrede horizontale overloop bij ${width}px: ${JSON.stringify(metrics.root)}`)
     assert.equal(metrics.scroll.topOffset, 0, 'De meting begint bovenaan het eigen doelenleesvlak')
     if (allowVerticalScroll) {
-      assert.ok(metrics.scroll.contentHeight > metrics.scroll.height, `Bij sterke zoom blijft het eigen leesvlak scrollbaar: ${JSON.stringify(metrics.scroll)}`)
+      assert.ok(metrics.scroll.contentHeight > metrics.scroll.height, `Bij overflow blijft het eigen leesvlak scrollbaar: ${JSON.stringify(metrics.scroll)}`)
     } else {
       assert.ok(metrics.scroll.contentHeight <= metrics.scroll.height + 1,
         `Alle drie doelen staan tegelijk in beeld bij ${width}×${metrics.viewport.height}: ${JSON.stringify(metrics.scroll)}`)
     }
-    if (width <= 760 || metrics.viewport.height <= 440) {
-      assert.ok(metrics.goals.every(goal => goal.sentence.size >= 18 && goal.sentence.size <= 22
-        && goal.number.size >= 28 && goal.number.size <= 38),
-      `Doelzinnen en stiftcijfers blijven mobiel compact maar groot: ${JSON.stringify(metrics.goals)}`)
-    } else if (metrics.viewport.height <= 520) {
-      assert.ok(metrics.goals.every(goal => goal.sentence.size >= 22 && goal.sentence.size <= 26
-        && goal.number.size >= 32 && goal.number.size <= 40),
-      `Korte of middelbrede doelen blijven iets compacter zonder scroll: ${JSON.stringify(metrics.goals)}`)
-    } else {
-      assert.ok(metrics.goals.every(goal => goal.sentence.size >= 32 && goal.sentence.size <= 42),
-        `Projectiedoelen blijven 32–42 px: ${JSON.stringify(metrics.goals)}`)
-    }
+    assert.ok(metrics.goals.every(goal => goal.sentence.size >= 32 && goal.sentence.size <= 42),
+      `Projectiedoelen blijven 32–42 px: ${JSON.stringify(metrics.goals)}`)
     if (allowVerticalScroll) {
       const reachable = await evaluate(`(() => {
         const scroll = document.querySelector('.board-goals-scroll')
@@ -508,7 +477,7 @@ export function createBoardHelpers(ctx) {
       })()`)
       assert.ok(reachable.firstReachable && reachable.lastReachable && reachable.scrolled
         && reachable.headerFixed && reachable.closeFixed && reachable.closeVisible && reachable.headerVisible,
-      `Bij sterke zoom blijven begin, laatste doelzin en sluitknop bereikbaar: ${JSON.stringify(reachable)}`)
+      `Bij overflow blijven begin, laatste doelzin en sluitknop bereikbaar: ${JSON.stringify(reachable)}`)
       await evaluate('document.querySelector(".board-goals-scroll").scrollTop = 0')
     }
   }

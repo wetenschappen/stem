@@ -54,7 +54,6 @@ function isHighlighted(row, index) {
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 .value-table {
   width: 100%;
@@ -89,12 +88,6 @@ function isHighlighted(row, index) {
   font-weight: 800;
   box-shadow: inset 0 0 0 3px var(--color-digital);
 }
-@media (max-width: 480px) {
-  .value-table th,
-  .value-table td {
-    padding: .3em .45em;
-  }
-}
 @media (max-height: 560px) {
   .value-table {
     font-size: clamp(14px, 2.4vw, 20px);
@@ -107,16 +100,6 @@ function isHighlighted(row, index) {
   .value-table td {
     padding: .18em .35em;
     border-width: 1px;
-  }
-}
-@media (max-width: 380px) and (max-height: 460px) {
-  .value-table,
-  .value-table caption {
-    font-size: 14px;
-  }
-  .value-table th,
-  .value-table td {
-    padding: .16em .26em;
   }
 }
 </style>

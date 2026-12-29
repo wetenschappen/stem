@@ -10,6 +10,26 @@ test('Alle geregistreerde lessen en de lokale oefenles zijn geldig en onafhankel
   await validateLessons([...lessons, secondLesson])
 })
 
+test('Een wiskundeles kan de instap, leskaarten of doelen niet inkorten', async () => {
+  const entry = lessons.find(lesson => lesson.id === 'eerstegraadsfuncties')
+  const { board } = await entry.load()
+  for (const [change, diagnosis] of [
+    [board => {
+      const recall = board.phases[0].cards[0]
+      const { prompt, answer } = recall.questions[0]
+      Object.assign(recall, { prompt, answer, thinkSeconds: 30 })
+      delete recall.questions
+    }, /questions.*twee open vragen/],
+    [board => { board.phases[1].cards.reverse() }, /fase B\.cards.*lab, paper/],
+    [board => { board.phases[2].cards.shift() }, /fase C\.cards.*exit, reflection/],
+    [board => { board.objectives.pop() }, /objectives.*drie doelen/],
+  ]) {
+    const data = { board: structuredClone(board) }
+    change(data.board)
+    await assert.rejects(validateLessons([{ ...entry, load: async () => data }]), diagnosis)
+  }
+})
+
 test('Een les zonder leerlingingang heeft geen leerlingdata of opslagsleutel nodig', async () => {
   const { board } = structuredClone(await secondLesson.load())
   board.phases[1].cards = board.phases[1].cards.filter(card => card.kind !== 'guided')

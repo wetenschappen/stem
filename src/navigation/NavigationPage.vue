@@ -1,6 +1,7 @@
 <script setup>
 import { PhArrowLeft, PhArrowRight, PhBookOpen, PhChalkboard, PhMathOperations, PhPlanet, PhUsersThree } from '@phosphor-icons/vue'
 import { classes, subjects, lessonsFor, readSelection } from '../data/catalog.js'
+import { leerplandoelById } from '../data/leerplandoelen.js'
 
 const props = defineProps({ showLessons: Boolean })
 const base = import.meta.env.BASE_URL
@@ -16,6 +17,7 @@ const fields = [
   { name: 'vak', label: 'Vak', choices: subjects, selected: subject, icon: PhBookOpen },
 ]
 const subjectIcons = { fysica: PhPlanet, wiskunde: PhMathOperations }
+const lpdOf = lesson => lesson.lpd ? leerplandoelById(lesson.lpd) : null
 </script>
 
 <template>
@@ -59,7 +61,7 @@ const subjectIcons = { fysica: PhPlanet, wiskunde: PhMathOperations }
           <li v-for="lesson in available" :key="lesson.id">
             <a class="navigation-card lesson-card paper-card" :href="base + lesson.path">
               <component :is="subjectIcons[lesson.subjectId] ?? PhChalkboard" class="navigation-card-icon" aria-hidden="true" />
-              <span class="lesson-copy"><strong>{{ lesson.title }}</strong><span>{{ lesson.label }}</span></span>
+              <span class="lesson-copy"><strong>{{ lesson.title }}</strong><span>{{ lesson.label }}</span><span v-if="lpdOf(lesson)" class="lesson-lpd">{{ lpdOf(lesson).code }} · {{ lpdOf(lesson).audience }}</span></span>
               <PhArrowRight class="lesson-arrow" aria-hidden="true" />
             </a>
           </li>

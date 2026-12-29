@@ -161,14 +161,14 @@ export async function run() {
       return line.content !== 'none' && parseFloat(line.height) >= 3
     })()`), 'Het krijtstreepje blijft bij de sluitknop')
     await press('Tab', 9)
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit doelen', 'Tab gaat van de kop naar Sluit doelen')
+    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluiten', 'Tab gaat van de kop naar Sluiten')
     assert.ok(await evaluate(`document.activeElement.matches('.board-dialog-close:focus-visible')
-      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'Sluit doelen heeft zichtbare toetsenbordfocus')
+      && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 3`), 'Sluiten heeft zichtbare toetsenbordfocus')
     await press('n', 78)
     await waitFor(pickerOpen, 'naamkiezer boven de doelen openen')
     assert.equal(await evaluate('document.activeElement.id'), 'picker-pass')
     await press('Escape', 27)
-    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit doelen', 'Escape van de naamkiezer herstelt de doelenfocus')
+    assert.equal(await evaluate('document.activeElement.innerText'), 'Sluiten', 'Escape van de naamkiezer herstelt de doelenfocus')
     assert.equal(await evaluate('document.querySelector(".board-goals-dialog").classList.contains("lesson-paper")'), false)
     assert.ok(await sameModalPaper('.board-goals-sheet'), 'De binnenste sheet draagt hetzelfde papier als het ABC-bord')
     assert.ok(await hasBlurredBackdrop('.board-goals-dialog:modal'), 'De doelen behouden de donkere backdrop met blur(14px)')
@@ -196,30 +196,38 @@ export async function run() {
     assert.equal(await text('.goal-condition'), 'De hoeveelheid gas en de temperatuur blijven gelijk.')
     assert.equal(await evaluate('document.querySelectorAll(".goal-card h3, .goal-card .goal-description, .goal-card .goal-evidence").length'), 0)
     assert.doesNotMatch(goals.join(' '), /verdubbelt|halveert|180\s*kPa|90\s*mL|120\s*kPa|p₂\s*=/i)
-    for (const [width, height] of [[390, 500], [568, 320], [640, 360], [812, 400], [960, 540], [1280, 640], [1366, 620], [1440, 480], [1600, 700]]) {
+    for (const [width, height] of [[901, 600], [1024, 768], [1280, 640], [1366, 620], [1600, 700]]) {
       await resize(width, height)
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
       await checkGoalsLayout(width)
     }
-    await resize(160, 205)
-    await checkGoalsLayout(160, { allowVerticalScroll: true })
+    await resize(901, 600)
+    await evaluate(`(() => {
+      const scroll = document.querySelector('.board-goals-scroll')
+      const spacer = document.createElement('div')
+      spacer.id = 'goals-scroll-test-spacer'
+      spacer.style.height = '700px'
+      scroll.prepend(spacer)
+      scroll.scrollTop = 0
+    })()`)
+    await checkGoalsLayout(901, { allowVerticalScroll: true })
+    await evaluate("document.getElementById('goals-scroll-test-spacer')?.remove(); document.querySelector('.board-goals-scroll').scrollTop = 0")
     await evaluate("document.querySelector('.board-dialog-close').focus()")
     assert.ok(await evaluate(`(() => {
       const close = document.querySelector('.board-dialog-close').getBoundingClientRect()
       return document.activeElement.matches('.board-dialog-close')
         && close.left >= 0 && close.right <= innerWidth && close.top >= 0 && close.bottom <= innerHeight
-    })()`), 'De sluitknop blijft bereikbaar bij sterke zoom en reflow')
-    await resize(320, 410)
+    })()`), 'De sluitknop blijft bereikbaar bovenaan het doelenvenster')
+    await resize(1024, 768)
     await command('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
     assert.equal(await evaluate('visualViewport.scale'), 2)
     await evaluate("document.querySelector('.board-dialog-close').focus()")
     assert.ok(await evaluate(`(() => {
       const close = document.querySelector('.board-dialog-close').getBoundingClientRect()
-      const view = visualViewport
       return document.activeElement.matches('.board-dialog-close')
-        && close.right > view.offsetLeft && close.left < view.offsetLeft + view.width
-        && close.bottom > view.offsetTop && close.top < view.offsetTop + view.height
-    })()`), 'Sluit doelen blijft bij 200% zoom bereikbaar in de zichtbare kop')
+        && close.height >= 54 && close.left >= 0 && close.right <= innerWidth
+        && close.top >= 0 && close.bottom <= innerHeight
+    })()`), 'Sluiten blijft bij 200% zoom bereikbaar in de vaste kop')
     await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
     await evaluate('document.querySelector(".board-goals-scroll").scrollTop = 0')
     await press('Escape', 27)
@@ -229,7 +237,7 @@ export async function run() {
     await press('Enter', 13)
     await waitFor(() => evaluate('document.activeElement.id === "goals-title"'), 'focus op de kop vanuit Terugblik')
     assert.equal(await text('#goals-title'), 'Doelen bereikt?')
-    await checkGoalsLayout(320)
+    await checkGoalsLayout(1024)
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
       .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`), goals)
     assert.ok(await evaluate('!!document.querySelector(".agenda")'))
@@ -237,14 +245,14 @@ export async function run() {
     assert.equal(await evaluate('document.activeElement.id'), 'abc-card-terugblik')
     await click('Doelen')
     assert.equal(await text('#goals-title'), 'Onze lesdoelen', 'De kopbalk houdt zijn eigen doelentitel na C2')
-    await click('Sluit doelen')
+    await click('Sluiten')
 
     // Toolbox: alleen direct bruikbare leslinks, geen uitklapbediening of leerlingstappen.
     async function checkToolboxForCurrentLesson(label) {
       await evaluate("[...document.querySelectorAll('.board-tools button')].find(button => button.innerText === 'Toolbox').focus()")
       await press('Enter', 13)
       await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), `${label}: Toolbox openen`)
-      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox', 'Toolbox opent met focus op de sluitknop')
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluiten', 'Toolbox opent met focus op de sluitknop')
       assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog .board-dialog-head .marker-rule").length'), 0,
         'De Toolboxkop heeft geen decoratief krijtstreepje')
       assert.ok(await evaluate(`(() => {
@@ -261,33 +269,39 @@ export async function run() {
           && Math.abs((rect.left + rect.right) / 2 - innerWidth / 2) <= 16
       })()`), 'Toolbox blijft gecentreerd op papier')
       await reviewImages(`W3-toolbox-${label}`, false, checkToolboxLayout)
-      for (const [width, height] of [[320, 410], [640, 360]]) {
+      for (const [width, height] of [[901, 600], [1024, 768]]) {
         await resize(width, height)
         await checkToolboxLayout(width)
         await screenshot(`W3-toolbox-${label}-${width}x${height}`)
       }
-      await resize(320, 410)
+      await resize(901, 600)
       const scrollReachable = await evaluate(`(() => {
         const pane = document.querySelector('.toolbox-scroll')
         const header = document.querySelector('.toolbox-dialog .board-dialog-head')
         const close = document.querySelector('.toolbox-dialog .board-dialog-close')
         const lastLink = document.querySelector('.tool-item:last-child .tool-link')
+        const spacer = document.createElement('div')
+        spacer.id = 'toolbox-scroll-test-spacer'
+        spacer.style.height = '700px'
+        pane.prepend(spacer)
         const before = header.getBoundingClientRect()
         pane.scrollTop = pane.scrollHeight
         const after = header.getBoundingClientRect()
         const closeRect = close.getBoundingClientRect()
         const paneRect = pane.getBoundingClientRect()
         const lastRect = lastLink.getBoundingClientRect()
-        return {
-          scrolled: pane.scrollTop > 0 || pane.scrollHeight <= pane.clientHeight,
+        const result = {
+          scrolled: pane.scrollTop > 0,
           headerFixed: Math.abs(before.top - after.top) < 1 && Math.abs(before.bottom - after.bottom) < 1,
           closeVisible: closeRect.top >= 0 && closeRect.bottom <= innerHeight,
           lastLinkReachable: lastRect.bottom > paneRect.top && lastRect.top < paneRect.bottom,
         }
+        spacer.remove()
+        pane.scrollTop = 0
+        return result
       })()`)
       assert.ok(scrollReachable.scrolled && scrollReachable.headerFixed && scrollReachable.closeVisible && scrollReachable.lastLinkReachable,
-        `Op 320×410 blijven de kop en laatste link bereikbaar in de interne scroll: ${JSON.stringify(scrollReachable)}`)
-      await evaluate('document.querySelector(".toolbox-scroll").scrollTop = 0')
+        `Op 901×600 blijven de kop en laatste link bereikbaar in de interne scroll: ${JSON.stringify(scrollReachable)}`)
       await checkContrast('.tool-link-label', '.toolbox-dialog', 'Directe hulpmiddellink op papier')
       await checkContrast('.toolbox-dialog .board-dialog-close', '.toolbox-dialog', 'Toolbox-sluitknop op papier')
       await press('Tab', 9)
@@ -310,18 +324,17 @@ export async function run() {
       assert.ok(await evaluate('!!document.querySelector(".agenda, .activity-sheet")'), 'Na sluiten blijft de les zichtbaar')
       await click('Toolbox')
       await waitFor(() => evaluate('!!document.querySelector(".toolbox-dialog:modal")'), 'Toolbox opnieuw openen')
-      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluit toolbox')
-      await resize(320, 410)
+      assert.equal(await evaluate('document.activeElement.innerText'), 'Sluiten')
+      await resize(1024, 768)
       await command('Emulation.setPageScaleFactor', { pageScaleFactor: 2 })
       assert.equal(await evaluate('visualViewport.scale'), 2)
       assert.ok(await evaluate(`(() => {
         const close = document.querySelector('.toolbox-dialog .board-dialog-close').getBoundingClientRect()
-        const view = visualViewport
-        return close.height >= 54 && close.right > view.offsetLeft && close.left < view.offsetLeft + view.width
-          && close.bottom > view.offsetTop && close.top < view.offsetTop + view.height
+        return close.height >= 54 && close.left >= 0 && close.right <= innerWidth
+          && close.top >= 0 && close.bottom <= innerHeight
       })()`), 'De sluitknop blijft op 200% vergroting bereikbaar')
       await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
-      await click('Sluit toolbox')
+      await click('Sluiten')
       assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Sluiten herstelt focus naar de oproepknop')
     }
 
@@ -352,15 +365,15 @@ export async function run() {
     await press('Enter', 13)
     await waitFor(() => evaluate('!!document.querySelector(".board-goals-dialog:modal .goal-card")'), 'wiskundedoelen')
     await checkGoalColors()
-    for (const [width, height] of [[320, 410], [640, 360], [761, 441], [900, 500], [1280, 720], [1920, 1080]]) {
+    for (const [width, height] of [[901, 600], [1024, 768], [1280, 720], [1920, 1080]]) {
       await checkMathGoalsLayout(width, height)
       await ctx.screenshot(`W3-wiskundedoelen-${width}`)
     }
-    await click('Sluit doelen')
+    await click('Sluiten')
     assert.equal(await evaluate('document.activeElement.innerText'), 'Doelen', 'Wiskundedoelen sluiten en focus keert terug')
     await click('Doelen bereikt?')
-    for (const [width, height] of [[320, 410], [640, 360]]) await checkMathGoalsLayout(width, height)
-    await click('Sluit doelen')
+    for (const [width, height] of [[901, 600], [1024, 768]]) await checkMathGoalsLayout(width, height)
+    await click('Sluiten')
     assert.deepEqual(exceptions, [])
   })
 
@@ -375,7 +388,7 @@ export async function run() {
     assert.equal(await evaluate('document.querySelectorAll(".toolbox-dialog details, .toolbox-dialog summary, .tool-link").length'), 0)
     assert.equal(await evaluate('document.querySelector(".toolbox-scroll").innerText.trim()'), '')
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".toolbox-scroll")).backgroundColor'), 'rgba(0, 0, 0, 0)')
-    await click('Sluit toolbox')
+    await click('Sluiten')
     assert.deepEqual(exceptions, [])
   }, { dev: true })
 }

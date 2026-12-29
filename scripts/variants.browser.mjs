@@ -14,7 +14,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   const resize = (width, height) => command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   const reducedMotion = { name: 'prefers-reduced-motion', value: 'reduce' }
   await command('Emulation.setEmulatedMedia', { features: [reducedMotion] })
-  await resize(320, 410)
+  await resize(1280, 720)
   await view('dialoog', 'button')
   await evaluate("document.querySelector('#typveld').focus()")
   await key('n')
@@ -64,11 +64,11 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
     const layout = document.querySelector('.ticket-layout')
     return layout.querySelector('.ticket-copy').getBoundingClientRect().width > layout.clientWidth * .6
   })()`), 'Een opdracht zonder illustratie houdt geen lege halve kolom vrij')
-  await click('Toon antwoord')
+  await hit('.ticket-reveal')
   assert.ok(await text('.feedback-answer'))
   await hit('.board-back')
   await openCard('recall')
-  await click('Start denktijd')
+  await hit('.think-digits')
   await waitFor(async () => await text('.think-digits') !== '0:30', 'denktijd loopt in de testles')
   await click('Presentatie')
   await waitFor(() => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"'), 'tuchtslide vanuit de instap')
@@ -79,7 +79,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await openCard('guided')
   assert.equal(await evaluate(`document.querySelector('.guided-launch a').href`), origin + secondLesson.guidedPath)
 
-  await resize(320, 410)
+  await resize(901, 600)
   await view('pad', '.guided-shell')
   await click('Start het leerpad')
   const answerWrong = async () => {

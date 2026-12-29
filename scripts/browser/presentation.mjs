@@ -29,7 +29,7 @@ export async function run() {
         && !document.querySelector('.abc-focus')
     `), label)
 
-    await command('Emulation.clearDeviceMetricsOverride')
+    await resize(1280, 720)
     await open('lessen/druk-en-volume/')
     await at(boardUrl, '.agenda h1')
     await command('Page.bringToFront')
@@ -174,7 +174,7 @@ export async function run() {
         && [...slide.querySelectorAll('.discipline-column li')].every(item =>
           item.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight)))
     })()`), 'Vier grote iconen op dezelfde hoogte, met één regel per afspraak')
-    for (const [width, height] of [[1920, 1080], [1280, 720], [640, 360], [320, 410]]) {
+    for (const [width, height] of [[1920, 1080], [1280, 720], [1024, 768], [901, 600]]) {
       await resize(width, height)
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
       assert.ok(await evaluate(`(() => {

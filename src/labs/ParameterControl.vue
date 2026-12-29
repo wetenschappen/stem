@@ -11,6 +11,7 @@ const props = defineProps({
   max: { type: Number, required: true },
   step: { type: Number, default: 1 },
   unit: { type: String, default: '' },
+  showReadout: { type: Boolean, default: true },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -51,7 +52,7 @@ function onInput(event) {
 
 <template>
   <div class="parameter-control" :data-parameter="symbol">
-    <div class="parameter-control__readout">
+    <div v-if="showReadout" class="parameter-control__readout">
       <span class="parameter-control__value">{{ valueText }}</span>
       <span class="parameter-control__name">{{ name }}</span>
     </div>
@@ -119,7 +120,6 @@ function onInput(event) {
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .parameter-control__button:disabled {
   color: var(--color-ink-soft);
@@ -138,13 +138,12 @@ function onInput(event) {
   margin: 0;
   accent-color: var(--color-digital);
   cursor: pointer;
-  touch-action: manipulation;
 }
 .parameter-control__range:focus-visible {
   outline: 3px solid var(--color-digital);
   outline-offset: 3px;
 }
-@media (max-height: 560px), (max-width: 480px) {
+@media (max-height: 560px) {
   .parameter-control { gap: 2px; }
   .parameter-control__readout { gap: 0 8px; }
   .parameter-control__value {
@@ -164,30 +163,5 @@ function onInput(event) {
     font-size: 24px;
   }
   .parameter-control__range { height: 44px; min-width: 0; }
-}
-@media (max-width: 480px) and (min-height: 561px) {
-  .parameter-control__value { font-size: 22px; }
-}
-/* Uiterst smalle en korte telefoon: houd de symbolen zichtbaar en de namen
-   beschikbaar voor schermlezers; de formule en de knoppen dragen de betekenis. */
-@media (max-width: 360px) and (max-height: 460px) {
-  .parameter-control { gap: 1px; }
-  .parameter-control__value {
-    font-size: 17px;
-    line-height: 1;
-  }
-  .parameter-control__controls { gap: 2px; }
-  .parameter-control__name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
 }
 </style>

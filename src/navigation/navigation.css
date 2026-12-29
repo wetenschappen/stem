@@ -116,10 +116,5 @@ a.navigation-tab:focus-visible { outline: 3px solid var(--chalkboard); outline-o
 .lesson-card { max-width: 31rem; min-height: 92px }
 .lesson-copy { display: grid; flex: 1; min-width: 0; gap: 4px }
 .lesson-copy span { color: var(--color-ink-soft); font-size: 16px }
+.lesson-copy .lesson-lpd { font-size: 14px; font-weight: 600; }
 .lesson-card > .lesson-arrow { width: 22px; height: 22px; flex: none; color: var(--abc-marker) }
-@media (max-width: 640px) {
-  .navigation-toolbar-inner { min-height: 60px }
-  .navigation-brand svg { width: 30px; height: 30px }
-  .navigation-tab { padding-inline: 10px; font-size: 14px }
-  .choice-fields { grid-template-columns: minmax(0, 1fr) }
-}

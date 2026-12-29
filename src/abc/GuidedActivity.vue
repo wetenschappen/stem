@@ -104,15 +104,4 @@ async function copyPath() {
   user-select: text;
 }
 .activity-sheet.activity-guided .guided-launch [role='status']:not(:empty) { margin-block-start: 8px; font-weight: 700 }
-@media (max-width: 900px) {
-  .activity-sheet.activity-guided .guided-layout { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3dvh, 32px) }
-  .activity-sheet.activity-guided .guided-launch {
-    padding: clamp(18px, 3vw, 28px) 0 0;
-    border-inline-start: 0;
-    border-block-start: 4px solid var(--color-digital);
-  }
-}
-@media (max-width: 480px) {
-  .activity-sheet.activity-guided .guided-launch .btn { width: 100% }
-}
 </style>

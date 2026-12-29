@@ -1,11 +1,20 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
-import { PhCheck, PhX } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowRight, PhCheck, PhX } from '@phosphor-icons/vue'
 import MathText from '../guided/MathText.vue'
 import { useThinkTimer } from '../composables/useThinkTimer.js'
 import ActivityText from './ActivityText.vue'
 import GasVolumeComparison from './GasVolumeComparison.vue'
 import FunctionFigure from '../labs/FunctionFigure.vue'
+import DotPlot from '../labs/DotPlot.vue'
+import TriangleFigure from '../labs/TriangleFigure.vue'
+import EquationFigure from '../labs/EquationFigure.vue'
+import NumberLineFigure from '../labs/NumberLineFigure.vue'
+import QuadraticFigure from '../labs/QuadraticFigure.vue'
+import LinearSystemFigure from '../labs/LinearSystemFigure.vue'
+import ArithmeticFigure from '../labs/ArithmeticFigure.vue'
+import AngleFigure from '../labs/AngleFigure.vue'
+import HistogramFigure from '../labs/HistogramFigure.vue'
 
 const props = defineProps({
   card: { type: Object, required: true },
@@ -15,10 +24,10 @@ const props = defineProps({
 const emit = defineEmits(['update:revealed'])
 
 const heading = ref(null)
-const timerToggle = ref(null)
-const answerRegion = ref(null)
 const questionIndex = ref(0)
 const selectedOption = ref(null)
+const revealedQuestions = ref(new Set())
+const skippedQuestions = ref(new Set())
 const isRecall = computed(() => props.card.kind === 'recall')
 const isExit = computed(() => props.card.kind === 'exit')
 const questions = computed(() => isRecall.value && Array.isArray(props.card.questions) ? props.card.questions : null)
@@ -28,18 +37,37 @@ const currentQuestion = computed(() => {
   if (!questions.value?.length) return props.card
   return questions.value[Math.min(questionIndex.value, questions.value.length - 1)]
 })
+const questionKey = computed(() => currentQuestion.value.id ?? questionIndex.value)
+const currentQuestionRevealed = computed(() => hasQuestionSequence.value
+  ? revealedQuestions.value.has(questionKey.value)
+  : props.revealed)
 const visualization = computed(() => currentQuestion.value.visualization)
 const duration = computed(() => props.card?.thinkSeconds ?? 40)
 const {
   secondsLeft, running, started: timerStarted, status: timerStatus, clock, progress,
-  toggle: toggleThinkTimer, reset: clearTimer,
+  toggle: toggleThinkTimer, reset: clearTimer, complete: completeThinkTimer, skip: skipThinkTimer,
 } = useThinkTimer(duration)
 const isGasVolume = computed(() => visualization.value?.type === 'gas-volume')
 const isLinearFunction = computed(() => visualization.value?.type === 'linear-function')
-const hasVisualization = computed(() => isGasVolume.value || isLinearFunction.value)
-const canRevealAnswer = computed(() => !hasQuestionSequence.value || secondsLeft.value === 0)
+const isDotPlot = computed(() => visualization.value?.type === 'dot-plot')
+const isTriangle = computed(() => visualization.value?.type === 'triangle-figure')
+const isEquation = computed(() => visualization.value?.type === 'equation-figure')
+const isNumberLine = computed(() => visualization.value?.type === 'number-line')
+const isQuadratic = computed(() => visualization.value?.type === 'quadratic-function')
+const isLinearSystem = computed(() => visualization.value?.type === 'linear-system')
+const isArithmetic = computed(() => visualization.value?.type === 'arithmetic')
+const isAngle = computed(() => visualization.value?.type === 'angle-figure')
+const isHistogram = computed(() => visualization.value?.type === 'histogram')
+const hasVisualization = computed(() => isGasVolume.value || isLinearFunction.value || isDotPlot.value || isTriangle.value || isEquation.value || isNumberLine.value || isQuadratic.value || isLinearSystem.value || isArithmetic.value || isAngle.value || isHistogram.value)
+const compactFigures = new Set(['dot-plot', 'triangle-figure', 'equation-figure', 'number-line', 'quadratic-function', 'linear-system', 'arithmetic', 'angle-figure', 'histogram'])
+const isCompactTicket = computed(() => compactFigures.has(visualization.value?.type)
+  || questions.value?.some(question => compactFigures.has(question.visualization?.type)))
+const timerActionLabel = computed(() => secondsLeft.value === 0
+  ? timerStatus.value
+  : running.value ? 'Pauzeer denktijd' : timerStarted.value ? 'Hervat denktijd' : 'Start denktijd')
 const hasNextQuestion = computed(() => hasQuestionSequence.value && questionIndex.value < questionCount.value - 1)
-const canAdvanceQuestion = computed(() => hasNextQuestion.value && canRevealAnswer.value && props.revealed)
+const hasPreviousQuestion = computed(() => hasQuestionSequence.value && questionIndex.value > 0)
+const canAdvanceQuestion = computed(() => hasNextQuestion.value && currentQuestionRevealed.value)
 const hasSelection = computed(() => selectedOption.value !== null)
 const choiceFeedback = computed(() => {
   if (!hasSelection.value) return ''
@@ -50,95 +78,113 @@ const choiceFeedback = computed(() => {
 
 function resetTimer() {
   clearTimer()
-  if (hasQuestionSequence.value && props.revealed) emit('update:revealed', false)
+  if (!hasQuestionSequence.value) {
+    if (props.revealed) emit('update:revealed', false)
+    return
+  }
+  const key = questionKey.value
+  revealedQuestions.value.delete(key)
+  skippedQuestions.value.delete(key)
+  if (props.revealed) emit('update:revealed', false)
 }
 function toggleTimer() {
-  if (hasQuestionSequence.value && secondsLeft.value === 0 && props.revealed) emit('update:revealed', false)
+  if (secondsLeft.value === 0) return
   toggleThinkTimer()
 }
-async function toggleReveal() {
-  if (props.revealed) {
+function toggleReveal() {
+  const key = questionKey.value
+  if (currentQuestionRevealed.value) {
+    if (hasQuestionSequence.value) revealedQuestions.value.delete(key)
     emit('update:revealed', false)
     return
   }
-  if (!canRevealAnswer.value) return
+  if (secondsLeft.value > 0) {
+    skipThinkTimer()
+    if (hasQuestionSequence.value) skippedQuestions.value.add(key)
+  }
+  if (hasQuestionSequence.value) revealedQuestions.value.add(key)
 
   emit('update:revealed', true)
-  await nextTick()
-
-  const answer = answerRegion.value?.querySelector('.feedback-answer')
-  if (!answer || window.innerWidth > 900) return
-
-  const toolbarBottom = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0
-  const visibleTop = Math.max(8, toolbarBottom + 8)
-  const visibleBottom = window.innerHeight - 8
-  const answerBounds = answer.getBoundingClientRect()
-  const availableHeight = visibleBottom - visibleTop
-  let contentTop = answerBounds.top
-  let contentBottom = answerBounds.bottom
-  const revealButton = answerRegion.value?.parentElement?.querySelector('.ticket-reveal')
-  const revealBounds = revealButton?.getBoundingClientRect()
-  if (revealBounds) {
-    const combinedTop = Math.min(contentTop, revealBounds.top)
-    const combinedBottom = Math.max(contentBottom, revealBounds.bottom)
-    if (combinedBottom - combinedTop <= availableHeight) {
-      contentTop = combinedTop
-      contentBottom = combinedBottom
-    }
-  }
-
-  let scrollDelta = 0
-  if (answerBounds.height > availableHeight || contentTop < visibleTop) {
-    scrollDelta = contentTop - visibleTop
-  } else if (contentBottom > visibleBottom) {
-    scrollDelta = contentBottom - visibleBottom
-  }
-  if (!scrollDelta) return
-
-  const focusBoard = answer.closest('.abc-focus')
-  if (focusBoard) focusBoard.scrollTop += scrollDelta
-  else window.scrollBy(0, scrollDelta)
 }
-function resetAndFocus() {
-  resetTimer()
-  timerToggle.value?.focus()
-}
-async function nextQuestion() {
-  if (!canAdvanceQuestion.value) return
-  questionIndex.value += 1
-  resetTimer()
+async function showQuestion(index) {
+  questionIndex.value = index
+  clearTimer()
+  const key = questionKey.value
+  const wasRevealed = revealedQuestions.value.has(key)
+  if (wasRevealed) {
+    if (skippedQuestions.value.has(key)) skipThinkTimer()
+    else completeThinkTimer()
+  }
+  emit('update:revealed', wasRevealed)
   await nextTick()
   heading.value?.focus({ preventScroll: true })
   heading.value?.closest('main')?.scrollTo(0, 0)
   window.scrollTo(0, 0)
+}
+async function nextQuestion() {
+  if (!canAdvanceQuestion.value) return
+  await showQuestion(questionIndex.value + 1)
+}
+async function previousQuestion() {
+  if (!hasPreviousQuestion.value) return
+  await showQuestion(questionIndex.value - 1)
 }
 
 defineExpose({ heading, resetTimer })
 </script>
 
 <template>
-  <div class="ticket-layout" :class="{ 'ticket-layout--exit': isExit, 'ticket-layout--solo': !hasVisualization }">
+  <div class="ticket-layout" :class="{ 'ticket-layout--exit': isExit, 'ticket-layout--solo': !hasVisualization, 'ticket-layout--compact': isCompactTicket }">
     <div class="activity-copy ticket-copy">
       <p v-if="isRecall && currentQuestion.situation" id="ticket-situation" class="recall-situation"><ActivityText :text="currentQuestion.situation" :emphasis="currentQuestion.situationEmphasis ?? []" tone="ink" /></p>
       <p v-if="hasQuestionSequence" class="ticket-sequence" aria-live="polite" aria-atomic="true">Vraag {{ questionIndex + 1 }} van {{ questionCount }}</p>
-      <h1 ref="heading" tabindex="-1" class="ticket-question" :aria-describedby="currentQuestion.situation ? 'ticket-situation' : undefined">
-        <component :is="icon" class="activity-icon ticket-question-icon" aria-hidden="true" focusable="false" />
-        <span><ActivityText :text="currentQuestion.prompt" :emphasis="currentQuestion.promptEmphasis ?? []" tone="ink" /></span>
+      <h1 ref="heading" tabindex="-1" class="ticket-question"
+        :aria-labelledby="isRecall ? 'ticket-question-text' : undefined"
+        :aria-describedby="currentQuestion.situation ? 'ticket-situation' : undefined">
+        <button v-if="isRecall" type="button" class="ticket-reveal ticket-question-toggle"
+          :aria-label="currentQuestionRevealed ? 'Verberg antwoord' : 'Toon antwoord'"
+          :title="currentQuestionRevealed ? 'Verberg antwoord' : 'Toon antwoord'"
+          :aria-expanded="currentQuestionRevealed" aria-controls="ticket-answer" @click="toggleReveal">
+          <component :is="icon" class="activity-icon ticket-question-icon" aria-hidden="true" focusable="false" />
+        </button>
+        <component v-else :is="icon" class="activity-icon ticket-question-icon" aria-hidden="true" focusable="false" />
+        <span id="ticket-question-text"><ActivityText :text="currentQuestion.prompt" :emphasis="currentQuestion.promptEmphasis ?? []" tone="ink" /></span>
       </h1>
       <p v-if="isExit && currentQuestion.situation" id="ticket-situation" class="exit-situation"><ActivityText :text="currentQuestion.situation" /></p>
       <p v-if="currentQuestion.cue" class="recall-cue">{{ currentQuestion.cue }}</p>
     </div>
-    <GasVolumeComparison v-if="isGasVolume"
+    <GasVolumeComparison v-if="isGasVolume" class="ticket-figure"
       :before-volume="visualization.beforeVolume"
       :after-volume="visualization.afterVolume"
       :warmer="visualization.warmer"
       :show-temperature-label="visualization.showTemperatureLabel !== false" />
-    <FunctionFigure v-else-if="isLinearFunction"
+    <FunctionFigure v-else-if="isLinearFunction" class="ticket-figure"
       :a="visualization.a"
       :b="visualization.b"
       :domain="visualization.domain"
       :range="visualization.range"
       :show-details="!isExit" />
+    <DotPlot v-else-if="isDotPlot" class="ticket-figure"
+      :values="visualization.values" :domain="visualization.domain" :axis-label="visualization.axisLabel" />
+    <TriangleFigure v-else-if="isTriangle" class="ticket-figure" :grid="visualization.grid" :points="visualization.points"
+      :rule="visualization.rule" :description="visualization.description"
+      :show-image="visualization.showImage !== false" :show-guide="visualization.showGuide === true" />
+    <EquationFigure v-else-if="isEquation" class="ticket-figure" :equation="visualization.equation" />
+    <NumberLineFigure v-else-if="isNumberLine" class="ticket-figure" :domain="visualization.domain"
+      :divisions="visualization.divisions" :marks="visualization.marks" :interval="visualization.interval"
+      :description="visualization.description" />
+    <QuadraticFigure v-else-if="isQuadratic" class="ticket-figure" :a="visualization.a" :p="visualization.p" :q="visualization.q"
+      :domain="visualization.domain" :range="visualization.range" :reference="visualization.reference" :description="visualization.description" />
+    <LinearSystemFigure v-else-if="isLinearSystem" class="ticket-figure" :first="visualization.first" :second="visualization.second"
+      :domain="visualization.domain" :range="visualization.range" :description="visualization.description" :show-solution-details="false" />
+    <ArithmeticFigure v-else-if="isArithmetic" class="ticket-figure" :expression="visualization.expression" />
+    <AngleFigure v-else-if="isAngle" class="ticket-figure" :rays="visualization.rays" :arcs="visualization.arcs"
+      :ray-labels="visualization.rayLabels ?? []" :description="visualization.description" />
+    <HistogramFigure v-else-if="isHistogram" class="ticket-figure" :classes="visualization.classes"
+      :frequencies="visualization.frequencies" :x-label="visualization.xLabel ?? ''"
+      :y-label="visualization.yLabel ?? 'frequentie'" :description="visualization.description"
+      :show-values="visualization.showValues !== false" :show-classes="visualization.showClasses !== false"
+      :show-polygon="visualization.showPolygon === true" />
     <ol v-if="isExit" class="choices" role="list">
       <li v-for="(option, i) in card.options" :key="i">
         <button type="button" class="exit-option"
@@ -161,20 +207,22 @@ defineExpose({ heading, resetTimer })
   </div>
 
   <div v-if="isRecall" class="ticket-tools">
-    <div ref="answerRegion" id="ticket-answer" aria-live="polite">
-      <p v-if="revealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="currentQuestion.answer" /></p>
+    <div id="ticket-answer" aria-live="polite">
+      <p v-if="currentQuestionRevealed" class="feedback-answer"><strong>Antwoord</strong><MathText :text="currentQuestion.answer" /></p>
     </div>
     <div class="think-bar">
+      <button v-if="hasPreviousQuestion" type="button" class="btn btn-ghost ticket-previous-question"
+        aria-label="Vorige vraag" @click="previousQuestion"><PhArrowLeft aria-hidden="true" /></button>
       <div class="think-clock">
-        <span class="think-status" aria-live="polite">{{ timerStatus }}</span>
-        <span class="think-digits" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span>
+        <button type="button" class="think-status" title="Denktijd opnieuw starten" @click="resetTimer"><span aria-live="polite">{{ timerStatus }}</span></button>
+        <button type="button" class="think-digits" :aria-label="timerActionLabel"
+          :disabled="secondsLeft === 0" @click="toggleTimer"><span aria-hidden="true">{{ clock }}</span></button>
+        <span class="sr-only" role="timer" :aria-label="`Resterende denktijd: ${secondsLeft} seconden`">{{ clock }}</span>
         <div class="think-rail" aria-hidden="true"><div class="think-fill" :style="{ width: progress }"></div></div>
       </div>
-      <div class="think-controls">
-        <button ref="timerToggle" class="btn" :class="!timerStarted && !revealed ? 'btn-primary' : 'btn-ghost'" @click="toggleTimer">{{ running ? 'Pauzeer' : secondsLeft === 0 ? 'Opnieuw' : timerStarted ? 'Hervat' : 'Start denktijd' }}</button>
-        <button v-if="timerStarted && (!hasQuestionSequence || secondsLeft > 0)" class="btn btn-ghost" @click="resetAndFocus">Reset</button>
-        <button class="btn ticket-reveal" :class="!revealed && canRevealAnswer && timerStarted ? 'btn-primary' : 'btn-ghost'" :aria-expanded="revealed" aria-controls="ticket-answer" :disabled="!canRevealAnswer" @click="toggleReveal">{{ revealed ? 'Verberg antwoord' : 'Toon antwoord' }}</button>
-        <button v-if="canAdvanceQuestion" class="btn btn-primary ticket-next-question" @click="nextQuestion">Volgende vraag</button>
+      <div v-if="canAdvanceQuestion" class="think-controls">
+        <button type="button" class="btn btn-primary ticket-next-question"
+          aria-label="Volgende vraag" @click="nextQuestion"><PhArrowRight aria-hidden="true" /></button>
       </div>
     </div>
   </div>
@@ -201,8 +249,12 @@ defineExpose({ heading, resetTimer })
 .activity-sheet.ticket .ticket-copy {
   --ticket-icon-size: clamp(28px, 3.2vw, 44px);
   --ticket-icon-gap: clamp(10px, 1.5vw, 20px);
+  --ticket-icon-column: var(--ticket-icon-size);
   min-width: 0;
   max-width: 48rem;
+}
+.activity-sheet.activity-recall .ticket-copy {
+  --ticket-icon-column: max(var(--ticket-icon-size), 44px);
 }
 .activity-sheet.ticket .ticket-question .ticket-question-icon {
   width: var(--ticket-icon-size);
@@ -210,10 +262,28 @@ defineExpose({ heading, resetTimer })
   margin-block-start: .08em;
   color: inherit;
 }
+.activity-sheet.activity-recall .ticket-question-toggle {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.activity-sheet.activity-recall .ticket-question-toggle:hover .ticket-question-icon {
+  color: var(--color-digital);
+}
 .activity-sheet.ticket .recall-situation {
   max-width: 54ch;
   margin: 0 0 clamp(8px, 1.5dvh, 18px);
-  margin-inline-start: calc(var(--ticket-icon-size) + var(--ticket-icon-gap));
+  margin-inline-start: calc(var(--ticket-icon-column) + var(--ticket-icon-gap));
   color: var(--color-ink);
   font-size: clamp(22px, 2vw, 28px);
   font-weight: 600;
@@ -222,7 +292,7 @@ defineExpose({ heading, resetTimer })
 }
 .activity-sheet.ticket .ticket-sequence {
   margin: 0 0 clamp(8px, 1dvh, 12px);
-  margin-inline-start: calc(var(--ticket-icon-size) + var(--ticket-icon-gap));
+  margin-inline-start: calc(var(--ticket-icon-column) + var(--ticket-icon-gap));
   color: var(--color-ink-soft);
   font-size: clamp(18px, 1.35vw, 22px);
   font-weight: 700;
@@ -230,7 +300,7 @@ defineExpose({ heading, resetTimer })
 }
 .activity-sheet.ticket .ticket-question {
   display: grid;
-  grid-template-columns: var(--ticket-icon-size) minmax(0, 1fr);
+  grid-template-columns: var(--ticket-icon-column) minmax(0, 1fr);
   align-items: start;
   column-gap: var(--ticket-icon-gap);
   max-width: 36ch;
@@ -260,22 +330,18 @@ defineExpose({ heading, resetTimer })
   align-items: start;
 }
 .activity-sheet.activity-exit .ticket-layout--exit > .ticket-copy { grid-area: copy }
-.activity-sheet.activity-exit .ticket-layout--exit > .volume-comparison,
-.activity-sheet.activity-exit .ticket-layout--exit > .function-figure { grid-area: diagram; align-self: center }
+.activity-sheet.activity-exit .ticket-layout--exit > .ticket-figure { grid-area: diagram; align-self: center }
 .activity-sheet.activity-exit .ticket-layout--exit > .choices { grid-area: choices; margin: 0 }
 .activity-sheet.activity-exit .ticket-layout--exit.ticket-layout--solo {
   grid-template-areas: 'copy' 'choices';
   grid-template-rows: auto auto;
 }
-@media (min-width: 901px) {
-  .activity-sheet.ticket .ticket-layout > .volume-comparison,
-  .activity-sheet.ticket .ticket-layout > .function-figure { justify-self: center }
-  .activity-sheet.ticket .ticket-layout > .volume-comparison {
-    width: min(100%, clamp(22rem, 60dvh, 36rem));
-  }
-  .activity-sheet.ticket .ticket-layout > .function-figure {
-    width: min(100%, clamp(18rem, 48dvh, 34rem));
-  }
+.activity-sheet.ticket .ticket-layout > .ticket-figure { justify-self: center }
+.activity-sheet.ticket .ticket-layout > .volume-comparison {
+  width: min(100%, clamp(22rem, 60dvh, 36rem));
+}
+.activity-sheet.ticket .ticket-layout > .function-figure {
+  width: min(100%, clamp(18rem, 48dvh, 34rem));
 }
 .activity-sheet.activity-exit .choices {
   display: grid;
@@ -362,18 +428,61 @@ defineExpose({ heading, resetTimer })
   min-width: 0;
 }
 .activity-sheet.ticket .think-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
   min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   color: var(--color-ink);
+  background: transparent;
+  font: inherit;
   font-size: clamp(18px, 1.55vw, 22px);
   font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.activity-sheet.ticket .think-status:hover {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.activity-sheet.ticket .ticket-previous-question,
+.activity-sheet.ticket .ticket-next-question {
+  padding-inline: 14px;
+}
+.activity-sheet.ticket .ticket-previous-question svg,
+.activity-sheet.ticket .ticket-next-question svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
 }
 .activity-sheet.ticket .think-digits {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
   font-size: clamp(46px, 4vw, 58px);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+  cursor: pointer;
 }
+.activity-sheet.ticket .think-digits:enabled:hover {
+  text-decoration: underline;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .08em;
+}
+.activity-sheet.ticket .think-digits:disabled { cursor: default }
 .activity-sheet.ticket .think-rail { grid-column: 1 / -1; height: 5px; background: rgb(32 61 52 / .18) }
 .activity-sheet.ticket .think-fill { height: 100%; background: var(--color-digital) }
 .activity-sheet.ticket .think-controls {
@@ -399,20 +508,18 @@ defineExpose({ heading, resetTimer })
   font-family: var(--abc-marker-font);
   font-size: 1.05em;
 }
-@media (max-width: 900px) {
-  .activity-sheet.ticket .ticket-layout { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start }
-  .activity-sheet.activity-exit .ticket-layout--exit {
-    grid-template-areas: 'copy' 'diagram' 'choices';
-    grid-template-rows: auto auto auto;
-  }
-  .activity-sheet.activity-exit .ticket-layout--exit.ticket-layout--solo {
-    grid-template-areas: 'copy' 'choices';
-    grid-template-rows: auto auto;
-  }
-  .activity-sheet.ticket .ticket-layout > .volume-comparison,
-  .activity-sheet.ticket .ticket-layout > .function-figure { width: min(100%, 31rem); justify-self: center }
-}
-@media (max-width: 760px) {
-  .activity-sheet.activity-exit .choices { gap: 12px }
+/* Houd de parabool tot op een kort scherm leesbaar, naast de compacte vraag. */
+.activity-sheet.ticket .ticket-layout > .quadratic-figure { max-height: min(52dvh, 29rem); }
+/* Het stelsel toont twee rechten, hun legende en het snijpunt. */
+.activity-sheet.ticket .ticket-layout > .linear-system-figure { max-height: min(56dvh, 31rem); }
+/* Een rekenuitdrukking in het ticket blijft compact naast de vraag. */
+.activity-sheet.ticket .ticket-layout > .arithmetic-figure { max-width: min(100%, 34rem); }
+/* Een hoekfiguur past volledig naast de vraag of de keuzes. */
+.activity-sheet.ticket .ticket-layout > .angle-figure { width: min(100%, clamp(15rem, 42dvh, 28rem)); }
+/* Een histogram blijft breed genoeg om alle staven en klassen te tonen. */
+.activity-sheet.ticket .ticket-layout > .histogram-figure { width: min(100%, clamp(18rem, 50dvh, 36rem)); }
+/* Compacte figuren houden vraag, beeld en keuzes dicht bij elkaar. */
+.activity-sheet.ticket .ticket-layout--compact + .ticket-tools .think-clock {
+  flex-basis: clamp(15rem, 24vw, 19rem);
 }
 </style>

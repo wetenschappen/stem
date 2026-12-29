@@ -1,15 +1,20 @@
 import { computed, nextTick, ref, toValue } from 'vue'
 
+export function lessonCardOrder(phases) {
+  return (phases ?? []).flatMap(phase => phase.cards ?? [])
+}
+
 export function useBoardNavigation({ lesson, heading, openGoals }) {
   const lessonData = computed(() => toValue(lesson))
-  const order = computed(() => lessonData.value.phases.flatMap(phase => phase.cards))
+  const order = computed(() => lessonCardOrder(lessonData.value.phases))
   const phaseRows = computed(() => 1 + Math.max(0, ...lessonData.value.phases.map(phase => phase.cards.length)))
   const stage = ref(null)
   const active = computed(() => order.value.find(card => card.id === stage.value))
   const isTicket = computed(() => ['recall', 'exit'].includes(active.value?.kind))
   const phase = computed(() => lessonData.value.phases.find(item => item.cards.includes(active.value)))
   const index = computed(() => order.value.indexOf(active.value))
-  const next = computed(() => order.value[index.value + 1])
+  const previous = computed(() => index.value > 0 ? order.value[index.value - 1] : null)
+  const next = computed(() => index.value >= 0 ? order.value[index.value + 1] ?? null : null)
   const presentationOpen = ref(false)
   const presentationCard = ref(null)
   const revealed = ref(false)
@@ -53,7 +58,7 @@ export function useBoardNavigation({ lesson, heading, openGoals }) {
   }
 
   return {
-    order, phaseRows, active, isTicket, phase, index, next,
+    order, phaseRows, active, isTicket, phase, index, previous, next,
     presentationOpen, presentationCard, revealed, go, closePresentation,
   }
 }

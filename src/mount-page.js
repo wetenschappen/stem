@@ -1,11 +1,41 @@
-import { createApp, h } from 'vue'
+import { createApp, h, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import NamePicker from './teacher/NamePicker.vue'
 import { lessons } from './data/catalog.js'
 import { lessonAt } from './data/lesson-entry.js'
 
-// Dezelfde sneltoets, onafhankelijk van de gekozen HTML-ingang of activiteit.
+const lessonViewport = '(min-width: 901px) and (min-height: 560px)'
+
+// Dezelfde schermmelding en naamkiezer voor elke HTML-ingang.
 export function mountPage(Page, props) {
-  return createApp({ render: () => [h(Page, props), h(NamePicker)] }).mount('#app')
+  return createApp({
+    setup() {
+      const viewport = window.matchMedia(lessonViewport)
+      const hasRoom = ref(viewport.matches)
+      const notice = ref(null)
+
+      async function onViewportChange(event) {
+        hasRoom.value = event.matches
+        if (!event.matches) {
+          await nextTick()
+          notice.value?.focus({ preventScroll: true })
+        }
+      }
+
+      onMounted(() => viewport.addEventListener('change', onViewportChange))
+      onUnmounted(() => viewport.removeEventListener('change', onViewportChange))
+
+      return () => [
+        h('div', { class: 'page-shell', hidden: !hasRoom.value, inert: hasRoom.value ? null : '' }, [h(Page, props)]),
+        hasRoom.value ? h(NamePicker) : null,
+        !hasRoom.value
+          ? h('main', { class: 'desktop-notice', ref: notice, tabindex: -1 }, [
+            h('h1', 'Open STEM op een computer'),
+            h('p', 'Het lesbord is gemaakt voor een groot scherm. Open deze link op een computer of maak je browservenster groter.'),
+          ])
+          : null,
+      ]
+    },
+  }).mount('#app')
 }
 
 export async function mountLesson(Page, field, propsFor) {

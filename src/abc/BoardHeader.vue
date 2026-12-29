@@ -107,44 +107,4 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
 .toolbar .board-back:focus-visible { outline-color:var(--chalkboard); outline-offset:-5px }
 .header-action svg { width:20px; height:20px; flex:none }
 .full-toggle { align-self:stretch; padding-inline:8px }
-@media (max-width:640px) {
-  .toolbar-inner { min-height:60px; column-gap:8px }
-  .toolbar-inner.with-phase { column-gap:4px }
-  .subject-icon { width:30px; height:30px }
-  .board-context { padding-inline:10px; min-height:46px }
-  .board-back { gap:5px }
-  .board-context, .header-action { font-size:13px; line-height:15px }
-  .header-action { flex-direction:column; gap:3px; padding:4px 7px }
-}
-/* Op tussenmaten past de fase onder het vak, binnen de bestaande balkhoogte.
-   De terugtab en de drie lesacties houden hun eigen kolom en klikvlak. */
-@media (min-width:481px) and (max-width:760px) {
-  .toolbar-inner.with-phase {
-    grid-template-areas:'subject context tools' 'phase context tools';
-    grid-template-rows:auto auto;
-    align-content:center;
-    min-height:62px;
-  }
-  .with-phase .board-trail { display:contents }
-  .with-phase .board-phase { grid-area:phase }
-  .with-phase .board-subject { min-height:0 }
-  .with-phase .subject-icon { width:32px; height:32px }
-}
-@media (max-width:480px) {
-  .toolbar-inner {
-    grid-template-areas:'subject tools' 'context context';
-    grid-template-columns:1fr auto;
-    grid-template-rows:54px auto;
-    padding-block-end:6px;
-  }
-  .board-context { min-height:44px }
-  .header-action { padding-block:3px }
-  .board-current { min-height:36px }
-}
-@media (max-width:360px) {
-  .toolbar-inner:has(.subject-icon--math) { column-gap:4px; padding-inline-end:8px }
-  .board-subject:has(.subject-icon--math) { gap:4px }
-  .subject-icon--math { width:22px; height:22px }
-  .toolbar-inner:has(.subject-icon--math) .header-action { padding-inline:2px }
-}
 </style>

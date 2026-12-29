@@ -49,7 +49,40 @@ export async function run() {
     await at(origin + 'lessen/?klas=demoklas&vak=wiskunde', '.lesson-list')
     assert.equal(await text('.selection-context'), 'Demoklas · Wiskunde')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.lesson-card')].map(card => card.href)`),
-      [origin + 'lessen/eerstegraadsfuncties/'])
+      [
+        'eerstegraadsfuncties', 'gemiddelde-en-mediaan', 'transformaties',
+        'eerstegraadsvergelijkingen', 'getallenas', 'kwadratische-functies',
+        'stelsels-van-vergelijkingen', 'rekenen-met-negatieve-getallen', 'rekenen-met-breuken',
+        'intervallen-op-de-getallenas', 'lineaire-ongelijkheden', 'omgekeerd-evenredig-verband',
+        'snelheid-en-tijd', 'hoeken-bij-snijdende-rechten', 'bissectrice',
+        'hyperbool-c-over-x', 'symmetrie-hyperbool', 'histogram-en-klassen',
+        'metingen-op-een-klassengrens', 'draaien-om-een-centrum', 'puntspiegeling',
+        'goniometrische-cirkel', 'verwante-hoeken', 'grafen-als-model',
+        'grafen-om-problemen-op-te-lossen', 'letters-in-formules', 'patronen-en-formules',
+        'rekenen-met-uitdrukkingen', 'eerstegraadsvergelijkingen-in-r', 'formules-omvormen',
+        'stelsels-algebraisch', 'deelbaarheid-bij-veeltermen', 'gelijkvormigheid-bij-driehoeken',
+        'stelling-van-pythagoras', 'sinusregel-en-cosinusregel', 'afstand-en-hoek-tussen-rechten',
+        'richtingscoefficient', 'voorschrift-vanuit-een-grafiek', 'tweedegraadsvergelijkingen-oplossen',
+        'verzamelingen-en-venndiagrammen', 'telproblemen', 'getalwaarde-berekenen',
+        'fenomenen-beschrijven-2e-graad', 'vraagstukken-oplossen-2e-graad', 'ict-berekenen-en-tekenen-2e-graad',
+        'reele-getallen-ordenen', 'rekenen-met-reele-getallen', 'schaalverandering',
+        'tabellen-en-diagrammen', 'centrum-en-spreidingsmaten', 'statistische-gegevens-analyseren',
+        'spreidingsdiagrammen', 'fenomenen-beschrijven', 'vraagstukken-oplossen',
+        'ict-berekenen-en-tekenen', 'grootheden-en-eenheden', 'breuk-decimaal-procent',
+        'ggd-en-kgv', 'handig-rekenen', 'coordinaten-in-het-vlak',
+        'vectoren-tekenen', 'rekenen-met-vectoren', 'inproduct',
+        'vergelijkingen-van-rechten', 'ligging-van-twee-rechten', 'grafisch-oplossen-eerstegraads',
+        'procentberekeningen', 'machten-en-vierkantswortels', 'rekenregels-van-machten',
+        'volgorde-van-bewerkingen', 'afronden-en-schatten', 'omtrek-en-oppervlakte',
+        'oppervlakte-en-volume', 'als-dan-en-als-en-slechts-als', 'algoritme-ontwerpen-en-debuggen',
+        'beargumenteren-en-tegenvoorbeelden', 'invoering-reele-getallen', 'waarheidstabellen',
+        'wiskundige-uitspraken-bewijzen', 'meetinstrumenten', 'driehoeken-en-vierhoeken-classificeren',
+        'evenwijdig-loodrecht-en-symmetrie', 'construeren-met-passers-en-liniaal', 'congruentiekenmerken',
+        'onderlinge-ligging-in-de-ruimte', 'eigenschappen-van-de-cirkel', 'sinus-cosinus-tangens',
+        'hoekensom-in-driehoeken-en-vierhoeken', 'wat-is-een-functie', 'voorschrift-grafiek-tabel',
+        'grafiek-van-een-tweedegraadsfunctie', 'tweedegraadsvergelijkingen-en-ongelijkheden-grafisch', 'tweedegraadsongelijkheden',
+        'ruimtefiguren',
+      ].map(id => `${origin}lessen/${id}/`))
     await hit('.navigation-tab')
     await at(origin + '?klas=demoklas&vak=wiskunde', '.choice-fields')
     await action(`document.querySelector('[name=vak][value="fysica"]').click()`)
@@ -105,7 +138,7 @@ export async function run() {
       const [red, green, blue] = style.backgroundColor.match(/[\\d.]+/g).map(Number)
       return green > red && green > blue && Math.min(red, green, blue) > 220
     })()`), 'De matte papierbasis is lichtgroen')
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 5 min', '± 10 min', '± 5 min'])
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.phase-time [aria-hidden]')].map(e => e.textContent.trim())`), ['± 15 min', '± 30 min', '± 5 min'])
     assert.ok(await evaluate(`[...document.querySelectorAll('.phasehead')].every(head =>
       getComputedStyle(head.querySelector('.phase-time')).fontFamily.includes('Kalam') && getComputedStyle(head).borderBottomWidth === '0px'
     )`), 'Richttijd blijft een stiftnotitie, zonder scheidingslijn')
@@ -137,13 +170,13 @@ export async function run() {
     await hit('.toolbar [aria-label="Schermvullend"]')
     await waitFor(() => evaluate(`document.querySelector('.full-toggle')?.getAttribute('aria-pressed') === 'true'`), 'schermvullende modus of CSS-fallback')
     await hit('.toolbar [aria-label="Schermvullend"]')
-    for (const [width, height] of [[320, 700], [390, 844], [481, 768], [640, 768], [641, 768], [680, 768], [768, 1024], [1024, 768], [1449, 900], [1920, 1080], [1280, 720]]) {
+    for (const [width, height] of [[901, 600], [1024, 768], [1280, 720], [1449, 900], [1920, 1080]]) {
       await resize(width, height)
       assert.equal(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), true, `Bord past bij ${width} px`)
       assert.ok(await evaluate(`(() => {
         const toolbar = document.querySelector('.toolbar').getBoundingClientRect()
         const tab = document.querySelector('.board-current').getBoundingClientRect()
-        return toolbar.height <= (${width} <= 480 ? 96 : 62)
+        return toolbar.height <= 62
           && tab.top - toolbar.top >= 6 && toolbar.bottom - tab.bottom >= 6
       })()`), `Compacte kopbalk met donkere ruimte rond de papiertab bij ${width} px`)
       assert.ok(await evaluate(`[...document.querySelectorAll(".toolbar button")].every(b => {
@@ -157,14 +190,14 @@ export async function run() {
         const tabStyle = getComputedStyle(tab)
         const tabBox = tab.getBoundingClientRect()
         return types.every(prop => buttons.every(button => getComputedStyle(button)[prop] === tabStyle[prop]))
-          && (${width} <= 480 || buttons.every(button => {
+          && buttons.every(button => {
             const box = button.getBoundingClientRect()
             return box.height === tabBox.height && box.top === tabBox.top && box.bottom === tabBox.bottom
-          }))
+          })
       })()`), `Lesbord heeft dezelfde letters en kaderhoogte als de bediening bij ${width} px`)
       assert.ok(await evaluate(`(() => {
         const [a, b, c] = [...document.querySelectorAll('.phase')].map(p => p.getBoundingClientRect())
-        return ${width} <= 760 ? (a.bottom <= b.top && b.bottom <= c.top) : (a.right <= b.left && b.right <= c.left && a.top === b.top && b.top === c.top)
+        return a.right <= b.left && b.right <= c.left && a.top === b.top && b.top === c.top
       })()`), `Volgorde A–B–C bij ${width} px`)
       assert.ok(await evaluate(`[...document.querySelectorAll('.phase')].every(phase => {
         const title = phase.querySelector('h2').getBoundingClientRect()
@@ -172,15 +205,15 @@ export async function run() {
         const card = phase.querySelector('.tile').getBoundingClientRect()
         return note.left >= title.right && note.top < title.bottom && Math.abs(note.right - card.right) < 1
       })`), `Richttijd markeert de rechterrand van elke kolom bij ${width} px`)
-      if (width > 760) assert.ok(await evaluate(`(() => {
+      assert.ok(await evaluate(`(() => {
         const rows = [...document.querySelectorAll('.phase')].map(phase => [...phase.querySelectorAll('.tile')].map(tile => tile.getBoundingClientRect().top))
         return rows.every(row => row.every((top, index) => Math.abs(top - rows[0][index]) < 1))
       })()`), `Kaarten blijven per rij uitgelijnd bij ${width} px`)
       if (width === 1449) await checkFrameCorners()
-      if ([390, 768, 1024, 1280, 1449, 1920].includes(width)) await screenshot(`01-ABC-overzicht-${width}`)
+      if ([1024, 1280, 1449, 1920].includes(width)) await screenshot(`01-ABC-overzicht-${width}`)
     }
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tile')].map(el => el.innerText.trim())`),
-      ['Wat weet je nog?', 'Presentatie', 'Oefeningen', 'Leerlab', 'Exitticket', 'Doelen bereikt?'])
+      ['Wat weet je nog?', 'Presentatie', 'Leerlab', 'Oefeningen', 'Exitticket', 'Doelen bereikt?'])
     assert.equal(await evaluate(`!!document.querySelector('.agenda .marker-rule')`), false)
     assert.ok(await evaluate(`!!document.querySelector('#abc-card-lab') && !document.querySelector('#abc-card-leerpad')`))
     assert.equal(await text('#abc-card-voorspel .tile-copy strong'), 'Wat weet je nog?')

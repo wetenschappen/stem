@@ -9,6 +9,16 @@ wel de hier vastgelegde positie, kaders, iconen en mediumrails van het ABC-overz
 De aanvullende schermafspraken hieronder zijn **in proef**. Dit document claimt
 geen uitgevoerde test of goedkeuring. Zet ze pas vast na afzonderlijke beoordeling.
 
+## Desktop en projectie
+
+De leerkracht bedient het bord in de klas; leerlingen volgen en werken op
+papier. Thuis kunnen ze dezelfde link op een computer openen. Start,
+leskeuze en lessen vragen een venster van minstens 901 × 560 CSS-pixels.
+Bij een smaller of lager venster verschijnt alleen de melding
+**Open STEM op een computer**. Maak geen mobiele varianten van activiteiten
+of dia’s. Controleer het ondersteunde desktopbereik en de presentatie op
+de beamer.
+
 ## Wat telt
 
 - **Rust en oriëntatie.** Leerlingen moeten in één oogopslag zien waar ze zijn,
@@ -19,31 +29,31 @@ geen uitgevoerde test of goedkeuring. Zet ze pas vast na afzonderlijke beoordeli
   lijn, kader of extra label toe als het een concreet probleem oplost. Vermijd
   dubbele labels. Gebruik tekst voor betekenis, niet kleur alleen.
 - **Leesbare bediening en contrast.** Zet duidelijke tekst naast acties die
-  uitleg nodig hebben, met zichtbaar toetsenbordfocus. Schermen met lesinhoud
-  moeten ook op klein formaat scanbaar blijven. Gebruik donkere tekst met hoog
-  contrast; gebruik geen lichtgrijze tekst. Controleer projectie in de klas: een
+  uitleg nodig hebben, met zichtbaar toetsenbordfocus. Gebruik donkere tekst
+  met hoog contrast; geen lichtgrijze tekst. Controleer projectie in de klas: een
   browsercontrole op een groot viewport garandeert geen beamercontrast.
 
 ## Vast: het ABC-overzicht
 
-Drie fasen op een rustig lesblad: naast elkaar op brede schermen en onder
-elkaar op mobiel. Eén zeer lichte, koelgroene papierbasis voor bord en navigatie.
+Drie fasen naast elkaar op een rustig lesblad. Eén zeer lichte, koelgroene
+papierbasis voor bord en navigatie.
 Gebruik een subtiele variatie met lichte vezels. Donkere spikkels achter tekst
 en fijne grafieklijnen verstoren de leesbaarheid. De lesvraag,
 A/B/C en de richttijd krijgen de stiftstijl; de lestekst blijft strak gezet.
-De richttijd eindigt aan de rechterrand van de kaarten. Witruimte vervangt
-scheidingsstrepen; kaartlabels vervangen de legenda. Elke kaart behoudt links
-de strook van 10 px: blauw digitaal, rood presentatie, groen papier. De kaarten
-krijgen een lichte vulling die afsteekt tegen het papier. Het dikkere potloodkader
-en het grotere lijnicoon maken het klikvlak herkenbaar. Behoud de bestaande
-positie en mediumrail van elke kaart.
+De richttijd eindigt aan de rechterrand van de kaarten. In de openbare lessen
+staat die op ± 15 min voor A, ± 30 min voor B en ± 5 min voor C. Witruimte
+vervangt scheidingsstrepen; kaartlabels vervangen de legenda. Elke kaart behoudt
+links de strook van 10 px: blauw digitaal, rood presentatie, groen papier. De
+kaarten krijgen een lichte vulling die afsteekt tegen het papier. Het dikkere
+potloodkader en het grotere lijnicoon maken het klikvlak herkenbaar. Behoud de
+bestaande positie en mediumrail van elke kaart.
 
 Gebruik `.paper-card` uit `src/paper-theme.css` voor zowel selectiekaarten als
 ABC-kaarten. Pas daar de vulling, de potloodlijn en de schaal van de iconen
 aan; alleen het bord vervangt de linker kaderlijn door een mediumstrook.
 
 De vaste titels per fase zijn: A **Wat weet je nog?** en **Presentatie**;
-B **Oefeningen** en **Leerlab**; C **Exitticket** en **Doelen bereikt?**. Voeg
+B **Leerlab** en **Oefeningen**; C **Exitticket** en **Doelen bereikt?**. Voeg
 geen subtitels of krijtstreep tussen de teksten toe. Krijtstreep hoort alleen
 op actieknoppen binnen een actieve ABC-activiteit, niet op overzichtkaarten of
 als scheiding tussen teksten. De oude contourbehandeling uit `88e6412` is alleen
@@ -69,9 +79,7 @@ bovenhoek. Op het overzicht toont ze **Lesbord**; in een activiteit is
 ze de terugknop **← ABC-overzicht**. De huidige fase staat als lichte tekst op
 de donkere balk, bijvoorbeeld **B Verwerken**. Klik op de vaknaam of het vakicoon
 voor de STEM-startpagina; de terugtab in een activiteit blijft de korte weg naar
-het eigen ABC-bord. Op brede schermen staat de fase naast de tab; op tussenmaten
-past ze onder de vaknaam binnen dezelfde balkhoogte. Op de telefoon staan
-terugweg en fase samen op de bestaande tweede regel. Rechts staan alleen
+het eigen ABC-bord. De fase staat naast de tab. Rechts staan alleen
 **Doelen**, **Toolbox** en **Schermvullend**. Geen verticale
 scheiders, klaslijst of voorbereidende bediening naast de lesacties.
 De naamkiezer is een aparte sneltoets, geen primaire knop. De presentatie
@@ -84,11 +92,11 @@ schermvullend, voortgang en vorige/volgende. Neem geen ABC-knoppen over.
 De navigatie voelt als hetzelfde lesblad. `src/paper-theme.css` deelt het
 papier, de vezels, de stiftstijl, de uitlijning en het kopbalkpalet met ABC.
 Links staan **STEM** en de ingebedde tab **Start** of **← Klas en vak**.
-Op deze pagina’s staan geen lesknoppen in de kopbalk. De leerling kiest klas en
-vak op één blad en ziet daarna een korte lijst met passende leskaarten. Gebruik
+Op deze pagina’s staan geen lesknoppen in de kopbalk. De keuze van klas en vak
+staat op één blad en leidt naar een korte lijst met passende leskaarten. Gebruik
 dezelfde potloodlijn, lichte kaartvulling en grote lijniconen als op het ABC-bord.
 Behoud de radioselectie; de mediumkleuren horen bij activiteiten, niet bij
-klassen, vakken of leslinks. Op mobiel staan de keuzes onder elkaar.
+klassen, vakken of leslinks.
 
 ## Activiteiten en nieuwe schermen
 
@@ -109,23 +117,36 @@ Gebruik mediumkleuren gericht voor bediening en lijstmarkeringen. Gebruik voor
 nadruk in koppen en lopende tekst lettergewicht in dezelfde inktkleur.
 
 - **A1 · Wat weet je nog?** bevat twee open retrievalvragen. Elk krijgt een eigen
-  verplichte denktijd van 40 seconden. Toon het antwoord pas na een expliciete
-  onthulactie; laat de leerlingvraag en leerkrachtbediening visueel gescheiden.
-  Linksonder staan de timer en alle vraagacties samen; rechtsonder kan de
+  denktimer van 40 seconden. De secondeweergave is de bediening: één klik start
+  de timer, nog een klik pauzeert of hervat ze; een klik op de status
+  **Denktijd** zet de timer terug op 40 seconden. Er is geen aparte start- of
+  resetknop. De denkballon naast de vraag is de antwoordknop: een klik toont of
+  verbergt het antwoord en heeft de toegankelijke naam **Toon antwoord** of
+  **Verberg antwoord**. Het antwoord blijft verborgen tot die klik; een vroege
+  onthulling mag de timer op elk moment overslaan en beëindigt de resterende tijd.
+  Een pijl links van de timer brengt terug naar een eerdere opgeloste vraag met
+  antwoord en figuur; de pijl rechts in de bedieningsgroep gaat naar de volgende
+  vraag. Laat de leerlingvraag en leerkrachtbediening visueel gescheiden.
+  Linksonder staan de timer en de vraagnavigatie samen; rechtsonder kan de
   leerkracht op elk moment naar de presentatie schakelen.
 - **A2 · Presentatie** opent telkens met **Afspraken**: vier grote iconen,
   elk met korte trefwoorden eronder. Daarna volgen de dia's van de les.
   Stond het lesbord al schermvullend, dan blijft dat zo bij het sluiten van de
   presentatie. Startte de presentatie zelf de schermvullende modus, dan sluit
   ze die ook.
-- **B1 · Oefeningen** toont een overzichtelijke lijst. Voeg boekreferenties toe
-  als die bekend zijn. Schrijf de kop, het icoon en de opdrachttekst in donkere
-  inkt. Groen markeert alleen de nummers. **Sneller klaar?** volgt dezelfde
-  handgetekende knopstijl als de lesnavigatie.
-- **B2 · Leerlab** toont per toestand één viewport. Laat alleen de opdracht en
+- **B1 · Leerlab** toont per toestand één viewport. Laat alleen de opdracht en
   bediening zien die voor die toestand nodig zijn; ontsluit latere weergaves
   stapsgewijs. Toon de wiskundige voorstelling rechtstreeks op het bord, met
   zichtbare labels, getallen en een tekstuele samenvatting naast de figuur.
+  Houd de kop van het lab compact: schrijf het voorschrift in de lege hoek van
+  de grafiek en laat de grafiek het beschikbare vlak vullen. Ook keuzes binnen
+  het lab zijn krijtschrift rechtstreeks op het papier: geen kader rond elk
+  kenmerk, maar een markeerstreek achter het actieve kenmerk, zoals bij de regels
+  van het exitticket.
+- **B2 · Oefeningen** toont een overzichtelijke lijst. Voeg boekreferenties toe
+  als die bekend zijn. Schrijf de kop, het icoon en de opdrachttekst in donkere
+  inkt. Groen markeert alleen de nummers. **Sneller klaar?** volgt dezelfde
+  handgetekende knopstijl als de lesnavigatie.
 - **C1 · Exitticket** toont één handgeschreven vraagkop met vier genummerde,
   klikbare regels rechtstreeks op het papier. Het functievoorschrift staat
   bij de grafiek. Zodra een keuze is aangeklikt, krijgt het juiste antwoord
@@ -145,14 +166,14 @@ een dunne rand van de vervaagde achtergrond rond het papieren leesvlak.
 De kop blijft buiten het doelgebied en het bord scrolt niet mee; focus start op
 de titel en keert bij sluiten terug naar de knop **Doelen** of **Doelen bereikt?**.
 Behoud de bestaande doelteksten en toon precies drie korte doelen in eenvoudige
-leerlingtaal en de ik-vorm (**Ik kan ...**): ze zijn in één oogopslag zichtbaar,
-zonder te scrollen op 320×410 en 640×360. Alleen de nummers zijn blauw;
+leerlingtaal en de ik-vorm (**Ik kan ...**): ze zijn op het lesbord in één
+oogopslag zichtbaar. Alleen de nummers zijn blauw;
 houd de tekst donker en geef de doelen op grotere schermen meer tussenruimte.
 Gebruik een observeerbaar werkwoord per doel. Begin met de doelen zelf, tenzij
 een noodzakelijke gedeelde voorwaarde
 één keer in donkere tekst bij de lijst moet staan. Leerlingen tonen wat ze
-kunnen in de concrete opdrachten. Bij extreme vergroting mag de tekst schuiven
-zodat alle doelen en de sluitknop bereikbaar blijven. Zie [PROEV: verwachtingen expliciet
+kunnen in de concrete opdrachten. Houd de doelen en sluitknop bereikbaar
+als een dialoog moet scrollen. Zie [PROEV: verwachtingen expliciet
 maken](https://proev.be/5-stappen-van-het-model/hoe-zorg-ik-dat-mijn-leerlingen-exact-weten-wat-ik-van-hen-verwacht/methodiek/algemeen-methodiek-a1)
 en [nagaan wat leerlingen kennen en kunnen](https://proev.be/5-stappen-van-het-model/hoe-ga-ik-na-wat-mijn-leerlingen-kennen-en-kunnen).
 

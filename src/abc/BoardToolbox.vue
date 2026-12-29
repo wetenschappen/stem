@@ -22,7 +22,7 @@ defineExpose({ open })
 
 <template>
   <dialog ref="dialog" class="teacher-dialog board-dialog toolbox-dialog lesson-paper" aria-labelledby="toolbox-title" @keydown.stop @keydown.esc.prevent="close">
-    <BoardDialogHeader title="Toolbox" title-id="toolbox-title" :icon="PhToolbox" close-label="Sluit toolbox" @close="close" />
+    <BoardDialogHeader title="Toolbox" title-id="toolbox-title" :icon="PhToolbox" close-label="Sluiten" @close="close" />
     <div ref="toolboxScroll" class="toolbox-scroll" role="region" aria-labelledby="toolbox-title" tabindex="0">
       <ul v-if="linkedTools.length" class="tool-list" role="list">
         <li v-for="[id, tool] in linkedTools" :key="id" class="tool-item" :class="`tool-${id}`">
@@ -55,7 +55,6 @@ defineExpose({ open })
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   color: var(--color-ink);
 }
 .toolbox-scroll:focus-visible {

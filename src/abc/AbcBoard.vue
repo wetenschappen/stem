@@ -47,7 +47,7 @@ async function openGoals(review = false) {
   goalDialog.value.querySelector('#goals-title')?.focus({ preventScroll: true })
 }
 const {
-  order, phaseRows, active, isTicket, phase, index, next,
+  order, phaseRows, active, isTicket, phase, previous, next,
   presentationOpen, presentationCard, revealed, go, closePresentation,
 } = useBoardNavigation({
   lesson: () => props.lesson,
@@ -126,7 +126,7 @@ onUnmounted(() => {
       <LabActivity v-else-if="active.kind === 'lab'" ref="activityView" :card="active" :icon="types.lab.icon" />
 
       <nav class="stepnav" aria-label="Lesbediening">
-        <button v-if="index > 0" type="button" class="btn btn-ghost" @click="go(order[index - 1])"><PhArrowLeft aria-hidden="true" /> Terug</button>
+        <button v-if="previous" type="button" class="btn btn-ghost" @click="go(previous)"><PhArrowLeft aria-hidden="true" /> Terug</button>
         <button type="button" class="btn btn-ghost" @click="go(next)">
           {{ next ? cardLabel(next) : 'Naar overzicht' }} <PhArrowRight aria-hidden="true" />
         </button>
@@ -136,7 +136,7 @@ onUnmounted(() => {
     <dialog ref="goalDialog" class="teacher-dialog board-dialog board-goals-dialog" aria-labelledby="goals-title" @keydown.stop @keydown.esc.prevent="goalDialog.close()">
       <section class="board-goals-sheet lesson-paper">
         <BoardDialogHeader :title="reviewingGoals ? cardMeta.reflection.label : 'Onze lesdoelen'" title-id="goals-title" :icon="types.reflection.icon"
-          close-label="Sluit doelen" @close="goalDialog.close()" />
+          close-label="Sluiten" @close="goalDialog.close()" />
         <div class="board-goals-scroll" role="region" aria-labelledby="goals-title" tabindex="0">
           <LessonGoals :objectives="lesson.objectives" :condition="lesson.objectiveCondition" />
         </div>

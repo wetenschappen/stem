@@ -3,14 +3,15 @@ defineProps({
   zero: { type: String, required: true },
   left: { type: String, required: true },
   right: { type: String, required: true },
-  description: { type: String, required: true },
+  description: { type: String, default: '' },
+  presentation: { type: Boolean, default: false },
 })
 </script>
 
 <template>
-  <div class="sign-summary" aria-live="polite">
-    <p class="lab-feature-detail">{{ description }}</p>
-    <table class="lab-sign-table" aria-label="Tekentabel">
+  <div class="sign-summary" :aria-live="presentation ? undefined : 'polite'">
+    <p v-if="description" class="lab-feature-detail">{{ description }}</p>
+    <table class="linear-sign-table" :class="{ 'lab-sign-table': !presentation }" aria-label="Tekentabel">
       <thead>
         <tr>
           <th scope="col">x</th>
@@ -48,7 +49,7 @@ defineProps({
 .lab-sign-table [data-sign="-"] { color: var(--color-presentation) }
 .lab-sign-table [data-sign="+"] { color: var(--color-workbook) }
 /* Bij weinig ruimte blijven de intervallen als korte tekst beschikbaar. */
-@media (min-width: 900px) and (min-height: 620px), (min-height: 850px) {
+@media (min-height: 620px) {
   .lab-sign-table { display: table }
   .sign-summary .lab-feature-detail { display: none }
 }

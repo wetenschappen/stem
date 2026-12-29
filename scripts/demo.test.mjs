@@ -20,6 +20,99 @@ test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
   assert.ok(lessonsFor(group.id, subject.id).some(item => item.path === 'lessen/druk-en-volume/'))
   assert.deepEqual(lessonsFor(group.id, 'wiskunde').map(item => [item.id, item.path]), [
     ['eerstegraadsfuncties', 'lessen/eerstegraadsfuncties/'],
+    ['gemiddelde-en-mediaan', 'lessen/gemiddelde-en-mediaan/'],
+    ['transformaties', 'lessen/transformaties/'],
+    ['eerstegraadsvergelijkingen', 'lessen/eerstegraadsvergelijkingen/'],
+    ['getallenas', 'lessen/getallenas/'],
+    ['kwadratische-functies', 'lessen/kwadratische-functies/'],
+    ['stelsels-van-vergelijkingen', 'lessen/stelsels-van-vergelijkingen/'],
+    ['rekenen-met-negatieve-getallen', 'lessen/rekenen-met-negatieve-getallen/'],
+    ['rekenen-met-breuken', 'lessen/rekenen-met-breuken/'],
+    ['intervallen-op-de-getallenas', 'lessen/intervallen-op-de-getallenas/'],
+    ['lineaire-ongelijkheden', 'lessen/lineaire-ongelijkheden/'],
+    ['omgekeerd-evenredig-verband', 'lessen/omgekeerd-evenredig-verband/'],
+    ['snelheid-en-tijd', 'lessen/snelheid-en-tijd/'],
+    ['hoeken-bij-snijdende-rechten', 'lessen/hoeken-bij-snijdende-rechten/'],
+    ['bissectrice', 'lessen/bissectrice/'],
+    ['hyperbool-c-over-x', 'lessen/hyperbool-c-over-x/'],
+    ['symmetrie-hyperbool', 'lessen/symmetrie-hyperbool/'],
+    ['histogram-en-klassen', 'lessen/histogram-en-klassen/'],
+    ['metingen-op-een-klassengrens', 'lessen/metingen-op-een-klassengrens/'],
+    ['draaien-om-een-centrum', 'lessen/draaien-om-een-centrum/'],
+    ['puntspiegeling', 'lessen/puntspiegeling/'],
+    ['goniometrische-cirkel', 'lessen/goniometrische-cirkel/'],
+    ['verwante-hoeken', 'lessen/verwante-hoeken/'],
+    ['grafen-als-model', 'lessen/grafen-als-model/'],
+    ['grafen-om-problemen-op-te-lossen', 'lessen/grafen-om-problemen-op-te-lossen/'],
+    ['letters-in-formules', 'lessen/letters-in-formules/'],
+    ['patronen-en-formules', 'lessen/patronen-en-formules/'],
+    ['rekenen-met-uitdrukkingen', 'lessen/rekenen-met-uitdrukkingen/'],
+    ['eerstegraadsvergelijkingen-in-r', 'lessen/eerstegraadsvergelijkingen-in-r/'],
+    ['formules-omvormen', 'lessen/formules-omvormen/'],
+    ['stelsels-algebraisch', 'lessen/stelsels-algebraisch/'],
+    ['deelbaarheid-bij-veeltermen', 'lessen/deelbaarheid-bij-veeltermen/'],
+    ['gelijkvormigheid-bij-driehoeken', 'lessen/gelijkvormigheid-bij-driehoeken/'],
+    ['stelling-van-pythagoras', 'lessen/stelling-van-pythagoras/'],
+    ['sinusregel-en-cosinusregel', 'lessen/sinusregel-en-cosinusregel/'],
+    ['afstand-en-hoek-tussen-rechten', 'lessen/afstand-en-hoek-tussen-rechten/'],
+    ['richtingscoefficient', 'lessen/richtingscoefficient/'],
+    ['voorschrift-vanuit-een-grafiek', 'lessen/voorschrift-vanuit-een-grafiek/'],
+    ['tweedegraadsvergelijkingen-oplossen', 'lessen/tweedegraadsvergelijkingen-oplossen/'],
+    ['verzamelingen-en-venndiagrammen', 'lessen/verzamelingen-en-venndiagrammen/'],
+    ['telproblemen', 'lessen/telproblemen/'],
+    ['getalwaarde-berekenen', 'lessen/getalwaarde-berekenen/'],
+    ['fenomenen-beschrijven-2e-graad', 'lessen/fenomenen-beschrijven-2e-graad/'],
+    ['vraagstukken-oplossen-2e-graad', 'lessen/vraagstukken-oplossen-2e-graad/'],
+    ['ict-berekenen-en-tekenen-2e-graad', 'lessen/ict-berekenen-en-tekenen-2e-graad/'],
+    ['reele-getallen-ordenen', 'lessen/reele-getallen-ordenen/'],
+    ['rekenen-met-reele-getallen', 'lessen/rekenen-met-reele-getallen/'],
+    ['schaalverandering', 'lessen/schaalverandering/'],
+    ['tabellen-en-diagrammen', 'lessen/tabellen-en-diagrammen/'],
+    ['centrum-en-spreidingsmaten', 'lessen/centrum-en-spreidingsmaten/'],
+    ['statistische-gegevens-analyseren', 'lessen/statistische-gegevens-analyseren/'],
+    ['spreidingsdiagrammen', 'lessen/spreidingsdiagrammen/'],
+    ['fenomenen-beschrijven', 'lessen/fenomenen-beschrijven/'],
+    ['vraagstukken-oplossen', 'lessen/vraagstukken-oplossen/'],
+    ['ict-berekenen-en-tekenen', 'lessen/ict-berekenen-en-tekenen/'],
+    ['grootheden-en-eenheden', 'lessen/grootheden-en-eenheden/'],
+    ['breuk-decimaal-procent', 'lessen/breuk-decimaal-procent/'],
+    ['ggd-en-kgv', 'lessen/ggd-en-kgv/'],
+    ['handig-rekenen', 'lessen/handig-rekenen/'],
+    ['coordinaten-in-het-vlak', 'lessen/coordinaten-in-het-vlak/'],
+    ['vectoren-tekenen', 'lessen/vectoren-tekenen/'],
+    ['rekenen-met-vectoren', 'lessen/rekenen-met-vectoren/'],
+    ['inproduct', 'lessen/inproduct/'],
+    ['vergelijkingen-van-rechten', 'lessen/vergelijkingen-van-rechten/'],
+    ['ligging-van-twee-rechten', 'lessen/ligging-van-twee-rechten/'],
+    ['grafisch-oplossen-eerstegraads', 'lessen/grafisch-oplossen-eerstegraads/'],
+    ['procentberekeningen', 'lessen/procentberekeningen/'],
+    ['machten-en-vierkantswortels', 'lessen/machten-en-vierkantswortels/'],
+    ['rekenregels-van-machten', 'lessen/rekenregels-van-machten/'],
+    ['volgorde-van-bewerkingen', 'lessen/volgorde-van-bewerkingen/'],
+    ['afronden-en-schatten', 'lessen/afronden-en-schatten/'],
+    ['omtrek-en-oppervlakte', 'lessen/omtrek-en-oppervlakte/'],
+    ['oppervlakte-en-volume', 'lessen/oppervlakte-en-volume/'],
+    ['als-dan-en-als-en-slechts-als', 'lessen/als-dan-en-als-en-slechts-als/'],
+    ['algoritme-ontwerpen-en-debuggen', 'lessen/algoritme-ontwerpen-en-debuggen/'],
+    ['beargumenteren-en-tegenvoorbeelden', 'lessen/beargumenteren-en-tegenvoorbeelden/'],
+    ['invoering-reele-getallen', 'lessen/invoering-reele-getallen/'],
+    ['waarheidstabellen', 'lessen/waarheidstabellen/'],
+    ['wiskundige-uitspraken-bewijzen', 'lessen/wiskundige-uitspraken-bewijzen/'],
+    ['meetinstrumenten', 'lessen/meetinstrumenten/'],
+    ['driehoeken-en-vierhoeken-classificeren', 'lessen/driehoeken-en-vierhoeken-classificeren/'],
+    ['evenwijdig-loodrecht-en-symmetrie', 'lessen/evenwijdig-loodrecht-en-symmetrie/'],
+    ['construeren-met-passers-en-liniaal', 'lessen/construeren-met-passers-en-liniaal/'],
+    ['congruentiekenmerken', 'lessen/congruentiekenmerken/'],
+    ['onderlinge-ligging-in-de-ruimte', 'lessen/onderlinge-ligging-in-de-ruimte/'],
+    ['eigenschappen-van-de-cirkel', 'lessen/eigenschappen-van-de-cirkel/'],
+    ['sinus-cosinus-tangens', 'lessen/sinus-cosinus-tangens/'],
+    ['hoekensom-in-driehoeken-en-vierhoeken', 'lessen/hoekensom-in-driehoeken-en-vierhoeken/'],
+    ['wat-is-een-functie', 'lessen/wat-is-een-functie/'],
+    ['voorschrift-grafiek-tabel', 'lessen/voorschrift-grafiek-tabel/'],
+    ['grafiek-van-een-tweedegraadsfunctie', 'lessen/grafiek-van-een-tweedegraadsfunctie/'],
+    ['tweedegraadsvergelijkingen-en-ongelijkheden-grafisch', 'lessen/tweedegraadsvergelijkingen-en-ongelijkheden-grafisch/'],
+    ['tweedegraadsongelijkheden', 'lessen/tweedegraadsongelijkheden/'],
+    ['ruimtefiguren', 'lessen/ruimtefiguren/'],
   ])
   assert.deepEqual(lessonsFor('andere-klas', subject.id), [])
   assert.deepEqual(lessonsFor(group.id, 'ander-vak'), [])
@@ -36,9 +129,10 @@ test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
 
 test('ABC: drie fasen met unieke kaarten, een presentatie en een lab in plaats van een leerpad', async () => {
   assert.deepEqual(board.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])
+  assert.deepEqual(board.phases.map(p => p.time), ['15 min', '30 min', '5 min'])
   const cards = board.phases.flatMap(p => p.cards)
   assert.equal(new Set(cards.map(card => card.id)).size, cards.length)
-  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'paper', 'lab', 'exit', 'reflection'])
+  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'lab', 'paper', 'exit', 'reflection'])
   const recall = cards.find(card => card.kind === 'recall')
   assert.equal(recall.thinkSeconds, 40)
   assert.deepEqual(recall.questions.map(question => question.id), ['temperatuur', 'druk'])
@@ -87,8 +181,9 @@ test('Wiskunde: eerstegraadsfuncties met lab, waardentabel en instapfiguur', asy
   const { board: mathBoard } = await mathEntry.load()
   assert.equal(mathBoard.subject, 'Wiskunde')
   assert.deepEqual(mathBoard.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])
+  assert.deepEqual(mathBoard.phases.map(p => p.time), ['15 min', '30 min', '5 min'])
   const cards = mathBoard.phases.flatMap(p => p.cards)
-  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'paper', 'lab', 'exit', 'reflection'])
+  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'lab', 'paper', 'exit', 'reflection'])
   assert.equal(new Set(cards.map(card => card.id)).size, cards.length)
   assert.equal(mathBoard.objectiveCondition, undefined)
   assert.equal(mathBoard.objectives.length, 3)
@@ -102,8 +197,29 @@ test('Wiskunde: eerstegraadsfuncties met lab, waardentabel en instapfiguur', asy
   assert.match(recall.questions[1].answer, /Beide rechten stijgen; g is steiler/)
   assert.deepEqual(recall.questions[0].visualization, { type: 'linear-function', a: 2, b: 1 })
   assert.equal(recall.questions[1].visualization, undefined, 'De tweede recallvraag opent zonder de eerste visualisatie')
-  assert.ok(cards.find(card => card.kind === 'presentation').slides.some(slide => slide.layout === 'value-table'))
+  const slides = cards.find(card => card.kind === 'presentation').slides
+  const graphSlide = slides.find(slide => slide.layout === 'linear-function')
+  assert.deepEqual(graphSlide?.figure, { a: 2, b: -1, domain: [-3, 3], range: [-3, 3] })
+  assert.match(graphSlide.caption, /f\(x\) = 2x - 1/)
+  assert.ok(graphSlide.observations.length >= 2)
+  const valueTable = slides.find(slide => slide.layout === 'value-table')
+  assert.deepEqual(valueTable.rows.map(row => [row.x, row.y]), [['−1', '−3'], ['0', '−1'], ['1', '1'], ['2', '3']])
+  assert.deepEqual(valueTable.rows.filter(row => row.highlight).map(row => row.x), ['1'])
+  assert.equal(valueTable.calculation, 'f(1) = 2 · 1 − 1 = 1')
+  const zeroSlide = slides.find(slide => slide.layout === 'equation-solver')
+  assert.equal(zeroSlide.steps.length, 4)
+  assert.match(zeroSlide.steps[0].formula, /^\\\(0=2x-1\\\)$/)
+  assert.match(zeroSlide.steps[2].formula, /\\frac\{1\}\{2\}/)
+  assert.match(zeroSlide.steps[3].annotation, /Controle: het nulpunt is \(1\/2; 0\)\./)
+  const signSlide = slides.find(slide => slide.layout === 'sign-table')
+  assert.deepEqual([signSlide.a, signSlide.b], [graphSlide.figure.a, graphSlide.figure.b])
+  assert.match(signSlide.caption, /Links van de nulwaarde/)
+  assert.match(signSlide.caption, /f\(x\) < 0/)
+  assert.match(signSlide.caption, /f\(x\) > 0/)
   const paper = cards.find(card => card.kind === 'paper')
+  assert.equal(paper.instructions.length, 6)
+  assert.ok(paper.instructions.some(instruction => /tekentabel van f\(x\) = 2x − 3/.test(instruction)))
+  assert.ok(paper.instructions.some(instruction => /tekens links en rechts van de nulwaarde verschillen/.test(instruction)))
   assert.equal(paper.extraInstructions.length, 1)
   assert.ok(paper.extraInstructions.every(instruction => !instruction.startsWith('Extra:')))
   const lab = cards.find(card => card.kind === 'lab')
@@ -113,6 +229,7 @@ test('Wiskunde: eerstegraadsfuncties met lab, waardentabel en instapfiguur', asy
   const exit = cards.find(card => card.kind === 'exit')
   assert.equal(exit.options.length, 4)
   assert.equal(exit.answerIndex, 1)
+  assert.deepEqual(exit.options, ['In (0; 4).', 'In (2; 0).', 'In (−2; 0).', 'In (0; −2).'])
   assert.equal(exit.visualization.type, 'linear-function')
 })
 

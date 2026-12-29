@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import MathText from '../../guided/MathText.vue'
 import MathSlideWrapper from './shared/MathSlideWrapper.vue'
 
 const props = defineProps({
@@ -7,15 +8,24 @@ const props = defineProps({
     revealedSteps: { type: Number, default: 0 }
 })
 
-const emit = defineEmits(['revealNext'])
+defineEmits(['revealNext'])
+const formulaRows = computed(() => props.slide.steps?.[0]?.formula
+    ? props.slide.steps.slice(0, props.revealedSteps + 1)
+    : null)
 </script>
 
 <template>
 <MathSlideWrapper solution :title="slide.title || 'Vergelijking Oplossen'">
 
     <div class="flex flex-col items-center mt-6 w-full">
-        <!-- Main Math Box (No Left Border, No Gradients) -->
-        <div class="w-full max-w-4xl bg-white border border-slide-line rounded-xl p-10 shadow-sm relative overflow-hidden">
+        <ol v-if="formulaRows" class="solver-rows">
+            <li v-for="(row, i) in formulaRows" :key="i">
+                <MathText :text="row.formula" class="solver-equation text-slide-heading font-bold text-slide-ink" />
+                <MathText v-if="row.annotation" :text="row.annotation" class="text-slide-body text-slide-ink" />
+            </li>
+        </ol>
+        <!-- De vroegere linker-/rechterlidconfiguratie blijft bruikbaar. -->
+        <div v-else class="w-full max-w-4xl bg-white border border-slide-line rounded-xl p-10 shadow-sm relative overflow-hidden">
             <!-- Grid Background -->
             <div class="absolute inset-0 pointer-events-none opacity-[0.01]"
                  style="background-image: radial-gradient(#0f172a 2px, transparent 2px); background-size: 20px 20px;">
@@ -69,3 +79,10 @@ const emit = defineEmits(['revealNext'])
 
 </MathSlideWrapper>
 </template>
+
+<style scoped>
+.solver-rows { display: grid; width: min(100%, 1300px); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.solver-rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 32px; border-bottom: 2px solid var(--color-slide-line); padding: 16px 0; }
+.solver-equation { text-align: center; }
+.solver-equation :deep(.katex) { font-size: 1.15em; }
+</style>

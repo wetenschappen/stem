@@ -54,6 +54,10 @@ defineEmits(['revealNext', 'selectAnswer', 'checkAnswer', 'copyLink', 'showConfe
             </tbody>
         </table>
 
+        <p v-if="slide.calculation" class="slide-meta value-table-calculation mt-6 normal-case" style="letter-spacing: 0.02em;">
+            Berekening: {{ slide.calculation }}
+        </p>
+
         <p v-if="slide.note" class="slide-meta mt-8 normal-case" style="letter-spacing: 0.02em;" v-html="slide.note"></p>
     </div>
 

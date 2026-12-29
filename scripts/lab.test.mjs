@@ -127,11 +127,12 @@ test('linearSign: tekens links en rechts van het nulpunt en constante functies',
   assert.deepEqual(linearSign(0, 0), { zero: null, left: '0', right: '0', constant: true })
 })
 
-test('inverseValue en inverseTable: alleen positieve x levert een waarde', () => {
+test('inverseValue en inverseTable: elke x behalve de pool 0 levert een waarde', () => {
   assert.equal(inverseValue(100, 10), 10)
   assert.equal(inverseValue(10800, 90), 120)
+  assert.equal(inverseValue(100, -5), -20)
+  assert.equal(inverseValue(-8, 2), -4)
   assert.ok(Number.isNaN(inverseValue(100, 0)))
-  assert.ok(Number.isNaN(inverseValue(100, -5)))
   assert.ok(Number.isNaN(inverseValue(100, 'a')))
   assert.ok(Number.isNaN(inverseValue(100, undefined)))
   assert.deepEqual(inverseTable(100, [2, 5, 10]), [
@@ -179,7 +180,11 @@ test('labstappen: Vraag alleen met prompt; inverse gebruikt de lesnamen', () => 
 test('kinds.js: de labtypes en hun standaardwaarden zijn aanwezig', () => {
   assert.ok(labTypeIds.includes('linear-function'))
   assert.ok(labTypeIds.includes('inverse-proportion'))
-  assert.deepEqual(labTypeIds, ['linear-function', 'inverse-proportion'])
+  assert.deepEqual(labTypeIds, [
+    'linear-function', 'statistics', 'transformations', 'equations', 'number-line', 'quadratic-function',
+    'linear-system', 'inverse-proportion', 'arithmetic', 'histogram', 'angles', 'intervals',
+    'algebra', 'logic', 'sets', 'geometry', 'vector', 'data', 'trigonometry', 'graph',
+  ])
   for (const id of labTypeIds) {
     assert.equal(typeof labTypes[id].label, 'string')
     assert.equal(typeof labTypes[id].defaults, 'object')
@@ -188,7 +193,7 @@ test('kinds.js: de labtypes en hun standaardwaarden zijn aanwezig', () => {
     'a', 'aMax', 'aMin', 'b', 'bMax', 'bMin', 'domain', 'range', 'step', 'tableValues',
   ])
   assert.deepEqual(Object.keys(labTypes['inverse-proportion'].defaults).sort(), [
-    'c', 'domain', 'nameX', 'nameY', 'range', 'step', 'symbolX', 'symbolY',
+    'bothBranches', 'c', 'cOptions', 'domain', 'nameX', 'nameY', 'range', 'step', 'symbolX', 'symbolY',
     'tableValues', 'unitX', 'unitY', 'x', 'xLabel', 'xMax', 'xMin', 'yLabel',
   ])
 })

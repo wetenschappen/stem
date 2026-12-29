@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
-import MathText from '../guided/MathText.vue'
 import LabSteps from './LabSteps.vue'
 import LinearFunctionScene from './LinearFunctionScene.vue'
 import LinearSignTable from './LinearSignTable.vue'
@@ -57,8 +56,6 @@ const bValue = ref(props.b)
 watch(() => props.a, value => { aValue.value = value })
 watch(() => props.b, value => { bValue.value = value })
 
-const formula = computed(() => formatLinearFormula(aValue.value, bValue.value))
-const formulaText = computed(() => `\\(${formula.value}\\)`)
 const trend = computed(() => linearTrend(aValue.value))
 const zeroLabel = computed(() => linearZeroPointLabel(aValue.value, bValue.value))
 
@@ -186,7 +183,6 @@ const highlightRow = row => Math.abs(Number(row.x) - selectedX.value) < 1e-9
 <template>
   <section class="function-lab lab-cockpit" :aria-labelledby="formulaId">
     <div class="lab-cockpit__bar">
-      <MathText :id="formulaId" class="lab-formula" :text="formulaText" />
       <LabSteps v-model="activeStep" :steps="steps" :id-prefix="prefix" label="Labonderdelen van de eerstegraadsfunctie" />
     </div>
 
@@ -197,6 +193,7 @@ const highlightRow = row => Math.abs(Number(row.x) - selectedX.value) < 1e-9
         <div class="lab-visual">
           <LinearFunctionScene v-if="activeStep === 'grafiek'"
             :a="aValue" :b="bValue" :domain="domain" :range="range"
+            :formula-id="formulaId"
             :description="`${interceptText} ${zeroText}`" />
         </div>
 
@@ -229,6 +226,7 @@ const highlightRow = row => Math.abs(Number(row.x) - selectedX.value) < 1e-9
           <LinearFunctionScene v-if="activeStep === 'vraag'"
             :a="aValue" :b="bValue"
             :domain="domain" :range="range"
+            :formula-id="formulaId"
             focus="intercept"
             :reference="previousLine"
             :description="vraagDescription" />
@@ -282,6 +280,7 @@ const highlightRow = row => Math.abs(Number(row.x) - selectedX.value) < 1e-9
           <LinearFunctionScene v-if="activeStep === 'kenmerken'"
             :a="aValue" :b="bValue"
             :domain="domain" :range="range"
+            :formula-id="formulaId"
             :focus="activeFeature"
             :description="activeFeatureText" />
         </div>
@@ -313,6 +312,7 @@ const highlightRow = row => Math.abs(Number(row.x) - selectedX.value) < 1e-9
           <LinearFunctionScene v-if="activeStep === 'tabel'"
             :a="aValue" :b="bValue"
             :domain="domain" :range="range"
+            :formula-id="formulaId"
             focus="point"
             :x="selectedX"
             :description="tableDescription" />

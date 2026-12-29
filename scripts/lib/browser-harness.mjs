@@ -25,6 +25,7 @@ export async function runBrowser(name, test, { dev = false } = {}) {
   const preview = spawn(process.execPath, [join(projectRoot, 'node_modules/vite/bin/vite.js'), ...(dev ? [] : ['preview']), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: projectRoot, stdio: 'pipe' })
   const chromeArgs = [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    '--window-size=1280,800',
     ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     `--remote-debugging-port=${chromePort}`, `--user-data-dir=${profile}`, 'about:blank',
   ]

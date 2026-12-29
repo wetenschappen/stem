@@ -95,9 +95,4 @@ defineExpose({ heading })
   color: var(--color-ink);
   font-size: 1.2em;
 }
-@media (max-width: 480px) {
-  .activity-sheet.activity-paper .tasks { padding-inline-start: 1.5em }
-  .activity-sheet.activity-paper .tasks li { font-size: clamp(22px, 6vw, 26px) }
-  .activity-sheet.activity-paper .paper-extra-tasks li { font-size: clamp(20px, 5.2vw, 22px) }
-}
 </style>

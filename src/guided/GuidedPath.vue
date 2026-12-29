@@ -362,20 +362,4 @@ function acceptHelp() {
 .guided-footer { justify-content: space-between; gap: 16px; padding: 12px var(--guided-inset) max(12px, env(safe-area-inset-bottom)); }
 .guided-forward { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 24px; }
 button:disabled { cursor: not-allowed; background: var(--color-panel-muted); color: var(--color-ink-soft); border: 2px solid var(--color-line); box-shadow: none; }
-@media (max-width: 640px) {
-  .guided-progress-copy { padding-block: 6px; font-size: .9rem }
-  .guided-shell .fullscreen-bar, .guided-footer { gap: 8px }
-  .guided-header { flex-direction: column; gap: 4px; }
-  .guided-fs-btn span { display: none; }
-  .guided-class { font-size: 0.875rem; }
-  .guided-option { padding-inline: 16px }
-  .guided-footer { align-items: stretch; }
-  .guided-forward { flex: 1; }
-  .guided-forward .guided-small { width: 100%; text-align: right; }
-  .guided-primary { padding: 12px 16px; }
-}
-@media (max-height: 500px) {
-  .guided-shell { overflow-y: auto }
-  .guided-shell .fullscreen-body { flex: 1 0 auto; overflow: visible }
-}
 </style>

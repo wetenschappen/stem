@@ -99,8 +99,4 @@ body:has(.toolbox-dialog:modal, .board-goals-dialog:modal) { overflow: hidden }
   box-shadow: none;
 }
 .teacher-dialog.board-dialog .board-dialog-head .board-dialog-close:is(:hover, :focus-visible)::after { height: 4px }
-@media (max-width: 380px) {
-  .board-dialog-head { grid-template-columns: minmax(0, 1fr); }
-  .teacher-dialog.board-dialog .board-dialog-head .board-dialog-close { justify-self: start; }
-}
 </style>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import MathText from '../guided/MathText.vue'
 import CoordinatePlane from './CoordinatePlane.vue'
 import { formatDecimal } from './plot.js'
 import {
@@ -17,6 +18,7 @@ const props = defineProps({
   description: { type: String, default: '' },
   xLabel: { type: String, default: 'x' },
   yLabel: { type: String, default: 'y' },
+  formulaId: { type: String, default: undefined },
 })
 
 function normalizedSpan(value, fallback) {
@@ -35,6 +37,7 @@ function within(value, span) {
 }
 
 const formula = computed(() => formatLinearFormula(props.a, props.b))
+const formulaText = computed(() => `\\(${formula.value}\\)`)
 const zero = computed(() => linearZero(props.a, props.b))
 const zeroInfo = computed(() => linearZeroInfo(props.a, props.b))
 const zeroLabel = computed(() => linearZeroPointLabel(props.a, props.b))
@@ -164,14 +167,48 @@ const ariaLabel = computed(() => {
 </script>
 
 <template>
-  <CoordinatePlane
-    class="coordinate-plane--lab coordinate-plane--b2 coordinate-plane--scene"
-    :domain="domain"
-    :range="range"
-    :curves="curves"
-    :points="points"
-    :segments="segments"
-    :x-label="xLabel"
-    :y-label="yLabel"
-    :aria-label="ariaLabel" />
+  <div class="function-scene">
+    <CoordinatePlane
+      class="coordinate-plane--lab coordinate-plane--b2 coordinate-plane--scene"
+      fill
+      :domain="domain"
+      :range="range"
+      :curves="curves"
+      :points="points"
+      :segments="segments"
+      :x-label="xLabel"
+      :y-label="yLabel"
+      :aria-label="ariaLabel" />
+    <MathText :id="formulaId" class="lab-formula" :text="formulaText" />
+  </div>
 </template>
+
+<style scoped>
+.function-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+/* Het voorschrift staat als krijtschrift in de lege hoek van het assenstelsel. */
+.function-scene .lab-formula {
+  position: absolute;
+  top: clamp(4px, .9vw, 14px);
+  left: clamp(2px, .5vw, 8px);
+  z-index: 1;
+  margin: 0;
+  padding: 2px 8px 2px 2px;
+  color: var(--color-ink);
+  background-color: var(--abc-sheet);
+  background-image: var(--abc-fibres);
+  font-size: clamp(22px, 2.1vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-height: 560px) {
+  .function-scene .lab-formula { font-size: clamp(11px, 2.2vw, 15px); padding: 1px 4px 1px 1px; }
+}
+</style>
