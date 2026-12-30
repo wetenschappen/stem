@@ -305,7 +305,6 @@ export async function run() {
     assert.ok(await evaluate('document.querySelectorAll(".tasks li").length >= 4'))
     assert.match(await text('.paper-reading > .tasks'), /Stel de tekentabel van f\(x\) = 2x − 3 op/)
     assert.match(await text('.paper-reading > .tasks'), /tekens links en rechts van de nulwaarde verschillen/)
-    assert.equal(await evaluate('!!document.querySelector(".volume-comparison")'), false)
     assert.equal(await evaluate('document.querySelector(".stepnav > button:last-child").textContent.trim()'), 'Exitticket')
     await click('Terug')
     await waitFor(() => evaluate('!!document.querySelector(".function-lab")'), 'terug naar het leerlab')
@@ -874,74 +873,6 @@ export async function run() {
     assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="b"] button[aria-label="b groter"]').disabled`), true)
     assert.match(await formula(), /^f\(x\)=4x\+6/)
 
-    // Fysicalab (wet van Boyle): dezelfde stappentabs en dezelfde compacte cockpit.
-    await command('Page.navigate', { url: origin + 'lessen/druk-en-volume/' })
-    await waitFor(() => evaluate('!!document.querySelector("#abc-card-lab")'), 'fysicabord')
-    await action(`document.querySelector('#abc-card-lab').click()`)
-    await waitFor(() => evaluate('!!document.querySelector(".inverse-proportion-lab")'), 'lab voor druk en volume')
-    assert.equal(await evaluate('document.activeElement === document.querySelector(".activity-title")'), true)
-    assert.match(await text('.activity-title'), /Verander het volume van het gas\./)
-    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.lab-panel--vraag')).display`), 'none')
-    assert.equal(await evaluate(`document.querySelector('.lab-step[data-step="grafiek"]').getAttribute('aria-selected')`), 'true')
-    assert.match(await text('.lab-current'), /V\s*=\s*90\s*mL/)
-    assert.match(await text('.lab-current'), /p\s*=\s*120\s*kPa/)
-    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="V"] input[type=range]').value`), '90')
-    assert.match(await text('.lab-formula'), /10800/)
-
-    const boyleLabel = await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`)
-    await evaluate(`document.querySelector('.parameter-control[data-parameter="V"] input[type=range]').focus()`)
-    await press('ArrowRight', 39)
-    await waitFor(async () => /V\s*=\s*100\s*mL/.test(await text('.lab-current')), 'pijltjestoets verandert het volume')
-    assert.match(await text('.lab-current'), /p\s*=\s*108\s*kPa/)
-    assert.notEqual(await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`), boyleLabel)
-    await hit('.parameter-control[data-parameter="V"] button[aria-label="V kleiner"]')
-    await waitFor(async () => /V\s*=\s*90\s*mL/.test(await text('.lab-current')), 'knop V kleiner')
-    assert.match(await text('.lab-current'), /p\s*=\s*120\s*kPa/)
-
-    // Een gewijzigd volume werkt en past ook op 901×600.
-    await resize(901, 600)
-    await evaluate(`document.querySelector('.parameter-control[data-parameter="V"] input[type=range]').focus()`)
-    await press('ArrowRight', 39)
-    await waitFor(async () => /V\s*=\s*100\s*mL/.test(await text('.lab-current')), 'gewijzigd volume op 901×600')
-    assert.match(await text('.lab-current'), /p\s*=\s*108\s*kPa/)
-    assert.ok(await evaluate(`(() => {
-      const doc = document.documentElement
-      return doc.scrollWidth <= doc.clientWidth && doc.scrollHeight <= doc.clientHeight
-    })()`), 'Gewijzigd volume en druk passen zonder scrollen op 901×600')
-    await openStep('verband')
-    assert.equal(await text('.activity-title'), 'Verband tussen druk en volume')
-    assert.match(await text('.lab-product'), /V\s*·\s*p\s*=\s*10800/)
-    await openStep('tabel')
-    assert.equal(await text('.activity-title'), 'Waardentabel')
-    await openStep('grafiek')
-    await hit('.parameter-control[data-parameter="V"] button[aria-label="V kleiner"]')
-    await waitFor(async () => /V\s*=\s*90\s*mL/.test(await text('.lab-current')), 'terug naar 90 mL')
-    await resize(1280, 720)
-
-    await openStep('vraag')
-    assert.equal(await text('.activity-title'), 'Onderzoeksvraag')
-    assert.match(await text('.lab-prompt'), /Kijk wat er met de druk gebeurt/)
-
-    await openStep('verband')
-    assert.equal(await text('.activity-title'), 'Verband tussen druk en volume')
-    assert.equal(await evaluate(`document.querySelector('.lab-panel--verband .lab-prompt')`), null)
-    assert.match(await text('.lab-product'), /V\s*·\s*p\s*=\s*10800/)
-    assert.match(await text('.lab-trend'), /hyperbooltak/)
-
-    await openStep('tabel')
-    assert.equal(await text('.activity-title'), 'Waardentabel')
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.value-table td')].map(cell => cell.textContent.trim())`),
-      ['30', '60', '90', '120', '360', '180', '120', '90'])
-    assert.equal(await evaluate(`[...document.querySelectorAll('.value-table__cell--highlight')].map(cell => cell.textContent.trim()).join(',')`),
-      '90,120')
-
-    await openStep('grafiek')
-    await evaluate(`document.querySelector('.lab-step[data-step="grafiek"]').focus()`)
-    await press('ArrowRight', 39)
-    await waitFor(() => evaluate(`document.querySelector('.lab-step[data-step="vraag"]').getAttribute('aria-selected') === 'true'
-      && document.activeElement === document.querySelector('.lab-step[data-step="vraag"]')`), 'pijltje rechts wisselt Boyle-tab')
-
-    await checkLabFit('fysicalab', ['grafiek', 'vraag', 'verband', 'tabel'])
     await resize(1280, 720)
     assert.deepEqual(exceptions, [])
   })

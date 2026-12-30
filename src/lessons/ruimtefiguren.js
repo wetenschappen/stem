@@ -48,11 +48,16 @@ export const board = {
               revealText: 'Van boven zie je bij beide een cirkel: bij de kegel staat de top in het middelpunt, bij de cilinder zie je het bovenvlak. Van opzij zie je bij de kegel een driehoek en bij de cilinder een rechthoek. Hetzelfde voorwerp geeft dus verschillende 2D-aanzichten, afhankelijk van de kijkrichting.',
             },
             {
-              layout: 'properties', title: 'De zes ruimtefiguren: vlakken, ribben, hoekpunten',
+              layout: 'properties', title: 'De zes ruimtefiguren (1): kubus, balk en piramide',
               properties: [
                 { label: 'Kubus', value: '6 vierkante vlakken · 12 ribben (alle even lang) · 8 hoekpunten. In elk hoekpunt komen 3 ribben samen.' },
                 { label: 'Balk', value: '6 rechthoekige vlakken · 12 ribben · 8 hoekpunten. Lengte, breedte en hoogte kunnen verschillen.' },
                 { label: 'Piramide (vierkant grondvlak)', value: '5 vlakken (1 vierkant + 4 driehoeken) · 8 ribben · 5 hoekpunten (4 + 1 top).' },
+              ],
+            },
+            {
+              layout: 'properties', title: 'De zes ruimtefiguren (2): bol, kegel en cilinder',
+              properties: [
                 { label: 'Bol', value: '1 gebogen oppervlak · 0 ribben · 0 hoekpunten.' },
                 { label: 'Kegel', value: '2 vlakken (1 cirkel + 1 gebogen) · 1 ribbe (de cirkelrand) · 1 hoekpunt (de top).' },
                 { label: 'Cilinder', value: '3 vlakken (2 cirkels + 1 gebogen) · 2 ribben (de cirkelranden) · 0 hoekpunten.' },
@@ -60,7 +65,7 @@ export const board = {
               summary: 'Afspraak: bij een kegel en een cilinder telt de cirkelrand van een rond vlak als ribbe; de top van de kegel is een hoekpunt.',
             },
             {
-              layout: 'properties', title: 'Aanzichten: vooraanzicht, bovenaanzicht en zijaanzicht',
+              layout: 'properties', title: 'Aanzichten: voor, boven en zij',
               properties: [
                 { label: 'Kubus', value: 'Voor: vierkant · Boven: vierkant · Zij: vierkant.' },
                 { label: 'Balk (lengte l, breedte b, hoogte h)', value: 'Voor: rechthoek l × h · Boven: rechthoek l × b · Zij: rechthoek b × h.' },
@@ -69,7 +74,7 @@ export const board = {
                 { label: 'Kegel', value: 'Voor: driehoek · Boven: cirkel met de top in het middelpunt · Zij: driehoek.' },
                 { label: 'Cilinder', value: 'Voor: rechthoek · Boven: cirkel · Zij: rechthoek.' },
               ],
-              summary: 'In een aanzicht verdwijnt de richting waarin je kijkt: het vooraanzicht toont lengte en hoogte, het bovenaanzicht lengte en breedte, het zijaanzicht breedte en hoogte.',
+              summary: 'Eén richting valt weg: voor lengte en hoogte, boven lengte en breedte, zij breedte en hoogte.',
             },
             {
               layout: 'equation-solver', title: 'Uitgewerkt voorbeeld: vlakken, ribben en hoekpunten van een kubus',
@@ -94,9 +99,9 @@ export const board = {
               term: 'Onderlinge ligging van twee rechten in de ruimte',
               explanation: 'Twee rechten in de ruimte kunnen elkaar snijden, evenwijdig zijn of kruisend zijn. De kubus ABCD.EFGH toont alle drie de gevallen.',
               conditions: [
-                'Snijdend: ze hebben precies één gemeenschappelijk punt, bijvoorbeeld AB en BC in B. Als de hoek 90° is, staan ze loodrecht op elkaar: AB ⊥ BC.',
-                'Evenwijdig: ze liggen in hetzelfde vlak en hebben geen gemeenschappelijk punt, bijvoorbeeld AB ∥ EF. Samenvallend betekent dezelfde rechte.',
-                'Kruisend: ze hebben geen gemeenschappelijk punt én ze liggen niet in hetzelfde vlak, bijvoorbeeld AB en CG.',
+                'Snijdend: precies één gemeenschappelijk punt, zoals AB en BC in B. Loodrecht bij 90°: AB ⊥ BC.',
+                'Evenwijdig: in hetzelfde vlak, geen punt gemeen, zoals AB ∥ EF; samenvallend = dezelfde rechte.',
+                'Kruisend: geen gemeenschappelijk punt én niet in hetzelfde vlak, zoals AB en CG.',
               ],
               examples: [
                 { formula: 'AB ∥ EF', note: 'evenwijdig, beide in het vlak ABFE' },
@@ -120,19 +125,24 @@ export const board = {
               explanation: 'Een symmetrievlak is een vlak dat de ruimtefiguur op zichzelf spiegelt: elk punt van de figuur heeft een spiegelbeeld aan de andere kant van het vlak, op dezelfde afstand, en dat spiegelbeeld hoort ook bij de figuur.',
               conditions: [
                 'Bol: elk vlak door het middelpunt is een symmetrievlak (oneindig veel).',
-                'Kubus: elk vlak door het midden, evenwijdig met een vlak, is een symmetrievlak; ook een diagonaal vlak door twee overstaande ribben (samen 9 vlakken).',
-                'Balk (lengte, breedte en hoogte verschillend): 3 symmetrievlakken, telkens evenwijdig met een paar overstaande vlakken door het midden.',
+                'Kubus: 9 symmetrievlakken: 3 evenwijdig met een vlak, 6 diagonaal door overstaande ribben.',
+                'Balk (l, b, h verschillend): 3 symmetrievlakken, evenwijdig met een paar overstaande vlakken.',
                 'Piramide met vierkant grondvlak: 4 symmetrievlakken door de top.',
                 'Cilinder: elk vlak door de as en het horizontale vlak halverwege de hoogte.',
                 'Kegel: elk vlak door de as, de rechte door de top en het middelpunt van het grondvlak.',
               ],
             },
             {
-              layout: 'summary', title: 'Onthoud',
+              layout: 'summary', title: 'Onthoud (1): figuren en aanzichten',
               items: [
                 'Kubus en balk: 6 vlakken, 12 ribben, 8 hoekpunten. Piramide met vierkant grondvlak: 5 vlakken, 8 ribben, 5 hoekpunten.',
                 'Bol: 1 gebogen oppervlak, 0 ribben, 0 hoekpunten. Kegel: 2 vlakken, 1 ribbe, 1 hoekpunt. Cilinder: 3 vlakken, 2 ribben, 0 hoekpunten.',
                 'Aanzichten: vooraanzicht (lengte × hoogte), bovenaanzicht (lengte × breedte), zijaanzicht (breedte × hoogte).',
+              ],
+            },
+            {
+              layout: 'summary', title: 'Onthoud (2): rechten en symmetrie',
+              items: [
                 'Een 2D-tekening verliest informatie over lengtes, hoeken, onderlinge ligging van rechten en verborgen delen.',
                 'Twee rechten zijn snijdend (één punt), evenwijdig (zelfde vlak, geen punt) of kruisend (geen punt, niet in één vlak).',
                 'Een symmetrievlak spiegelt de figuur op zichzelf.',

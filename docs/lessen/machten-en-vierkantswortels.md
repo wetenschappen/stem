@@ -38,8 +38,7 @@ Leerplandoel: LPD 14 · Machten en vierkantswortels (I-Wis-a, Wiskunde 1ste graa
 1. **Titel — Machten en vierkantswortels.** Onderschrift: grondtal, exponent en de positieve wortel.
 2. **Denkvraag — (−3)² of −3²?** Nee, de uitkomsten zijn niet gelijk: (−3)² = (−3) · (−3) = 9, want het minteken hoort bij het grondtal. Zonder haakjes: −3² = −(3 · 3) = −9, want de macht gaat voor het minteken.
 3. **Definitie — Wat is een macht?** In a^n is a het grondtal en n de exponent. De exponent zegt hoe vaak je het grondtal als factor vermenigvuldigt: a^n = a · a · … · a (n factoren).
-   - a^1 = a en a^0 = 1 voor a ≠ 0.
-   - 0^0 is niet gedefinieerd.
+   - a^1 = a en a^0 = 1 voor a ≠ 0; 0^0 is niet gedefinieerd.
    - a^(−n) = 1/a^n voor a ≠ 0.
    - Een breuk tot een macht: (a/b)^n = a^n/b^n voor b ≠ 0.
    - Voorbeelden: 2^5 = 2 · 2 · 2 · 2 · 2 = 32; 10^(−2) = 1/10² = 1/100; (2/3)^3 = 2³/3³ = 8/27.
@@ -55,9 +54,8 @@ Leerplandoel: LPD 14 · Machten en vierkantswortels (I-Wis-a, Wiskunde 1ste graa
    - (2/3)³ = (2 · 2 · 2)/(3 · 3 · 3) = 8/27: teller en noemer elk tot de derde macht (2³ = 8 en 3³ = 27).
    - 10^(−2) = 1/10² = 1/100 = 0,01: een negatieve exponent betekent de omgekeerde van de macht.
    - 2^0 = 1: elk getal verschillend van 0 tot de macht 0 is 1.
-7. **Definitie — Wat is een vierkantswortel?** De vierkantswortel van een niet-negatief getal a is het niet-negatieve getal waarvan het kwadraat a is: √a = b betekent b ≥ 0 en b² = a.
-   - √0 = 0.
-   - Voor a > 0 is er precies één niet-negatieve wortel.
+7. **Definitie — Wat is een vierkantswortel?** De vierkantswortel √a is het getal b ≥ 0 met b² = a.
+   - √0 = 0; voor a > 0 is er precies één niet-negatieve wortel.
    - De wortel van een negatief getal bestaat niet in de reële getallen.
    - Een volkomen kwadraat is het kwadraat van een natuurlijk getal: 0, 1, 4, 9, 16, 25, ...
    - Voorbeelden: √144 = 12 (want 12² = 144); √0 = 0 (want 0² = 0); √(9/16) = 3/4 (want (3/4)² = 9/16).

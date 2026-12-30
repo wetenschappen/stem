@@ -196,4 +196,4 @@ Berekening: er zijn 8 broodjes; 3 daarvan kosten € 3. `3 : 8 = 0,375 = 37,5 %`
 
 - **Ik kan gegevens aflezen uit een tabel, een staafdiagram, een cirkeldiagram en een lijndiagram.** Bewijs: B1 opgaven 1–5 (tabel, staafdiagram, cirkeldiagram, lijndiagram) en B2 opgaven 1–5.
 - **Ik kan met gegevens rekenen, zoals een tijdsverschil, een prijs of een percentage berekenen.** Bewijs: B1 opgaven 1 (tijdsverschil), 2 (prijs), 4 (percentage), 5 (negatieve verandering); B2 opgaven 1, 2, 4, 5; C1 (percentage uit een puntenstrook).
-- **Ik kan de juiste voorstellingswijze kiezen voor een situatie en mijn keuze verklaren.** Bewijs: B1 opgave 6 (lijndiagram bij verloop in de tijd), B2 opgave 3–4 en de extra opgave over de afgeknotte y-as.
+- **Ik kan de juiste voorstellingswijze kiezen voor een situatie en mijn keuze verklaren.** Bewijs: B1 opgave 6 (lijndiagram bij verloop in de tijd) en de extra opgave over de afgeknotte y-as.

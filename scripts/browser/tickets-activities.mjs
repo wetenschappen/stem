@@ -12,9 +12,9 @@ export async function run() {
       visiblePicker, unlockPicker, exceptions,
     } = createBoardHelpers(ctx)
     const goals = [
-      'Ik kan voorspellen wat er met de druk gebeurt als ik gas samendruk.',
-      'Ik kan met een tekening van de deeltjes uitleggen waarom de druk verandert.',
-      'Ik kan de nieuwe druk berekenen.',
+      'Ik kan aflezen wat a en b met de rechte doen.',
+      'Ik kan de grafiek van f(x) = ax + b tekenen met een waardentabel.',
+      'Ik kan de nulwaarde berekenen en de tekentabel opstellen.',
     ]
     const openingSlide = () => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"')
     async function finishTimer(label) {
@@ -79,7 +79,7 @@ export async function run() {
             && document.documentElement.scrollWidth <= document.documentElement.clientWidth
         })()`), `${image}: één vraagkop en vier klikbare regels op het papier bij ${width}×${height}`)
         assert.deepEqual(await highlights(), Array(4).fill(transparent), 'Alle opties beginnen zonder markering')
-        if (figure === '.volume-comparison') await checkTicketLayout(width)
+        await checkTicketLayout(width)
         const before = await geometry()
         if (width >= 1280) {
           assert.ok(before.every(rect => rect.top >= 0 && rect.bottom <= height + 1),
@@ -111,11 +111,10 @@ export async function run() {
     }
 
     await resize(1280, 720)
-    await open('lessen/druk-en-volume/')
+    await open('lessen/eerstegraadsfuncties/')
     await at(boardUrl, '.agenda h1')
     const overviewPaper = await boardPaper()
     const normalPaperTab = await paperTabStyle()
-    const physicsLogo = await evaluate("document.querySelector('.board-subject .subject-icon').innerHTML")
     const cardIcon = await evaluate("document.querySelector('#abc-card-voorspel .tile-symbol').innerHTML")
     // Twee eerdere trekkingen op hetzelfde lesbord voor de controle op ontdubbeling.
     await visiblePicker()
@@ -139,15 +138,13 @@ export async function run() {
     assert.equal(await text('.board-back span'), 'ABC-overzicht')
     await checkPhase('A Instap')
     assert.equal(await evaluate('document.querySelectorAll(".ticket h1").length'), 1)
-    assert.equal(await text('.ticket h1'), 'Wat zegt gelijke temperatuur over de gemiddelde snelheid van de gasdeeltjes?')
+    assert.equal(await text('.ticket h1'), 'Hoe veranderen de y-waarden als je van links naar rechts langs deze rechte gaat? Hoe zie je dat?')
     assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
     assert.equal(await evaluate('document.activeElement.matches(".ticket h1")'), true)
-    assert.doesNotMatch(await text('.ticket'), /Voorspel de druk|A\s*Instap/)
-    assert.match(await text('.recall-situation'), /temperatuur gelijk/)
-    assert.ok(await evaluate('!!document.querySelector(".volume-comparison")'), 'Instap toont de vergelijking uit haar lesdata')
-    assert.equal(await evaluate(`document.querySelector('.volume-comparison__states').innerText.replace(/\\s+/g, ' ').trim()`), 'Vóór 100 mL → Na 50 mL')
-    assert.match(await text('.volume-comparison__notes'), /Evenveel deeltjes.*Temperatuur gelijk/s)
-    assert.equal(await evaluate('document.querySelector(".volume-comparison__heat") === null'), true, 'De instap toont geen warmtestreepjes')
+    assert.doesNotMatch(await text('.ticket'), /Voorspel de helling|A\s*Instap/)
+    assert.equal(await evaluate('!!document.querySelector(".recall-situation")'), false)
+    assert.ok(await evaluate('!!document.querySelector(".function-figure .coordinate-plane")'), 'Instap toont de rechte uit haar lesdata')
+    assert.match(await evaluate("document.querySelector('.function-figure__formula').textContent.replace(/\\s+/g, '')"), /f\(x\)=2x\+1/)
     assert.equal(await evaluate(`document.querySelector('.ticket h1 .ticket-question-icon[aria-hidden=true]').innerHTML`), cardIcon)
     assert.equal(await evaluate(`document.querySelector('.activity-sheet .recall-cue') === null`), true)
     assert.deepEqual(await paperTabStyle(), normalPaperTab, 'De terugknop behoudt kleur en vorm van de papiertab')
@@ -160,7 +157,6 @@ export async function run() {
     assert.ok(await evaluate(`(() => {
       const content = document.querySelector('.ticket')
       const prompt = content.querySelector('h1').getBoundingClientRect()
-      const situation = content.querySelector('.recall-situation').getBoundingClientRect()
       const icon = content.querySelector('.ticket-question-icon')
       const iconBox = icon.getBoundingClientRect()
       const questionText = content.querySelector('h1 > span').getBoundingClientRect()
@@ -168,30 +164,97 @@ export async function run() {
       const style = getComputedStyle(content)
       return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderInlineStartWidth === '0px'
         && prompt.left === subject.getBoundingClientRect().left && iconBox.left === prompt.left
-        && iconBox.right <= questionText.left && situation.bottom <= prompt.top + 1
+        && iconBox.right <= questionText.left
         && getComputedStyle(icon).color === 'rgb(23, 37, 43)'
     })()`), 'De donkere denkballon staat links naast de hoofdvraag')
     assert.ok(await evaluate(`(() => {
       const question = document.querySelector('.ticket-question')
       const keys = [...document.querySelectorAll('.ticket-copy .activity-emphasis')]
-      const figure = document.querySelector('.volume-comparison')
-      const description = figure.querySelector('.volume-comparison__sr-only').textContent
+      const figure = document.querySelector('.function-figure')
+      const plane = figure.querySelector('svg[role=img]')
       return parseFloat(getComputedStyle(question).fontSize) >= 34
         && keys.length > 0
         && keys.every(key => {
-          const text = key.closest('.recall-situation, .ticket-question')
+          const text = key.closest('.ticket-question')
           return Number(getComputedStyle(key).fontWeight) >= 700
             && text && getComputedStyle(key).color === getComputedStyle(text).color
         })
-        && description.includes('acht deeltjes')
-        && !/druk|verdubbelt/i.test([...figure.querySelectorAll('.volume-comparison__states, .volume-comparison__notes')]
-          .map(element => element.innerText).join(' '))
-    })()`), 'Instapvraag houdt donkere typografische nadruk; het schema toont volume en aantal deeltjes, niet het drukantwoord')
+        && (plane.getAttribute('aria-label') ?? '').includes('De grafiek van')
+        && figure.querySelectorAll('.coordinate-plane__point').length === 2
+        && figure.querySelectorAll('.coordinate-plane__point-label').length === 2
+    })()`), 'Instapvraag houdt donkere typografische nadruk; de functiefiguur toont de rechte met haar snijpunten')
+    await checkRecallFooter()
+    await reviewImages('W1-wiskunde-instap', true)
+    await resize(901, 600)
+    await hit('.ticket-reveal')
+    assert.equal(await text('.think-digits'), '0:00', 'De denkballon slaat de nog niet gestarte denktijd over')
+    assert.equal(await text('.think-status'), 'Denktijd overgeslagen')
+    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
+    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-label')"), 'Verberg antwoord')
+    assert.equal(await evaluate("document.querySelector('.think-digits').disabled"), true)
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.think-controls button')].map(button => button.getAttribute('aria-label') || button.innerText.trim())"),
+      ['Volgende vraag'])
+    assert.equal(await evaluate("document.querySelector('.ticket-next-question').disabled"), false, 'Vroeg onthullen maakt de volgende vraag beschikbaar')
+    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
+    await resize(1280, 720)
+    await checkRecallFooter()
+    await evaluate('window.scrollTo(0, 0)')
+    assert.ok(await evaluate(`(() => {
+      const selectors = ['.ticket-question', '.function-figure', '.think-bar', '.feedback-answer', '.stepnav']
+      const style = getComputedStyle(document.querySelector('.ticket-question'))
+      return selectors.every(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect()
+        return box.top >= 0 && box.bottom <= innerHeight + 1
+      }) && window.scrollY === 0 && style.fontFamily.includes('Kalam') && style.color === 'rgb(23, 37, 43)'
+    })()`), 'Op 1280×720 blijven Kalam-hoofdvraag, verkleinde grafiek, timer, feedback en nav tegelijk zichtbaar')
+    await screenshot('W1-wiskunde-instap-antwoord-1280', true)
+    await hit('.ticket-next-question')
+    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
+    assert.equal(await text('.ticket h1'), 'Vergelijk f(x) = x + 1 met g(x) = 3x + 1. Wat verandert er aan de grafiek? Wat blijft gelijk?')
+    assert.equal(await evaluate('!!document.querySelector(".function-figure, .recall-situation, .feedback-answer")'), false)
+    assert.ok(await evaluate("document.querySelector('.ticket-layout').classList.contains('ticket-layout--solo')"))
+    assert.equal(await text('.think-digits'), '0:40')
+    assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false)
+    assert.equal(await evaluate("document.querySelector('.ticket-previous-question').getAttribute('aria-label')"), 'Vorige vraag')
+    assert.ok(await evaluate(`(() => {
+      const previous = document.querySelector('.ticket-previous-question')
+      const clock = document.querySelector('.think-clock')
+      return previous.innerText.trim() === ''
+        && previous.getBoundingClientRect().right <= clock.getBoundingClientRect().left
+    })()`), 'De pijl naar de vorige vraag staat links van de timer')
+    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
+    await hit('.ticket-previous-question')
+    assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
+    assert.ok(await evaluate('!!document.querySelector(".function-figure .coordinate-plane")'), 'Terug naar vraag 1 herstelt de grafiek')
+    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
+    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'true')
+    await hit('.ticket-next-question')
+    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
+    assert.equal(await text('.think-digits'), '0:40', 'Een onbeantwoorde eerdere vraag krijgt een nieuwe timer')
+    await hit('.think-digits')
+    await waitFor(async () => await text('.think-digits') !== '0:40', 'wiskundige tweede timer telt af')
+    await hit('.ticket-reveal')
+    assert.equal(await text('.think-digits'), '0:00', 'De denkballon stopt ook een lopende denktijd')
+    assert.equal(await text('.think-status'), 'Denktijd overgeslagen')
+    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
+    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false)
+    await hit('.ticket-previous-question')
+    assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
+    assert.ok(await evaluate('!!document.querySelector(".function-figure .coordinate-plane")'), 'De opgeloste vraag behoudt haar grafiek')
+    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
+    await hit('.ticket-next-question')
+    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
+    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
+    await hit('.think-status')
+    assert.equal(await text('.think-digits'), '0:40', 'Denktijd opnieuw starten na een overgeslagen vraag')
+    assert.equal(await text('.think-status'), 'Denktijd')
+    assert.equal(await evaluate('!!document.querySelector(".feedback-answer")'), false)
+    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-label')"), 'Toon antwoord')
     await visiblePicker()
     assert.ok(![firstName, secondName].includes(await unlockPicker()), 'Dezelfde trekking loopt door binnen het lesbord')
     await hit('.name-picker [aria-label="Sluit naamkiezer"]')
     await hit('.toolbar .board-back')
-    await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'terug op het ABC-bord')
+    await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'wiskundig ABC-overzicht')
 
     // Instap: beide open vragen hebben een timer en expliciete antwoordonthulling; die mag de leerkracht overslaan.
     await resize(1024, 768)
@@ -279,15 +342,15 @@ export async function run() {
       const answer = document.querySelector('.feedback-answer')?.getBoundingClientRect()
       return answer && answer.top >= 0 && answer.bottom <= innerHeight + 1
     })()`), 'Een klik op de denkballon bij de vraag brengt het hele antwoord in beeld op 1280×720')
-    assert.match(await text('.feedback-answer'), /gemiddeld even snel/)
+    assert.match(await text('.feedback-answer'), /y-waarden worden groter/)
     await resize(1280, 720)
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
     assert.equal(await evaluate("document.querySelector('.ticket-next-question').disabled"), false)
     assert.equal(await evaluate("document.querySelector('.ticket-next-question').getAttribute('aria-label')"), 'Volgende vraag')
     await hit('.ticket-next-question')
     assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
-    assert.equal(await text('.ticket h1'), 'Bij gelijke temperatuur krijgt hetzelfde gas half zoveel ruimte. Wat gebeurt er met de druk?')
-    assert.equal(await evaluate('!!document.querySelector(".recall-situation, .volume-comparison, .feedback-answer")'), false)
+    assert.equal(await text('.ticket h1'), 'Vergelijk f(x) = x + 1 met g(x) = 3x + 1. Wat verandert er aan de grafiek? Wat blijft gelijk?')
+    assert.equal(await evaluate('!!document.querySelector(".function-figure, .recall-situation, .feedback-answer")'), false)
     assert.ok(await evaluate("document.querySelector('.ticket-layout').classList.contains('ticket-layout--solo')"))
     assert.equal(await text('.think-digits'), '0:40', 'De tweede vraag krijgt een volledige eigen denktijd')
     assert.equal(await text('.think-status'), 'Denktijd')
@@ -299,16 +362,16 @@ export async function run() {
     await finishTimer('denktijd tweede vraag voorbij')
     assert.equal(await evaluate('!!document.querySelector(".picked-name, .feedback-answer")'), false)
     await hit('.ticket-reveal')
-    assert.match(await text('.feedback-answer'), /ideale gasmodel verdubbelt de absolute druk/)
+    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
     assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie blijft beschikbaar na beide onthulde instapvragen')
     await hit('.ticket-previous-question')
     assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
-    assert.match(await text('.feedback-answer'), /gemiddeld even snel/)
+    assert.match(await text('.feedback-answer'), /y-waarden worden groter/)
     assert.equal(await text('.think-status'), 'Denktijd voorbij')
     assert.equal(await text('.think-digits'), '0:00')
     await hit('.ticket-next-question')
     assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
-    assert.match(await text('.feedback-answer'), /ideale gasmodel verdubbelt de absolute druk/)
+    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
     await click('Presentatie')
     await waitFor(openingSlide, 'tuchtslide na beide onthulde instapvragen')
     assert.equal(await text('.think-digits'), '0:40', 'ResetTimer herstart de actieve vraag als presentatie opent')
@@ -322,8 +385,8 @@ export async function run() {
     // Schriftopdracht, leerlinglink en exitticket.
     await hit('#abc-card-schets')
     await waitFor(() => evaluate('!!document.querySelector(".activity-title")'), 'schriftopdracht vanaf het ABC-overzicht')
-    assert.match(await text('.activity-title'), /je schrift.*even brede cilinders/)
-    assert.equal(await evaluate('!!document.querySelector(".volume-comparison")'), false, 'De schriftopdracht toont alleen figuren die haar lesdata opgeeft')
+    assert.match(await text('.activity-title'), /Teken in je schrift de grafiek van f\(x\) = 2x [−-] 3\./)
+    assert.equal(await evaluate('!!document.querySelector(".function-figure")'), false, 'De schriftopdracht toont alleen figuren die haar lesdata opgeeft')
     assert.ok(await evaluate(`(() => {
       const heading = document.querySelector('.activity-title')
       const icon = heading.querySelector('.activity-icon')
@@ -332,12 +395,12 @@ export async function run() {
         && getComputedStyle(icon).color === getComputedStyle(heading).color
     })()`), 'Het schrifticoon staat bij de kop, niet naast opdracht 1')
     await click('Terug')
-    await waitFor(() => evaluate('!!document.querySelector(".inverse-proportion-lab")'), 'Terug vanaf Oefeningen opent het leerlab')
-    assert.match(await text('.activity-title'), /Verander het volume van het gas\./)
+    await waitFor(() => evaluate('!!document.querySelector(".function-lab")'), 'Terug vanaf Oefeningen opent het leerlab')
+    assert.match(await text('.activity-title'), /Verander a en b/)
     await click('Terug')
     await waitFor(openingSlide, 'Terug vanaf Leerlab opent direct de tuchtslide')
     assert.ok(await evaluate('document.querySelector(".abc-board").inert'))
-    assert.doesNotMatch(await text('.abc-board'), /Verklaar het met het deeltjesmodel|Open presentatie/)
+    assert.doesNotMatch(await text('.abc-board'), /Bekijk de rechte|Open presentatie/)
     await press('Escape', 27)
     await overviewAfterPresentation('Terug sluit zonder presentatietussenscherm')
     await waitFor(() => evaluate('!document.fullscreenElement'), 'fullscreen na Terug-presentatie verlaten')
@@ -359,15 +422,16 @@ export async function run() {
         && parseFloat(getComputedStyle(heading).fontSize) >= 38
         && Number(getComputedStyle(headingKey).fontWeight) >= 700
         && getComputedStyle(headingKey).color === getComputedStyle(heading).color
-        && rows.length === 3 && rows.every(row => parseFloat(getComputedStyle(row).fontSize) >= 24)
-        && taskKeys.length >= 4 && taskKeys.every(key =>
+        && rows.length === 6 && rows.every(row => parseFloat(getComputedStyle(row).fontSize) >= 24)
+        && taskKeys.length >= 10 && taskKeys.every(key =>
           Number(getComputedStyle(key).fontWeight) >= 700 && getComputedStyle(key).color === getComputedStyle(rows[0]).color)
         && getComputedStyle(rows[0], '::marker').color === 'rgb(35, 122, 75)'
     })()`), 'De stappen hebben groene nummers en donkere tekst, ook bij nadruk')
     await reviewImages('W2-schrift', true)
     await checkProjectedText('.paper-reading > .tasks li')
-    assert.match(await text('.activity-title'), /je schrift.*even brede cilinders/)
-    assert.match(await text('.paper-reading > .tasks'), /half zo hoog.*evenveel stippen/s)
+    assert.match(await text('.activity-title'), /Teken in je schrift de grafiek van f\(x\) = 2x [−-] 3\./)
+    assert.match(await text('.paper-reading > .tasks'), /Stel de tekentabel van f\(x\) = 2x [−-] 3 op/)
+    assert.match(await text('.paper-reading > .tasks'), /tekens links en rechts van de nulwaarde verschillen/)
     assert.ok(await evaluate(`(() => {
       const toggle = document.querySelector('.paper-extra-toggle')
       const extra = document.querySelector('.paper-extra')
@@ -380,32 +444,31 @@ export async function run() {
     await click('Sneller klaar?')
     assert.equal(await evaluate("document.querySelector('.paper-extra-toggle').getAttribute('aria-expanded')"), 'true')
     assert.ok(await evaluate("document.querySelector('.paper-extra-tasks').getClientRects().length > 0"))
-    assert.match(await text('.paper-extra-tasks'), /Teken nog een toestand/)
+    assert.match(await text('.paper-extra-tasks'), /Teken op hetzelfde assenstelsel ook g\(x\) = 2x \+ 3/)
     await reviewImages('W2-schrift-extra', true)
     assert.equal(await evaluate('document.querySelector(".stepnav > button:last-child").textContent.trim()'), 'Exitticket',
       'Na Oefeningen volgt het exitticket')
     await click('Terug')
-    await waitFor(() => evaluate('!!document.querySelector(".inverse-proportion-lab")'), 'lab voor druk en volume')
+    await waitFor(() => evaluate('!!document.querySelector(".function-lab")'), 'terug naar het leerlab')
     assert.deepEqual(await boardPaper(), overviewPaper)
     await checkPhase('B Verwerken')
-    assert.equal(await evaluate('!!document.querySelector(".volume-comparison")'), false, 'Het lab voegt geen niet-opgegeven gasfiguur toe')
+    assert.equal(await evaluate('!!document.querySelector(".function-figure")'), false, 'Het lab voegt geen niet-opgegeven figuur toe')
     assert.equal(await evaluate('document.activeElement === document.querySelector(".activity-title")'), true)
-    await waitFor(async () => /V\s*=\s*90\s*mL/.test(await text('.lab-current')), 'lab toont 90 mL')
-    assert.match(await text('.lab-current'), /p\s*=\s*120\s*kPa/)
-    assert.match(await text('.lab-product'), /V\s*·\s*p\s*=\s*10800/)
-    assert.match(await text('.lab-trend'), /hyperbooltak/)
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.value-table td')].map(cell => cell.textContent.trim())`),
-      ['30', '60', '90', '120', '360', '180', '120', '90'])
+    assert.match(await text('.activity-title'), /Verander a en b/)
+    const formula = async () => evaluate(`document.querySelector('.lab-formula').textContent.replace(/\\s+/g, '')`)
+    assert.match(await formula(), /f\(x\)=2x[−-]3/)
+    assert.equal(await evaluate(`document.querySelector('.lab-step[data-step="grafiek"]').getAttribute('aria-selected')`), 'true')
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="a"] input[type=range]').value`), '2')
+    assert.equal(await evaluate(`document.querySelector('.parameter-control[data-parameter="b"] input[type=range]').value`), '-3')
     await reviewImages('W2-lab', true)
-    await checkProjectedText('.lab-formula, .lab-current')
-    const beforeSlider = await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`)
-    await evaluate(`document.querySelector('.parameter-control[data-parameter="V"] input[type=range]').focus()`)
+    const initialFormula = await formula()
+    const initialLabel = await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`)
+    await evaluate(`document.querySelector('.parameter-control[data-parameter="a"] input[type=range]').focus()`)
     await press('ArrowRight', 39)
-    await waitFor(async () => /V\s*=\s*100\s*mL/.test(await text('.lab-current')), 'pijltjestoets verandert het volume')
-    assert.match(await text('.lab-current'), /p\s*=\s*108\s*kPa/)
-    assert.notEqual(await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`), beforeSlider)
-    await hit('.parameter-control[data-parameter="V"] button[aria-label="V kleiner"]')
-    await waitFor(async () => /V\s*=\s*90\s*mL/.test(await text('.lab-current')), 'knop V kleiner')
+    await waitFor(async () => await formula() !== initialFormula, 'pijltjestoets verandert a')
+    assert.notEqual(await evaluate(`document.querySelector('.coordinate-plane').getAttribute('aria-label')`), initialLabel)
+    await hit('.parameter-control[data-parameter="a"] button[aria-label="a kleiner"]')
+    await waitFor(async () => await formula() === initialFormula, 'knop a kleiner')
     await resize(1280, 720)
     assert.equal(await evaluate('document.querySelector(".stepnav > button:last-child").textContent.trim()'), 'Oefeningen',
       'Na Leerlab volgt Oefeningen')
@@ -415,132 +478,10 @@ export async function run() {
     await click('Exitticket')
     assert.deepEqual(await boardPaper(), overviewPaper)
     await checkPhase('C Afsluiting')
-    assert.equal(await text('.ticket h1'), 'Verdubbelt de druk precies?')
+    assert.equal(await text('.ticket h1'), 'Waar snijdt de grafiek de x-as?')
     assert.doesNotMatch(await text('.ticket'), /Beantwoord het exitticket|C\s*Afsluiting|Juist/)
     assert.equal(await evaluate(`document.querySelector('.ticket .recall-cue, .ticket input') === null`), true)
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.choice-number')].map(e => e.textContent.trim())`), ['1', '2', '3', '4'])
-    assert.match(await text('.volume-comparison__notes'), /Evenveel deeltjes/)
-    assert.doesNotMatch(await text('.volume-comparison__notes'), /Gas warmt op|Temperatuur gelijk/)
-    assert.doesNotMatch(await evaluate(`[...document.querySelectorAll('.volume-comparison__states, .volume-comparison__notes')]
-      .map(element => element.innerText).join(' ')`), /druk|verdubbelt|stijgt/i)
-    assert.ok(await evaluate(`(() => {
-      const heat = document.querySelector('.volume-comparison__heat')
-      return heat?.getAttribute('aria-hidden') === 'true' && heat.querySelectorAll('path').length === 3
-    })()`), 'Het exitticket toont drie warmtestreepjes bij de opwarmende cilinder')
-    await checkExitChoices('W1-fysica-exit', '.volume-comparison')
-    assert.match(await text('.choice-correct .choice-label'), /^Nee/)
-    await click('Doelen bereikt?')
-    assert.equal(await text('#goals-title'), 'Doelen bereikt?')
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
-      .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`), goals)
-    await click('Sluiten')
-    assert.ok(await evaluate('!!document.querySelector(".agenda")'))
-    assert.equal(await evaluate('document.activeElement.id'), 'abc-card-terugblik')
-
-    // Wiskunde: dezelfde twee-vragenstroom en een MC-grafiek zonder antwoordlabel.
-    await resize(1280, 720)
-    await open('lessen/eerstegraadsfuncties/')
-    await at(origin + 'lessen/eerstegraadsfuncties/', '.agenda h1')
-    const mathLogo = await evaluate(`document.querySelector('.board-subject .subject-icon[aria-hidden=true]').innerHTML`)
-    assert.notEqual(mathLogo, physicsLogo, 'Wiskunde heeft een eigen vakicoon naast de vaknaam')
-    await hit('#abc-card-voorspel')
-    await waitFor(() => evaluate('!!document.querySelector(".ticket .function-figure .coordinate-plane")'), 'wiskundige instapgrafiek')
-    await checkPhase('A Instap')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
-    assert.equal(await text('.ticket h1'), 'Hoe veranderen de y-waarden als je van links naar rechts langs deze rechte gaat? Hoe zie je dat?')
-    assert.ok(await evaluate(`(() => {
-      const emphasis = [...document.querySelectorAll('.ticket-copy .activity-emphasis')]
-      return emphasis.length > 0 && emphasis.every(item => {
-        const text = item.closest('.recall-situation, .ticket-question')
-        return text && getComputedStyle(item).color === getComputedStyle(text).color
-      })
-    })()`), 'Wiskundige A1 behoudt donkere nadruk in de vraagtekst')
-    assert.match(await evaluate("document.querySelector('.function-figure__formula').textContent.replace(/\\s+/g, '')"), /f\(x\)=2x\+1/)
-    assert.equal(await text('.think-digits'), '0:40')
-    assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false)
-    assert.equal(await evaluate("!!document.querySelector('.think-guidance, #ticket-reveal-guidance')"), false,
-      'De wiskundige instap voegt geen extra uitleg onder de knoppen toe')
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
-    await checkRecallFooter()
-    for (const [width, height] of [[901, 600], [1024, 768], [1280, 720]]) {
-      await resize(width, height)
-      await checkActivityHeader(width)
-    }
-    await reviewImages('W1-wiskunde-instap', true)
-    await resize(901, 600)
-    await hit('.ticket-reveal')
-    assert.equal(await text('.think-digits'), '0:00', 'De denkballon slaat de nog niet gestarte denktijd over')
-    assert.equal(await text('.think-status'), 'Denktijd overgeslagen')
-    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
-    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-label')"), 'Verberg antwoord')
-    assert.equal(await evaluate("document.querySelector('.think-digits').disabled"), true)
-    assert.deepEqual(await evaluate("[...document.querySelectorAll('.think-controls button')].map(button => button.getAttribute('aria-label') || button.innerText.trim())"),
-      ['Volgende vraag'])
-    assert.equal(await evaluate("document.querySelector('.ticket-next-question').disabled"), false, 'Vroeg onthullen maakt de volgende vraag beschikbaar')
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
-    await resize(1280, 720)
-    await checkRecallFooter()
-    await evaluate('window.scrollTo(0, 0)')
-    assert.ok(await evaluate(`(() => {
-      const selectors = ['.ticket-question', '.function-figure', '.think-bar', '.feedback-answer', '.stepnav']
-      const style = getComputedStyle(document.querySelector('.ticket-question'))
-      return selectors.every(selector => {
-        const box = document.querySelector(selector).getBoundingClientRect()
-        return box.top >= 0 && box.bottom <= innerHeight + 1
-      }) && window.scrollY === 0 && style.fontFamily.includes('Kalam') && style.color === 'rgb(23, 37, 43)'
-    })()`), 'Op 1280×720 blijven Kalam-hoofdvraag, verkleinde grafiek, timer, feedback en nav tegelijk zichtbaar')
-    await screenshot('W1-wiskunde-instap-antwoord-1280', true)
-    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
-    await hit('.ticket-next-question')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
-    assert.equal(await text('.ticket h1'), 'Vergelijk f(x) = x + 1 met g(x) = 3x + 1. Wat verandert er aan de grafiek? Wat blijft gelijk?')
-    assert.equal(await evaluate('!!document.querySelector(".function-figure, .recall-situation, .feedback-answer")'), false)
-    assert.ok(await evaluate("document.querySelector('.ticket-layout').classList.contains('ticket-layout--solo')"))
-    assert.equal(await text('.think-digits'), '0:40')
-    assert.equal(await evaluate("document.querySelector('.ticket-reveal').disabled"), false)
-    assert.equal(await evaluate("document.querySelector('.ticket-previous-question').getAttribute('aria-label')"), 'Vorige vraag')
-    assert.ok(await evaluate(`(() => {
-      const previous = document.querySelector('.ticket-previous-question')
-      const clock = document.querySelector('.think-clock')
-      return previous.innerText.trim() === ''
-        && previous.getBoundingClientRect().right <= clock.getBoundingClientRect().left
-    })()`), 'De pijl naar de vorige vraag staat links van de timer')
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false, 'Presentatie is los van de denktijd beschikbaar')
-    await hit('.ticket-previous-question')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
-    assert.ok(await evaluate('!!document.querySelector(".function-figure .coordinate-plane")'), 'Terug naar vraag 1 herstelt de grafiek')
-    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
-    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-expanded')"), 'true')
-    await hit('.ticket-next-question')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
-    assert.equal(await text('.think-digits'), '0:40', 'Een onbeantwoorde eerdere vraag krijgt een nieuwe timer')
-    await hit('.think-digits')
-    await waitFor(async () => await text('.think-digits') !== '0:40', 'wiskundige tweede timer telt af')
-    await hit('.ticket-reveal')
-    assert.equal(await text('.think-digits'), '0:00', 'De denkballon stopt ook een lopende denktijd')
-    assert.equal(await text('.think-status'), 'Denktijd overgeslagen')
-    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false)
-    await hit('.ticket-previous-question')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 1 van 2')
-    assert.ok(await evaluate('!!document.querySelector(".function-figure .coordinate-plane")'), 'De opgeloste vraag behoudt haar grafiek')
-    assert.match(await text('.feedback-answer'), /y-waarden worden groter.*rechte naar rechts omhoog/)
-    await hit('.ticket-next-question')
-    assert.equal(await text('.ticket-sequence'), 'Vraag 2 van 2')
-    assert.match(await text('.feedback-answer'), /beide rechten stijgen; g is steiler.*snijden de y-as op dezelfde plaats, in \(0; 1\)/i)
-    await hit('.think-status')
-    assert.equal(await text('.think-digits'), '0:40', 'Denktijd opnieuw starten na een overgeslagen vraag')
-    assert.equal(await text('.think-status'), 'Denktijd')
-    assert.equal(await evaluate('!!document.querySelector(".feedback-answer")'), false)
-    assert.equal(await evaluate("document.querySelector('.ticket-reveal').getAttribute('aria-label')"), 'Toon antwoord')
-    await hit('.toolbar .board-back')
-    await waitFor(() => evaluate('!!document.querySelector(".agenda h1")'), 'wiskundig ABC-overzicht')
-
-    await hit('#abc-card-exit')
-    await waitFor(() => evaluate('!!document.querySelector(".ticket .function-figure .coordinate-plane")'), 'wiskundig exitticket met grafiek')
-    await checkPhase('C Afsluiting')
-    assert.equal(await text('.ticket h1'), 'Waar snijdt de grafiek de x-as?')
     assert.match(await evaluate("document.querySelector('.function-figure__caption').textContent.replace(/\\s+/g, '')"), /f\(x\)=[−-]2x\+4/)
     assert.equal(await evaluate('document.querySelectorAll(".coordinate-plane__point-label").length'), 0)
     assert.equal(await evaluate('document.querySelectorAll(".coordinate-plane__point").length'), 2)
@@ -548,7 +489,13 @@ export async function run() {
     assert.doesNotMatch(await evaluate('document.querySelector(".coordinate-plane").getAttribute("aria-label")'), /\(2; 0\)|f\(x\)/)
     await checkExitChoices('W1-wiskunde-exit', '.function-figure')
     assert.match(await text('.choice-correct .choice-label'), /In \(2; 0\)/)
-    assert.equal(await evaluate("document.querySelector('.stepnav button:last-child').disabled"), false)
+    await click('Doelen bereikt?')
+    assert.equal(await text('#goals-title'), 'Doelen bereikt?')
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
+      .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`), goals)
+    await click('Sluiten')
+    assert.ok(await evaluate('!!document.querySelector(".agenda")'))
+    assert.equal(await evaluate('document.activeElement.id'), 'abc-card-terugblik')
     assert.deepEqual(exceptions, [])
   })
 }

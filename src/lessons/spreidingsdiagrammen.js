@@ -86,7 +86,7 @@ export const board = {
             {
               layout: 'steps', title: 'r bepalen met ICT en goed interpreteren',
               steps: [
-                { text: 'GeoGebra: voer de x-waarden in kolom A en de y-waarden in kolom B in. Typ Correlatiecoëfficiënt(A1:A6, B1:B6) (Engels: CorrelationCoefficient) en maak een spreidingsdiagram van de punten.' },
+                { text: 'GeoGebra: x-waarden in kolom A, y-waarden in kolom B. Typ Correlatiecoëfficiënt(A1:A6, B1:B6) (Engels: CorrelationCoefficient) en maak de puntenplot.' },
                 { text: 'Desmos: maak een tabel met x1 en y1, plot de punten en typ de regressie y1 ~ a·x1 + b. Desmos toont r²; het teken van r volgt uit de richting van de puntenwolk en r = teken(a)·√(r²).' },
                 { text: 'Rekenmachine: zet STAT aan, voer de paren x en y in en kies LinReg(ax+b). Lees a, b en r af.' },
                 { text: 'Controleer altijd het spreidingsdiagram: bij de punten (−2; 4), (−1; 1), (0; 0), (1; 1) en (2; 4) op y = x² is r = 0, hoewel er een duidelijk niet-lineair verband is. En correlatie is nog geen oorzaak en gevolg.' },

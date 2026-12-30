@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhMathOperations, PhPlanet, PhTarget, PhToolbox } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowsInSimple, PhCornersOut, PhMathOperations, PhTarget, PhToolbox } from '@phosphor-icons/vue'
 
 const startUrl = import.meta.env.BASE_URL
 
@@ -16,8 +16,7 @@ defineEmits(['overview', 'goals', 'toolbox', 'fullscreen'])
   <header class="toolbar">
     <div class="toolbar-inner" :class="{ 'with-phase': inActivity && phase }">
       <a class="board-subject" :href="startUrl" :aria-label="`${subject} – naar de STEM-startpagina`">
-        <PhPlanet v-if="subject === 'Fysica'" class="subject-icon" aria-hidden="true" focusable="false" />
-        <PhMathOperations v-else-if="subject === 'Wiskunde'" class="subject-icon subject-icon--math" aria-hidden="true" focusable="false" />
+        <PhMathOperations class="subject-icon subject-icon--math" aria-hidden="true" focusable="false" />
         <span class="subject-title">{{ subject }}</span>
       </a>
       <div v-if="inActivity" class="board-trail">

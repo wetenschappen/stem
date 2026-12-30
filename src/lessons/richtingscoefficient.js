@@ -53,9 +53,7 @@ export const board = {
               formula: 'f(x) = a·x + b',
               explanation: 'De richtingscoëfficiënt a geeft aan hoeveel y verandert als x met 1 toeneemt. Het getal b is de functiewaarde bij x = 0.',
               conditions: [
-                'a > 0: de rechte stijgt.',
-                'a < 0: de rechte daalt.',
-                'a = 0: de functie is constant, de grafiek is een horizontale rechte y = b.',
+                'a > 0: de rechte stijgt. a < 0: de rechte daalt. a = 0: horizontale rechte y = b.',
                 'Evenwijdige rechten hebben dezelfde a.',
               ],
               examples: [

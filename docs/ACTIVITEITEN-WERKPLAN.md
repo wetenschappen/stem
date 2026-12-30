@@ -20,16 +20,23 @@ documenteert ronde 3 (kaartcontour en eerdere behandelingen van activiteiten,
 doelen en Toolbox). Gebruik de beelden alleen voor historische vergelijking,
 niet als actuele ontwerp- of acceptatiecriteria waar ze hieronder afwijken.
 
-**Aanvulling na de technische stabilisatie (26 december 2026).** STEM wordt in
-de eerste plaats voor wiskunde gebruikt. De kaart **Oefen stap voor stap** in
-fase B van de Boyle-demo is vervangen door de generieke labkaart **Onderzoek
-druk en volume**; het losse leerpad `/stem/leerpaden/boyle/` is verwijderd. De
-gedeelde labbouwstenen staan in `src/labs/` met `src/abc/LabActivity.vue` en
-het kaarttype `lab`. De eerste openbare wiskundeles is **Eerstegraadsfuncties**
+**Aanvulling na de technische stabilisatie (26 december 2026; inmiddels
+historisch).** STEM wordt in de eerste plaats voor wiskunde gebruikt. De kaart
+**Oefen stap voor stap** in fase B van de toenmalige Boyle-demo was vervangen
+door de generieke labkaart **Onderzoek druk en volume**; de hele demo is op
+30 december 2026 verwijderd. De gedeelde labbouwstenen staan in `src/labs/` met
+`src/abc/LabActivity.vue` en het kaarttype `lab`. De eerste openbare
+wiskundeles is **Eerstegraadsfuncties**
 (3e jaar, `lessen/eerstegraadsfuncties/`) met het lab `linear-function`
 (`a` en `b`, grafiek, waardentabel, nulwaarde en tekentabel). Het kaarttype
 `guided` en `src/guided/GuidedPath.vue` blijven beschikbaar voor lokale
 testlessen, maar geen openbare les gebruikt ze nog.
+
+**Aanvulling na de fysica-opruiming (30 december 2026).** De Boyle-demo, de
+gasvergelijking, het vak Fysica en de route `lessen/druk-en-volume/` zijn
+verwijderd. De generieke labbouwstenen, waaronder `inverse-proportion` voor
+Nando 2 M9, zijn behouden. Verwijzingen naar Boyle hieronder horen bij de
+historische proef; de actuele referentie is **Eerstegraadsfuncties**.
 
 ## Opdracht om aan een agent te geven
 
@@ -65,9 +72,8 @@ Gebruik donkere tekst met hoog contrast; nooit lichtgrijze tekst.
   **Denktijd** terug op 40 seconden; er is geen aparte start- of resetknop. De
   denkballon naast de vraag toont of verbergt het antwoord (**Toon antwoord** /
   **Verberg antwoord**); dat mag op elk moment en slaat dan de resterende
-  denktijd over. Voor Boyle blijft de
-  vergelijking van gas vóór en na de context. C1 is een snelle visueel
-  ondersteunde meerkeuzevraag. Boekwerk is geen automatisch gecontroleerd
+  denktijd over. De recallvragen gebruiken de context uit de lesdata. C1 is een
+  snelle visueel ondersteunde meerkeuzevraag. Boekwerk is geen automatisch gecontroleerd
   antwoord en leerpadvoortgang is geen cijfer. Voeg geen echte namen,
   schoolmateriaal of verborgen correctiesleutels toe en importeer geen andere
   Willebroek-activiteiten.
@@ -300,13 +306,14 @@ controleert onder meer de groeiende staven, de grensfeedback, de vragen, de
 figuren in instap/presentatie/exitticket en de overloop van 901×560 tot
 1920×1080.
 
-### Voorbereid, niet actief in Boyle
+### Voorbereid, niet actief in de openbare lessen
 
 - **Leerpad:** diagnostische `quiz`, hulp na meerdere foute pogingen, `work`
-  met deelvinkjes (Boyle gebruikt een bevestigingsknop), ingevulde `activity`-
-  slot, `wide`-variant, strategieblok, opmerking, externe links en lange
-  formules. Het Boyle-model is tekst en formule; geen simulatie. De flags en
-  optionele velden staan in `GuidedPath.vue`. Test ook de opslagwaarschuwing bij
+  met deelvinkjes (de openbare lessen gebruiken de standaardbediening),
+  ingevulde `activity`-slot, `wide`-variant, strategieblok, opmerking,
+  externe links en lange formules. De lokale testfixture gebruikt tekst en
+  formules; geen simulatie. De flags en optionele velden staan in
+  `GuidedPath.vue`. Test ook de opslagwaarschuwing bij
   geweigerde opslag en herstel met bestaande data, niet door de sleutel te wisselen.
 - **Presentatie:** 34 geregistreerde layouts. De openbare lesdata gebruiken
   titel, stappen, denkvraag, waardentabel (`value-table`), het meetkunderooster
@@ -336,10 +343,10 @@ layout verwijderen, opsplitsen of publiek maken is een afzonderlijke beslissing.
 ### Controles bij technische wijzigingen
 
 - Controleer een volgende les via de [stappen voor het lesregister](ONTWERP.md#een-volgende-les-toevoegen).
-  Gebruik de lokale tweede testles om het bord zonder gasillustratie en de
+  Gebruik de lokale tweede testles om een tweede wiskundeles en de
   onafhankelijkheid van leerlingvoortgang te toetsen.
-- Houd verwachtingen over de exacte inhoud van Boyle gescheiden van de
-  controles die voor iedere les gelden. De browsercontrole in
+- Houd verwachtingen over de exacte inhoud van een specifieke les gescheiden
+  van de controles die voor iedere les gelden. De browsercontrole in
   `scripts/routes.browser.mjs` volgt de leskeuze naar het bord en bezoekt
   alle zes ABC-kaarten: de instap toont antwoorden pas na onthulling, de
   presentatie opent met Afspraken, lab en schriftwerk laden, het exitticket
@@ -381,7 +388,7 @@ layout verwijderen, opsplitsen of publiek maken is een afzonderlijke beslissing.
 
 | Controle | Hoe aantonen |
 | --- | --- |
-| **Routes en terugweg** | Begin op `/stem/`, kies Demoklas · Fysica en **Druk en volume**, en Demoklas · Wiskunde en **Eerstegraadsfuncties**. Test ook directe `/stem/lessen/druk-en-volume/` en `/stem/lessen/eerstegraadsfuncties/`. De terugtab in een kaart gaat naar hetzelfde ABC-bord; de browserknop Vorige blijft bruikbaar voor leskeuze. De vroegere `/stem/leerpaden/boyle/` bestaat niet meer. |
+| **Routes en terugweg** | Begin op `/stem/` bij **Demoklas · Wiskunde** en kies **Eerstegraadsfuncties**. Test ook de directe route `/stem/lessen/eerstegraadsfuncties/` en een ongeldige vakkeuze zoals `vak=fysica` (geen lessen). De terugtab in een kaart gaat naar hetzelfde ABC-bord; de browserknop Vorige blijft bruikbaar voor leskeuze. De vroegere `/stem/leerpaden/boyle/` en `/stem/lessen/druk-en-volume/` bestaan niet meer. |
 | **Desktop en projectie** | Controleer het bord en de actieve kaarten onder andere op 901×600, 1280×720 en 1920×1080. Houd bij B1 elke toestand binnen één viewport en toon de nodige taak en bediening. Controleer Toolbox bij lange tekst of links en controleer de 16:9-schaal bij slides. Gebruik bij overflowtests `clientWidth` naast `scrollWidth`. Open start, leskeuze en een directe leslink ook onder de grens van 901×560: daar verschijnt alleen de melding **Open STEM op een computer**. |
 | **Toegankelijkheid** | Eén duidelijk hoofdonderwerp, zichtbare labels, niet alleen kleur/hover; streef naar 44×44 px bediening zoals op het bord. Gebruik donkere tekst met hoog contrast en geen lichtgrijze tekst. Meet contrast van tekst/achtergrond (4,5:1 normale, 3:1 grote tekst); test echte Tab/Shift+Tab, Enter/spatie en Escape, zichtbare focus en focusherstel. Vermijd nieuwe decoratieve beweging; test reduced motion als er overgangsanimatie is. |
 | **Gedrag en toestanden** | Test begin, verandering en einde van elke handeling. Bij A1: beide open retrievalvragen zijn aanwezig; elk heeft een denktimer van 40 seconden; het antwoord blijft verborgen tot expliciete onthulling. Test de denkballon naast de vraag vóór en tijdens de timer: die actie toont het antwoord, stopt de timer en slaat de resterende tijd over; nogmaals klikken verbergt het antwoord. Test dat een klik op **Denktijd** de timer naar 40 seconden reset en dat de pijl links van de timer terugkeert naar een al opgeloste vraag met het antwoord en de bijbehorende figuur intact. Bij B1: elke toestand toont één viewport en ontsluit latere weergaves pas stapsgewijs. Bij B2: lijst en eventuele boekreferenties zijn leesbaar; papieren differentiatie blijft optioneel. Bij C1: snelle visueel ondersteunde meerkeuze; bij C2: dezelfde doelenmodal als **Doelen**. Voor dialogen: sluit alleen de bovenste laag en focus keert terug. `N` werkt op de betrokken pagina, niet in een tekstveld; de naamkiezer mag geen slide of leerpadstap bedienen. |

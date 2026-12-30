@@ -22,9 +22,9 @@ const visibleSteps = computed(() => {
 
 <template>
 <MathSlideWrapper solution :title="slide.title || 'Overzicht'">
-    <div class="flex flex-col gap-4 max-w-5xl mx-auto py-2">
+    <div class="flex flex-col gap-3 max-w-5xl mx-auto">
         <div v-for="(step, idx) in visibleSteps" :key="idx"
-             class="flex items-center gap-6 p-4 bg-white border border-slide-line rounded-xl shadow-sm transition-all duration-300 animate-[fadeInUp_0.25s_ease-out]">
+             class="flex items-center gap-6 px-4 py-2 bg-white border border-slide-line rounded-xl shadow-sm transition-all duration-300 animate-[fadeInUp_0.25s_ease-out]">
             <div class="w-12 h-12 rounded-lg bg-slide-ink text-white flex items-center justify-center shrink-0 shadow-sm">
                 <component :is="iconMap[step.icon] || PhCheck" :size="28" weight="bold" />
             </div>

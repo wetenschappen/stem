@@ -28,7 +28,7 @@ const emit = defineEmits(['revealNext'])
         </div>
 
         <!-- Onthuld antwoord: één accentvlak met tekstlabel -->
-        <div v-else class="mt-10 slide-panel-answer p-8 animate-[fadeInUp_0.3s_ease-out] max-w-[1500px]">
+        <div v-else class="mt-6 slide-panel-answer p-6 animate-[fadeInUp_0.3s_ease-out] max-w-[1500px]">
             <div class="slide-meta mb-3" style="color: var(--color-slide-red);">Antwoord</div>
             <div class="text-slide-heading text-slide-ink font-medium leading-relaxed" v-html="slide.revealText || slide.answer"></div>
         </div>

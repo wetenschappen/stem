@@ -29,7 +29,7 @@ De presentatie bestaat uit negen dia’s:
 
 1. **Sinusregel en cosinusregel** (titel): zijden en hoeken berekenen in elke driehoek, ook zonder rechte hoek.
 2. **Wanneer valt de derde term weg?** (denkvraag): \(b=5\), \(c=5\), \(\alpha=60^\circ\). Antwoord: \(a^2=5^2+5^2-2\cdot5\cdot5\cdot\frac{1}{2}=25+25-25=25\), dus \(a=5\): de driehoek is gelijkzijdig en alle hoeken zijn 60°.
-3. **De cosinusregel** (definitie): \(a^2=b^2+c^2-2bc\cos\alpha\). α is de ingesloten hoek tussen b en c, tegenover a. Bij 90° is \(\cos\alpha=0\) en valt de laatste term weg (Pythagoras). Bij een scherpe hoek is \(\cos\alpha>0\) (je trekt af), bij een stompe hoek is \(\cos\alpha<0\) (aftrekken van een negatief getal wordt optellen). Voorbeeld: α = 60°, cos 60° = 1/2.
+3. **De cosinusregel** (definitie): \(a^2=b^2+c^2-2bc\cos\alpha\). α is de ingesloten hoek tussen b en c, tegenover a. Bij 90° is \(\cos\alpha=0\) en valt de laatste term weg (Pythagoras). Scherpe hoek: \(\cos\alpha>0\), dus a is kleiner dan bij 90°. Stompe hoek: \(\cos\alpha<0\), dus a is groter dan bij 90°. Voorbeeld: α = 60°, cos 60° = 1/2.
 4. **De sinusregel** (definitie): \(\frac{a}{\sin\alpha}=\frac{b}{\sin\beta}=\frac{c}{\sin\gamma}\). Gebruik ze bij twee hoeken en een zijde, of bij één hoek met haar overstaande zijde plus nog een gegeven. Bij SSA zijn er mogelijk twee driehoeken, want \(\sin\beta=\sin(180^\circ-\beta)\). Voorbeeld: sin 30° = sin 150° = 1/2.
 5. **Uitgewerkt voorbeeld met de cosinusregel** (stap per stap): \(b=6\), \(c=10\), \(\alpha=60^\circ\).
    - \(a^2=b^2+c^2-2bc\cos\alpha\)

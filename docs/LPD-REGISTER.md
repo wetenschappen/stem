@@ -16,6 +16,8 @@ afgewerkt. De leerkracht beoordeelt het geheel op basis van het leerplan en de l
 
 De leerkrachtnotities bij de lessen van fase 2 staan per les in docs/lessen/<les-id>.md.
 De bestaande proeflessen hebben hun notities in docs/WISKUNDE-LEERKRACHT.md.
+De uitgevoerde inhoudelijke review staat in [LESREVIEWS.md](LESREVIEWS.md); de
+onafhankelijke leerkrachtbeoordeling, klasproef en beamerproef staan nog open.
 
 ### Wiskunde 1ste graad A-stroom (I-Wis-a)
 

@@ -46,11 +46,9 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Lege Toolbox sluit met focusherstel')
 
   await view('tekst', '#formule')
-  assert.equal(await text('#formule strong'), 'druk')
+  assert.equal(await text('#formule strong'), 'oppervlakte')
   assert.equal(await evaluate(`document.querySelectorAll('#formule math').length`), 1)
   assert.equal(await evaluate(`!!document.querySelector('#formule [role=alert]')`), false)
-  assert.match(await text('.volume-comparison[role=alert]'), /halvering.*100 mL.*75 mL/)
-  assert.equal(await evaluate(`!!document.querySelector('.volume-comparison svg')`), false)
 
   const { board } = await secondLesson.load()
   const cards = board.phases.flatMap(phase => phase.cards)
@@ -59,7 +57,7 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await view('bord', '.agenda h1')
   assert.equal(await text('.agenda h1'), board.title)
   await openCard('recall')
-  assert.equal(await evaluate(`!!document.querySelector('.volume-comparison, .feedback-answer')`), false)
+  assert.equal(await evaluate(`!!document.querySelector('.function-figure, .feedback-answer')`), false)
   assert.ok(await evaluate(`(() => {
     const layout = document.querySelector('.ticket-layout')
     return layout.querySelector('.ticket-copy').getBoundingClientRect().width > layout.clientWidth * .6
@@ -69,10 +67,10 @@ await runBrowser('stem-varianten', async ({ origin, command, evaluate, action, c
   await hit('.board-back')
   await openCard('recall')
   await hit('.think-digits')
-  await waitFor(async () => await text('.think-digits') !== '0:30', 'denktijd loopt in de testles')
+  await waitFor(async () => await text('.think-digits') !== '0:40', 'denktijd loopt in de testles')
   await click('Presentatie')
   await waitFor(() => evaluate('document.querySelector(".ppt-stage h3")?.textContent === "Afspraken"'), 'tuchtslide vanuit de instap')
-  assert.equal(await text('.think-digits'), '0:30', 'De presentatie stopt de lopende denktijd')
+  assert.equal(await text('.think-digits'), '0:40', 'De presentatie stopt de lopende denktijd')
   assert.equal(await text('.think-status'), 'Denktijd')
   await key('Escape')
   await waitFor(() => evaluate('!document.querySelector(".ppt-stage") && !!document.querySelector(".agenda h1")'), 'terug naar het overzicht')

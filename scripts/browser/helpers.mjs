@@ -3,8 +3,8 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { demoNames, demoPickerPassword } from '../../src/data/demo-roster.js'
 
-export const boardPath = 'lessen/druk-en-volume/'
-export const listPath = 'lessen/?klas=demoklas&vak=fysica'
+export const boardPath = 'lessen/eerstegraadsfuncties/'
+export const listPath = 'lessen/?klas=demoklas&vak=wiskunde'
 
 export function isMainModule(metaUrl) {
   return Boolean(process.argv[1]) && pathToFileURL(resolve(process.argv[1])).href === metaUrl
@@ -51,15 +51,21 @@ export function createBoardHelpers(ctx) {
     const sizes = await evaluate(`(() => {
       const { clientWidth, scrollWidth } = document.documentElement
       const buttons = [...document.querySelectorAll('.ticket button')]
-      const figure = document.querySelector('.volume-comparison')
-      const caption = figure?.querySelector('figcaption')
-      const vessels = [...(figure?.querySelectorAll('.volume-comparison__vessel') ?? [])].map(vessel => {
-        const bounds = vessel.querySelector('rect').getBBox()
-        const dots = [...vessel.querySelectorAll('circle')].map(dot => ({
-          x: Number(dot.getAttribute('cx')), y: Number(dot.getAttribute('cy')), radius: Number(dot.getAttribute('r')),
-        }))
-        return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height,
-          particles: dots.length, dots }
+      const figure = document.querySelector('.function-figure')
+      const svg = figure?.querySelector('svg[role=img]')
+      const caption = figure?.querySelector('.function-figure__caption')
+      const formula = figure?.querySelector('.function-figure__formula')
+      const curve = svg?.querySelector('.coordinate-plane__curve')
+      const viewBox = svg?.viewBox?.baseVal
+      const curveBox = curve?.getBBox()
+      const points = [...(svg?.querySelectorAll('.coordinate-plane__point') ?? [])].map(point => {
+        const cx = Number(point.getAttribute('cx'))
+        const cy = Number(point.getAttribute('cy'))
+        const radius = Number(point.getAttribute('r'))
+        return { cx, cy, radius,
+          within: [cx, cy, radius].every(Number.isFinite)
+            && cx - radius >= 0 && cx + radius <= viewBox?.width
+            && cy - radius >= 0 && cy + radius <= viewBox?.height }
       })
       const question = document.querySelector('.ticket h1').getBoundingClientRect()
       const diagram = figure.getBoundingClientRect()
@@ -77,14 +83,23 @@ export function createBoardHelpers(ctx) {
         }),
         diagram: {
           left: diagram.left, right: diagram.right, top: diagram.top, bottom: diagram.bottom,
-          title: Boolean(caption?.id && figure?.getAttribute('aria-labelledby') === caption.id),
-          description: figure?.querySelector('.volume-comparison__sr-only')?.textContent,
-          vessels,
+          role: svg?.getAttribute('role'),
+          description: svg?.getAttribute('aria-label') ?? '',
+          formula: formula?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
+          caption: caption?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
+          curve: {
+            present: Boolean(curve),
+            path: curve?.getAttribute('d') ?? '',
+            within: Boolean(curveBox) && curveBox.x >= 0 && curveBox.y >= 0
+              && curveBox.x + curveBox.width <= (viewBox?.width ?? 600) + 0.01
+              && curveBox.y + curveBox.height <= (viewBox?.height ?? 600) + 0.01,
+          },
+          points,
           emphasisColor: emphasis && getComputedStyle(emphasis).color,
           emphasisWeight: emphasis && Number(getComputedStyle(emphasis).fontWeight),
         },
         composition: question.right <= diagram.left + 1
-          && Math.abs((question.top + question.height / 2) - (diagram.top + diagram.height / 2)) < 180,
+          && question.top < diagram.bottom && question.bottom > diagram.top,
       }
     })()`)
     assert.ok(sizes.fits, `Ticketbediening bij ${width}px: ${JSON.stringify(sizes)}`)
@@ -94,19 +109,16 @@ export function createBoardHelpers(ctx) {
     }
     assert.ok(sizes.scrollWidth <= sizes.clientWidth,
       `${width}px: geen horizontale overloop in het ticket: ${JSON.stringify({ clientWidth: sizes.clientWidth, scrollWidth: sizes.scrollWidth })}`)
-    assert.ok(sizes.diagram?.title && sizes.diagram.description.includes('acht deeltjes')
-      && sizes.diagram.description.includes('druk wordt niet afgebeeld'),
-    `${width}px: de vergelijking heeft een zelfstandig tekstalternatief: ${JSON.stringify(sizes.diagram)}`)
-    assert.equal(sizes.diagram.vessels.length, 2, 'De vergelijking toont twee cilinders')
-    assert.ok(sizes.diagram.vessels.every(vessel => vessel.particles === 8), 'Beide cilinders tonen evenveel deeltjes')
-    assert.ok(sizes.diagram.vessels.every(vessel => vessel.dots.every(dot =>
-      dot.x - dot.radius > vessel.x && dot.x + dot.radius < vessel.x + vessel.width
-      && dot.y - dot.radius > vessel.y && dot.y + dot.radius < vessel.y + vessel.height)),
-    'Alle deeltjes blijven binnen de cilinderwanden')
-    assert.ok(Math.abs(sizes.diagram.vessels[0].width - sizes.diagram.vessels[1].width) < .1
-      && Math.abs(sizes.diagram.vessels[0].height / sizes.diagram.vessels[1].height - 2) < .01,
-    `De cilinders zijn even breed en de tweede heeft exact half volume: ${JSON.stringify(sizes.diagram.vessels)}`)
-    assert.ok(sizes.composition, `${width}px: vraag en vergelijking volgen de bedoelde leesvolgorde: ${JSON.stringify(sizes)}`)
+    assert.ok(sizes.diagram.role === 'img' && sizes.diagram.description.trim().length > 20,
+      `${width}px: de figuur heeft een beschrijvende rol en tekstalternatief: ${JSON.stringify(sizes.diagram)}`)
+    assert.ok(sizes.diagram.formula.length > 0 && sizes.diagram.caption.includes(sizes.diagram.formula),
+      `${width}px: het voorschrift staat als bijschrift bij de figuur: ${JSON.stringify(sizes.diagram)}`)
+    assert.ok(sizes.diagram.curve.present && /^M /.test(sizes.diagram.curve.path) && sizes.diagram.curve.path.includes(' L ')
+      && !/NaN|Infinity|undefined/.test(sizes.diagram.curve.path) && sizes.diagram.curve.within,
+    `${width}px: de rechte is een geldig pad binnen het assenstelsel: ${JSON.stringify(sizes.diagram.curve)}`)
+    assert.ok(sizes.diagram.points.length >= 1 && sizes.diagram.points.every(point => point.within),
+      `${width}px: de gemarkeerde punten blijven binnen het assenstelsel: ${JSON.stringify(sizes.diagram.points)}`)
+    assert.ok(sizes.composition, `${width}px: vraag en figuur volgen de bedoelde leesvolgorde: ${JSON.stringify(sizes)}`)
     assert.ok(sizes.diagram.emphasisColor && sizes.diagram.emphasisWeight >= 700,
       `${width}px: sleutelwoord is nadrukkelijk en gekleurd: ${JSON.stringify(sizes.diagram)}`)
     await evaluate("document.querySelector('.stepnav button:last-child').scrollIntoView({block:'end'})")
@@ -146,19 +158,26 @@ export function createBoardHelpers(ctx) {
     if (ticket === 'instap') assert.equal(await evaluate("document.querySelectorAll('.stepnav > button').length"), 1)
     assert.ok(await evaluate(`(() => {
       const heading = document.activeElement
-      const context = document.getElementById(heading.getAttribute('aria-describedby'))
+      const describedBy = heading.getAttribute('aria-describedby')
+      const context = describedBy ? document.getElementById(describedBy) : null
+      const situation = document.querySelector('.recall-situation')
+      const descriptionOk = situation
+        ? context?.matches('.recall-situation') && context.getBoundingClientRect().top >= 0
+          && !!(context.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
+        : describedBy === null
       return heading.matches('.ticket h1') && document.querySelectorAll('.ticket h1').length === 1
-        && context?.matches('.recall-situation') && context.getBoundingClientRect().top >= 0
-        && !!(context.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
-    })()`), `${ticket}: de gefocuste hoofdvraag verwijst naar de zichtbare voorwaarde`)
+        && descriptionOk
+    })()`), `${ticket}: de gefocuste hoofdvraag verwijst naar de zichtbare voorwaarde wanneer die aanwezig is`)
     for (const [width, height] of [
       [901, 600], [1024, 768], [1152, 648], [1280, 600], [1366, 768],
       [1440, 810], [1536, 864], [1920, 1080], [1280, 720],
     ]) {
       await resize(width, height)
       await checkTicketLayout(width)
-      assert.ok(await evaluate(`document.querySelector('.recall-situation').getBoundingClientRect().bottom
-        <= document.querySelector('.ticket h1').getBoundingClientRect().top + 1`))
+      if (await evaluate(`!!document.querySelector('.recall-situation')`)) {
+        assert.ok(await evaluate(`document.querySelector('.recall-situation').getBoundingClientRect().bottom
+          <= document.querySelector('.ticket h1').getBoundingClientRect().top + 1`))
+      }
       if ([1280, 1920].includes(width) && height !== 600) await screenshot(`${ticket}-dicht-${width}`, true)
       if (width === 1280 && height === 600) await screenshot(`${ticket}-kort-1280x600-dicht`, true)
       await hit('.ticket-reveal')
@@ -413,8 +432,8 @@ export function createBoardHelpers(ctx) {
       && metrics.close.border === '0px', `De sluitactie blijft bereikbaar als grote ghost-knop: ${JSON.stringify(metrics.close)}`)
     assert.equal(metrics.goals.length, 3, 'Het doelenvenster toont precies drie doelen')
     assert.equal(metrics.order, 'OL', 'De doelen hebben een herkenbare geordende opsomming')
-    assert.equal(metrics.conditionCount, 1, 'De gezamenlijke voorwaarde staat maar één keer')
-    assert.equal(metrics.condition.text, 'De hoeveelheid gas en de temperatuur blijven gelijk.')
+    assert.equal(metrics.conditionCount, 0, 'De wiskundedoelen tonen geen gezamenlijke voorwaarde')
+    assert.equal(metrics.condition, null)
     assert.equal(metrics.legacyContentCount, 0, 'De doelen bevatten geen eigen kop, bewijslabel of bewijsregel')
     assert.equal(metrics.actionCount, 3, 'Elk doel heeft precies één geaccentueerd werkwoord')
     assert.equal(metrics.strongCount, 3, 'Alleen het gekozen werkwoord is vet gezet')
@@ -431,7 +450,7 @@ export function createBoardHelpers(ctx) {
     }
     assert.ok(metrics.scroll.content <= metrics.scroll.width + 1 && metrics.list.contentWidth <= metrics.list.width + 1,
       `Geen horizontale overloop in het doelenvenster: ${JSON.stringify(metrics.scroll)}`)
-    assert.equal(metrics.text.length, 4, 'De voorwaarde en alle drie ik-zinnen zijn zichtbaar')
+    assert.equal(metrics.text.length, 3, 'Alle drie ik-zinnen zijn zichtbaar')
     assert.ok(metrics.text.every(text => text.scrollWidth <= text.clientWidth + 1
       && text.scrollHeight <= text.clientHeight + 2 && text.textOverflow !== 'ellipsis'
       && text.left >= metrics.scroll.left - 1 && text.right <= metrics.scroll.right + 1

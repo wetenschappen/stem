@@ -4,7 +4,6 @@ import { PhArrowLeft, PhArrowRight, PhCheck, PhX } from '@phosphor-icons/vue'
 import MathText from '../guided/MathText.vue'
 import { useThinkTimer } from '../composables/useThinkTimer.js'
 import ActivityText from './ActivityText.vue'
-import GasVolumeComparison from './GasVolumeComparison.vue'
 import FunctionFigure from '../labs/FunctionFigure.vue'
 import DotPlot from '../labs/DotPlot.vue'
 import TriangleFigure from '../labs/TriangleFigure.vue'
@@ -47,7 +46,6 @@ const {
   secondsLeft, running, started: timerStarted, status: timerStatus, clock, progress,
   toggle: toggleThinkTimer, reset: clearTimer, complete: completeThinkTimer, skip: skipThinkTimer,
 } = useThinkTimer(duration)
-const isGasVolume = computed(() => visualization.value?.type === 'gas-volume')
 const isLinearFunction = computed(() => visualization.value?.type === 'linear-function')
 const isDotPlot = computed(() => visualization.value?.type === 'dot-plot')
 const isTriangle = computed(() => visualization.value?.type === 'triangle-figure')
@@ -58,7 +56,7 @@ const isLinearSystem = computed(() => visualization.value?.type === 'linear-syst
 const isArithmetic = computed(() => visualization.value?.type === 'arithmetic')
 const isAngle = computed(() => visualization.value?.type === 'angle-figure')
 const isHistogram = computed(() => visualization.value?.type === 'histogram')
-const hasVisualization = computed(() => isGasVolume.value || isLinearFunction.value || isDotPlot.value || isTriangle.value || isEquation.value || isNumberLine.value || isQuadratic.value || isLinearSystem.value || isArithmetic.value || isAngle.value || isHistogram.value)
+const hasVisualization = computed(() => isLinearFunction.value || isDotPlot.value || isTriangle.value || isEquation.value || isNumberLine.value || isQuadratic.value || isLinearSystem.value || isArithmetic.value || isAngle.value || isHistogram.value)
 const compactFigures = new Set(['dot-plot', 'triangle-figure', 'equation-figure', 'number-line', 'quadratic-function', 'linear-system', 'arithmetic', 'angle-figure', 'histogram'])
 const isCompactTicket = computed(() => compactFigures.has(visualization.value?.type)
   || questions.value?.some(question => compactFigures.has(question.visualization?.type)))
@@ -153,12 +151,7 @@ defineExpose({ heading, resetTimer })
       <p v-if="isExit && currentQuestion.situation" id="ticket-situation" class="exit-situation"><ActivityText :text="currentQuestion.situation" /></p>
       <p v-if="currentQuestion.cue" class="recall-cue">{{ currentQuestion.cue }}</p>
     </div>
-    <GasVolumeComparison v-if="isGasVolume" class="ticket-figure"
-      :before-volume="visualization.beforeVolume"
-      :after-volume="visualization.afterVolume"
-      :warmer="visualization.warmer"
-      :show-temperature-label="visualization.showTemperatureLabel !== false" />
-    <FunctionFigure v-else-if="isLinearFunction" class="ticket-figure"
+    <FunctionFigure v-if="isLinearFunction" class="ticket-figure"
       :a="visualization.a"
       :b="visualization.b"
       :domain="visualization.domain"
@@ -337,9 +330,6 @@ defineExpose({ heading, resetTimer })
   grid-template-rows: auto auto;
 }
 .activity-sheet.ticket .ticket-layout > .ticket-figure { justify-self: center }
-.activity-sheet.ticket .ticket-layout > .volume-comparison {
-  width: min(100%, clamp(22rem, 60dvh, 36rem));
-}
 .activity-sheet.ticket .ticket-layout > .function-figure {
   width: min(100%, clamp(18rem, 48dvh, 34rem));
 }

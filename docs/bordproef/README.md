@@ -2,9 +2,10 @@
 
 > **Historische momentopname.** Dit verslag hoort bij ronde 3 van de bordproef. De actuele ontwerpafspraken en lessen staan in [DESIGN.md](../DESIGN.md) en [WISKUNDE-VERVOLG.md](../WISKUNDE-VERVOLG.md).
 
-De proef begint op `/stem/lessen/druk-en-volume/`.
-Vergelijk het overzicht en open **Wat weet je nog?** en **Beantwoord het
-exitticket**. Beoordeel op de klasbeamer of vanaf de achterste rij de gegeven
+Deze historische proef begint op de inmiddels verwijderde route
+`/stem/lessen/druk-en-volume/`. De actuele wiskundeles is bereikbaar via
+`/stem/lessen/eerstegraadsfuncties/`. Vergelijk het overzicht en open
+**Wat weet je nog?** en **Beantwoord het exitticket**. Beoordeel op de klasbeamer of vanaf de achterste rij de gegeven
 voorwaarde, de hoofdvraag en het onthulde antwoord leesbaar zijn met de
 gordijnen open.
 
@@ -105,8 +106,8 @@ les), een verse build, de smokecontrole, vijf benoemde browserscenario's,
 de lokale varianten en de lesroutecontrole. De opnamen zijn opnieuw met de
 nulmeting vergeleken. Van de 43 nulmetingsbeelden die nog bij de huidige site
 horen, zijn er 22 pixelgelijk. De verschillen komen door de nieuwe vakkenkeuze
-op de startpagina en doordat de leerpadkaart op het Boyle-bord vervangen is
-door de labkaart; die wijziging is ook zichtbaar achter de doelen- en
+op de startpagina en doordat de leerpadkaart op het toenmalige Boyle-bord
+vervangen is door de labkaart; die wijziging is ook zichtbaar achter de doelen- en
 toolboxdialoog. De 16 verdwenen nulmetingsbeelden horen bij het verwijderde
 leerpad. De nieuwe opnamen van de wiskundeles en de labactiviteit staan in
 [de activiteitenoplevering](../activiteiten/README.md).

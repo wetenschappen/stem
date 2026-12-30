@@ -38,8 +38,7 @@ Leerplandoel: LPD 27 · Oppervlakte en volume van ruimtefiguren (I-Wis-a, Wiskun
 1. **Titel — Oppervlakte en volume van ruimtefiguren.** Onderschrift: kubus, balk en cilinder.
 2. **Denkvraag — Hoeveel zijvlakken heeft een kubus?** Een kubus heeft 6 even grote vierkante zijvlakken. Eén zijvlak bij ribbe 3 cm: 3² = 9 cm². Totale oppervlakte: 6 · 9 = 54 cm².
 3. **Definitie — Oppervlakte en volume.** De oppervlakte van een ruimtefiguur is de som van de oppervlakten van alle grensvlakken. Het volume is de grootte van de ruimte binnenin de figuur.
-   - Volume van een balk of kubus: volume = oppervlakte van het grondvlak · hoogte = l · b · h.
-   - Volume van een cilinder: volume = π · r² · h (oppervlakte van het grondvlak keer de hoogte).
+   - Volume = oppervlakte grondvlak · hoogte: balk l · b · h, cilinder π · r² · h.
    - Oppervlakte van een kubus: 6 · z².
    - Oppervlakte van een balk: 2 · (l · b + l · h + b · h).
    - Oppervlakte van een cilinder: 2 · π · r² + 2 · π · r · h (twee grondvlakken + mantel).

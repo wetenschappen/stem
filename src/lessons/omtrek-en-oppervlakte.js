@@ -110,7 +110,7 @@ export const board = {
               layout: 'equation-solver', title: 'Waarom deze formules?',
               steps: [
                 { formula: String.raw`\(A_{\text{driehoek}} = \frac{b \cdot h}{2}\)`, annotation: 'Een rechthoek b · h wordt door een diagonaal in twee gelijke driehoeken verdeeld.' },
-                { formula: String.raw`\(A_{\text{parallellogram}} = b \cdot h\)`, annotation: 'Knip een driehoek aan één kant weg en leg hem aan de andere kant: je krijgt een rechthoek met dezelfde basis en hoogte.' },
+                { formula: String.raw`\(A_{\text{parallellogram}} = b \cdot h\)`, annotation: 'Knip een driehoek weg en leg hem aan de andere kant: zo krijg je een rechthoek b · h.' },
                 { formula: String.raw`\(A_{\text{ruit}} = \frac{d_1 \cdot d_2}{2}\)`, annotation: 'De ruit is de helft van de omhullende rechthoek met zijden d1 en d2.' },
                 { formula: String.raw`\(A_{\text{trapezium}} = \frac{(a + c) \cdot h}{2}\)`, annotation: 'De gemiddelde lengte van de evenwijdige zijden is (a + c) : 2; vermenigvuldig met de hoogte.' },
               ],

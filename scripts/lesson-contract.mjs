@@ -1,5 +1,4 @@
 import { cardKinds } from '../src/abc/card-kinds.js'
-import { isHalfVolume } from '../src/abc/gas-volume.js'
 import { classes, subjects } from '../src/data/catalog.js'
 import { parseMathText } from '../src/guided/math.js'
 import { labTypeIds } from '../src/labs/kinds.js'
@@ -671,15 +670,6 @@ function checkLinearFunctionFigure(figure, where) {
 function checkVisualization(card, where) {
   const figure = card.visualization
   requireField(['recall', 'exit'].includes(card.kind), `${where}.visualization.type`, 'illustratie hoort bij instap of exitticket')
-  if (figure?.type === 'gas-volume') {
-    requireField(isHalfVolume(figure.beforeVolume, figure.afterVolume), `${where}.visualization.afterVolume`,
-      'verwacht de helft van beforeVolume in dezelfde volume-eenheid')
-    if (figure.warmer !== undefined) requireField(typeof figure.warmer === 'boolean', `${where}.visualization.warmer`, 'verwacht een boolean')
-    if (figure.showTemperatureLabel !== undefined) {
-      requireField(typeof figure.showTemperatureLabel === 'boolean', `${where}.visualization.showTemperatureLabel`, 'verwacht een boolean')
-    }
-    return
-  }
   if (figure?.type === 'dot-plot') {
     checkDotPlot(figure, `${where}.visualization`)
     return

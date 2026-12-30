@@ -41,7 +41,7 @@ export const board = {
               revealText: '2^3 · 2^2 = (2·2·2)(2·2) = 2^5 = 32. Je telt de exponenten op: 3 + 2 = 5. 2^6 = 64 zou twee factoren 2 te veel hebben.',
             },
             {
-              layout: 'definition', title: 'De regels',
+              layout: 'definition', title: 'De regels (1): product en quotiënt',
               term: 'Rekenregels van machten',
               formula: 'a^m · a^n = a^(m+n)',
               explanation: 'Voor machten met hetzelfde grondtal a gelden deze regels.',
@@ -49,13 +49,25 @@ export const board = {
                 'a^m · a^n = a^(m+n): bij vermenigvuldigen tel je de exponenten op.',
                 'a^m : a^n = a^(m−n) met a ≠ 0: bij delen trek je de exponenten af.',
                 '(a^m)^n = a^(m·n): bij een macht van een macht vermenigvuldig je de exponenten.',
-                '(a · b)^n = a^n · b^n en (a/b)^n = a^n/b^n met b ≠ 0.',
-                'a^(-n) = 1/a^n met a ≠ 0, en a^0 = 1 met a ≠ 0.',
               ],
               examples: [
                 { formula: '2^3 · 2^4 = 2^7 = 128', note: '3 + 4 = 7' },
                 { formula: '5^7 : 5^5 = 5^2 = 25', note: '7 − 5 = 2' },
                 { formula: '(3^2)^3 = 3^6 = 729', note: '2 · 3 = 6' },
+              ],
+            },
+            {
+              layout: 'definition', title: 'De regels (2): product, quotiënt en negatieve exponent',
+              term: 'Rekenregels van machten',
+              formula: '(a · b)^n = a^n · b^n',
+              explanation: 'Ook een macht van een product of quotiënt en een negatieve exponent volgen deze regels.',
+              conditions: [
+                '(a · b)^n = a^n · b^n en (a/b)^n = a^n/b^n met b ≠ 0.',
+                'a^(-n) = 1/a^n met a ≠ 0.',
+                'a^0 = 1 met a ≠ 0.',
+              ],
+              examples: [
+                { formula: '(2 · 3)^3 = 2^3 · 3^3 = 8 · 27 = 216', note: 'macht van een product' },
                 { formula: '2^(-3) = 1/2³ = 1/8', note: 'negatieve exponent' },
               ],
             },

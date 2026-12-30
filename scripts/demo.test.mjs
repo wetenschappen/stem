@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { board } from '../src/lessons/boyle.js'
 import { classes, subjects, lessons, lessonsFor, readSelection } from '../src/data/catalog.js'
-import { lesson, steps, STORAGE_KEY } from './fixtures/second-lesson.js'
+import { board as fixtureBoard, lesson, steps, STORAGE_KEY } from './fixtures/second-lesson.js'
 import { createNamePicker } from '../src/teacher/names.js'
 import { demoNames, demoPickerPassword } from '../src/data/demo-roster.js'
 import { questionFeedback } from '../src/guided/feedback.js'
@@ -13,11 +12,11 @@ const progress = createProgressSystem(lesson, steps, STORAGE_KEY)
 const mathEntry = lessons.find(item => item.id === 'eerstegraadsfuncties')
 
 test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
-  assert.deepEqual(subjects.map(item => [item.id, item.label]), [['fysica', 'Fysica'], ['wiskunde', 'Wiskunde']])
-  const { group, subject } = readSelection('?klas=demoklas&vak=fysica')
+  assert.deepEqual(subjects.map(item => [item.id, item.label]), [['wiskunde', 'Wiskunde']])
+  const { group, subject } = readSelection('?klas=demoklas&vak=wiskunde')
   assert.equal(group.label, 'Demoklas')
-  assert.equal(subject.label, board.subject)
-  assert.ok(lessonsFor(group.id, subject.id).some(item => item.path === 'lessen/druk-en-volume/'))
+  assert.equal(subject.label, fixtureBoard.subject)
+  assert.ok(lessonsFor(group.id, subject.id).some(item => item.path === 'lessen/eerstegraadsfuncties/'))
   assert.deepEqual(lessonsFor(group.id, 'wiskunde').map(item => [item.id, item.path]), [
     ['eerstegraadsfuncties', 'lessen/eerstegraadsfuncties/'],
     ['gemiddelde-en-mediaan', 'lessen/gemiddelde-en-mediaan/'],
@@ -117,7 +116,8 @@ test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
   assert.deepEqual(lessonsFor('andere-klas', subject.id), [])
   assert.deepEqual(lessonsFor(group.id, 'ander-vak'), [])
   assert.deepEqual(readSelection('?klas=bestaat-niet'), { group: undefined, subject: undefined })
-  assert.deepEqual(readSelection('?vak=fysica'), { group: undefined, subject })
+  assert.deepEqual(readSelection('?vak=ander-vak'), { group: undefined, subject: undefined })
+  assert.deepEqual(readSelection('?vak=wiskunde'), { group: undefined, subject })
   assert.equal(new Set(lessons.map(item => item.path)).size, lessons.length)
   assert.equal(new Set(lessons.map(item => item.id)).size, lessons.length)
   for (const item of lessons) {
@@ -127,59 +127,16 @@ test('Leskeuze: alleen lessen voor de gekozen klas en het gekozen vak', () => {
   }
 })
 
-test('ABC: drie fasen met unieke kaarten, een presentatie en een lab in plaats van een leerpad', async () => {
-  assert.deepEqual(board.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])
-  assert.deepEqual(board.phases.map(p => p.time), ['15 min', '30 min', '5 min'])
-  const cards = board.phases.flatMap(p => p.cards)
-  assert.equal(new Set(cards.map(card => card.id)).size, cards.length)
-  assert.deepEqual(cards.map(card => card.kind), ['recall', 'presentation', 'lab', 'paper', 'exit', 'reflection'])
-  const recall = cards.find(card => card.kind === 'recall')
-  assert.equal(recall.thinkSeconds, 40)
-  assert.deepEqual(recall.questions.map(question => question.id), ['temperatuur', 'druk'])
-  assert.ok(recall.questions.every(question => question.prompt && question.answer && !question.options))
-  assert.match(recall.questions[0].prompt, /gelijke temperatuur.*gemiddelde snelheid/)
-  assert.match(recall.questions[1].prompt, /half zoveel ruimte.*druk/)
-  assert.equal(recall.questions[0].visualization.type, 'gas-volume')
-  assert.equal(recall.questions[1].visualization, undefined, 'De tweede recallvraag opent zonder de eerste visualisatie')
-  const paper = cards.find(card => card.kind === 'paper')
-  assert.equal(paper.extraInstructions.length, 1)
-  assert.ok(paper.extraInstructions.every(instruction => !instruction.startsWith('Extra:')))
-  const exit = cards.find(card => card.kind === 'exit')
-  assert.equal(exit.options.length, 4)
-  assert.equal(exit.answerIndex, 1)
-  assert.equal(exit.visualization.showTemperatureLabel, false, 'De warmtelijnen geven een visuele aanwijzing zonder het antwoord te labelen')
-  assert.ok(cards.find(card => card.kind === 'presentation').slides.some(slide => slide.layout === 'steps' && slide.steps.length > 1))
-  const entry = lessons.find(item => item.id === 'druk-en-volume')
-  assert.equal(entry.guidedPath, undefined)
-  assert.equal(cards.some(card => card.kind === 'guided'), false)
-  const lab = cards.find(card => card.kind === 'lab')
-  assert.equal(lab.id, 'lab')
-  assert.equal(lab.lab.type, 'inverse-proportion')
-  assert.equal(lab.lab.c, 10800)
-  assert.equal(lab.lab.x, 90)
-  assert.deepEqual([lab.lab.symbolX, lab.lab.symbolY, lab.lab.unitX, lab.lab.unitY], ['V', 'p', 'mL', 'kPa'])
-  assert.equal(board.objectiveCondition, 'De hoeveelheid gas en de temperatuur blijven gelijk.')
-  assert.deepEqual(board.objectives.map(({ prefix, verb, suffix }) => [prefix, verb, suffix]), [
-    ['Ik kan ', 'voorspellen', ' wat er met de druk gebeurt als ik gas samendruk.'],
-    ['Ik kan met een tekening van de deeltjes ', 'uitleggen', ' waarom de druk verandert.'],
-    ['Ik kan de nieuwe druk ', 'berekenen', '.'],
-  ])
-  assert.equal(board.objectives.length, 3)
-  assert.ok(board.objectives.every(objective => Object.keys(objective).sort().join(',') === 'prefix,suffix,verb'))
-  assert.doesNotMatch(board.objectives.map(({ prefix, verb, suffix }) => prefix + verb + suffix).join(' '), /verdubbelt|halveert|180\s*kPa|90\s*mL|120\s*kPa|p₂\s*=/i)
-  assert.equal(board.subject, 'Fysica')
-  assert.deepEqual(Object.values(board.tools).map(tool => tool.link), [
-    { label: 'GeoGebra', href: 'https://www.geogebra.org/graphing' },
-    { label: 'Desmos', href: 'https://www.desmos.com/calculator' },
-  ])
-})
-
 test('Wiskunde: eerstegraadsfuncties met lab, waardentabel en instapfiguur', async () => {
   assert.ok(mathEntry)
   assert.equal(mathEntry.subjectId, 'wiskunde')
   assert.equal(mathEntry.guidedPath, undefined)
   const { board: mathBoard } = await mathEntry.load()
   assert.equal(mathBoard.subject, 'Wiskunde')
+  assert.deepEqual(Object.values(mathBoard.tools).map(tool => tool.link), [
+    { label: 'GeoGebra', href: 'https://www.geogebra.org/graphing' },
+    { label: 'Desmos', href: 'https://www.desmos.com/calculator' },
+  ])
   assert.deepEqual(mathBoard.phases.map(p => [p.id, p.title]), [['A', 'Instap'], ['B', 'Verwerken'], ['C', 'Afsluiting']])
   assert.deepEqual(mathBoard.phases.map(p => p.time), ['15 min', '30 min', '5 min'])
   const cards = mathBoard.phases.flatMap(p => p.cards)
@@ -247,7 +204,7 @@ test('leerpad: feedback op gekozen misvatting, eerste poging en zelfbevestigd sc
   const quiz = steps[1]
   assert.equal(progress.advance(state), state)
   state = progress.answerQuestion(state, quiz, 0)
-  assert.match(questionFeedback(quiz, state.responses[quiz.id]), /niet korter/)
+  assert.match(questionFeedback(quiz, state.responses[quiz.id]), /helling verandert niet/)
   assert.equal(progress.advance(state), state)
   state = progress.answerQuestion(state, quiz, quiz.answer)
   assert.equal(state.responses[quiz.id].first, 0)
@@ -274,7 +231,7 @@ test('geleide tekst: strikte formules leveren MathML, gewone tekst blijft tekst'
     if (typeof data === 'string') yield data
     else if (data && typeof data === 'object') for (const value of Object.values(data)) yield * strings(value)
   }
-  const parts = [...strings({ lesson, steps, tools: board.tools })].flatMap(parseMathText)
-  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 6)
+  const parts = [...strings({ lesson, steps, tools: fixtureBoard.tools })].flatMap(parseMathText)
+  assert.equal(parts.filter(part => part.type === 'math' && part.html.includes('<math')).length, 3)
   assert.deepEqual(parseMathText('<strong>tekst</strong>'), [{ type: 'text', value: '<strong>tekst</strong>' }])
 })

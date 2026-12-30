@@ -61,9 +61,9 @@ De presentatie gebruikt de bestaande slidelayouts. Ze legt eerst de terminologie
    - Klaar: de kortste afstand van A naar E is 7 km, langs A → C → D → E (2 + 3 + 2 = 7).
 6. **Steps · “Een minimale opspannende boom met Kruskal”**
    - Sorteer de bogen van klein naar groot gewicht: BC (1), AC (2), DE (2), CD (3), AB (4), BD (5), CE (9).
-   - Kies BC (1): geen cykel. Kies AC (2): A wordt met B en C verbonden, nog geen cykel. Kies DE (2): D en E worden verbonden.
-   - Kies CD (3): die verbindt de twee delen zonder een cykel. We hebben nu 4 bogen voor 5 knopen: de boom is klaar.
-   - AB (4) zou de cykel A–B–C–A sluiten, BD (5) zou B–C–D–B sluiten en CE (9) zou C–D–E–C sluiten. Die bogen laten we weg.
+   - Kies BC (1), AC (2) en DE (2): geen cykel. Nu zijn A, B, C verbonden en ook D, E.
+   - Kies CD (3): verbindt beide delen zonder cykel. Klaar: 4 bogen voor 5 knopen.
+   - AB (4), BD (5) en CE (9) sluiten elk een cykel. Die bogen laten we weg.
    - Het totale gewicht is 1 + 2 + 2 + 3 = 8 km. Prim geeft dezelfde minimale opspannende boom, maar start bij één knoop en kiest telkens de goedkoopste boog naar een nieuwe knoop.
 7. **Steps · “Knopen kleuren”**
    - Een knoopkleuring geeft elke knoop een kleur zodat twee knopen die door een boog verbonden zijn, altijd verschillende kleuren krijgen.

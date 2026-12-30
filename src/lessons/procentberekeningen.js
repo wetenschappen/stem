@@ -51,11 +51,10 @@ export const board = {
               layout: 'definition', title: 'Wat betekent procent?',
               term: 'Procent',
               formula: 'p% = p : 100',
-              explanation: 'Eén procent (1%) is één honderdste van een geheel: 1% = 1/100 = 0,01. Het percentage van een getal bereken je door het percentage als decimaal getal te schrijven en te vermenigvuldigen.',
+              explanation: 'Eén procent (1%) is één honderdste van een geheel: 1% = 1/100 = 0,01. Je berekent p% van een getal g als (p : 100) · g.',
               conditions: [
                 'p% van een getal g: (p : 100) · g, dus p% · g.',
-                'Korting van p%: nieuwe prijs = oude prijs · (1 − p : 100).',
-                'Btw van p% erbij: nieuwe prijs = oude prijs · (1 + p : 100).',
+                'Korting van p%: factor 1 − p : 100. Btw van p% erbij: factor 1 + p : 100.',
                 'Hoeveel procent is deel d van geheel g? (d : g) · 100%.',
               ],
               examples: [

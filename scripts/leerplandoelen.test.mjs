@@ -70,8 +70,7 @@ test('Elke wiskundeles registreert een geldig leerplandoel en een eigen route', 
       `${entry.id} is niet geregistreerd bij ${item.id}`)
     assert.match(entry.path, /^lessen\/[a-z0-9-]+\/$/)
   }
-  const fysica = lessons.filter(lesson => lesson.subjectId === 'fysica')
-  assert.ok(fysica.every(lesson => lesson.lpd === undefined), 'de fysicademo heeft geen wiskunde-LPD')
-  assert.equal(math.length >= 86, true, `${math.length} wiskundelessen`)
+  assert.equal(math.length, 94, `${math.length} wiskundelessen`)
+  assert.equal(lessons.length, math.length, 'alle lessen zijn wiskunde')
   assert.equal(new Set(math.map(entry => entry.lpd)).size, 86, 'elk LPD heeft minstens één eigen les')
 })

@@ -38,9 +38,8 @@ Leerplandoel: LPD 17 · Afronden en schatten (I-Wis-a, Wiskunde 1ste graad A-str
 1. **Titel — Afronden en schatten.** Onderschrift: kijk naar het eerste cijfer dat wegvalt.
 2. **Denkvraag — Rond 4,96 af op de eenheid: 4 of 5?** 5. De eenheid is 4 en het eerste cijfer dat wegvalt is de tiende: 9. Omdat 9 ≥ 5, wordt de eenheid één groter: 4 wordt 5.
 3. **Definitie — Afronden.** Om af te ronden op een bepaalde plaats kijk je alleen naar het eerste cijfer rechts van die plaats.
-   - Cijfer 0, 1, 2, 3 of 4 (kleiner dan 5): het cijfer ervoor blijft gelijk.
-   - Cijfer 5, 6, 7, 8 of 9 (5 of groter): het cijfer ervoor wordt één groter.
-   - Op eenheden: kijk naar de tienden. Op tienden: kijk naar de honderdsten. Op honderdsten: kijk naar de duizendsten.
+   - Cijfer 0–4: cijfer ervoor blijft gelijk. Cijfer 5–9: cijfer ervoor wordt één groter.
+   - Op eenheden kijk je naar de tienden, op tienden naar de honderdsten, enz.
    - Rond pas op het einde af, niet bij tussenstappen.
    - Voorbeelden: 3,147 op tienden → 3,1 (honderdsten 4 is kleiner dan 5); 3,147 op honderdsten → 3,15 (duizendsten 7 is 5 of meer); 17,382 op tienden → 17,4 (honderdsten 8 is 5 of meer).
 4. **Uitgewerkt voorbeeld — Afronden op verschillende plaatsen: 17,382.**

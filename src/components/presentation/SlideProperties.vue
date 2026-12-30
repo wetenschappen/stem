@@ -24,8 +24,8 @@ const hasGraph = computed(() => {
 <MathSlideWrapper :title="slide.title">
     <!-- Eigenschappen als label-waarderijen met regelscheiding, zoals een
          cursustabel - niet als een raster van kaartjes. -->
-    <div class="flex gap-12 mt-2 pb-2 items-start">
-        <div class="flex-1 slide-rows text-slide-body">
+    <div class="flex gap-12 items-start">
+        <div class="flex-1 slide-rows properties-rows text-slide-body">
             <div v-for="(prop, idx) in slide.properties" :key="idx" class="slide-row">
                 <div class="slide-row-label text-slide-body" v-html="prop.label"></div>
                 <div class="slide-row-value leading-relaxed" v-html="prop.value"></div>
@@ -43,8 +43,12 @@ const hasGraph = computed(() => {
     </div>
 
     <!-- Kernzin als gevolglijn, geen apart kadertje. -->
-    <ul v-if="slide.summary" class="slide-list text-slide-body text-slide-ink font-semibold leading-relaxed mt-6">
+    <ul v-if="slide.summary" class="slide-list text-slide-body text-slide-ink font-semibold leading-relaxed mt-4">
         <li class="slide-arrow" v-html="slide.summary"></li>
     </ul>
 </MathSlideWrapper>
 </template>
+
+<style scoped>
+.properties-rows .slide-row { padding: 8px; }
+</style>

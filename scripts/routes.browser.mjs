@@ -131,6 +131,9 @@ await runBrowser('stem-routes', async ({ origin, command, evaluate, waitFor, act
         'number-line': '.number-line-figure', 'quadratic-function': '.quadratic-figure',
         'linear-system': '.linear-system-figure', arithmetic: '.arithmetic-lab',
         angles: '.angle-lab', histogram: '.histogram-lab', intervals: '.interval-lab',
+        graph: '.graph-lab', trigonometry: '.trigonometry-lab', algebra: '.algebra-lab',
+        sets: '.sets-lab', data: '.data-lab', vector: '.vector-lab',
+        logic: '.logic-lab', geometry: '.geometry-lab',
       }[labCard.lab.type]
       assert.ok(figureSelector, `Geen routecontrole voor labtype ${labCard.lab.type}`)
       assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify(`.lab-activity ${figureSelector}`)}).length`), 1,

@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowLeft, PhArrowRight, PhBookOpen, PhChalkboard, PhMathOperations, PhPlanet, PhUsersThree } from '@phosphor-icons/vue'
+import { PhArrowLeft, PhArrowRight, PhBookOpen, PhChalkboard, PhMathOperations, PhUsersThree } from '@phosphor-icons/vue'
 import { classes, subjects, lessonsFor, readSelection } from '../data/catalog.js'
 import { leerplandoelById } from '../data/leerplandoelen.js'
 
@@ -16,7 +16,7 @@ const fields = [
   { name: 'klas', label: 'Klas', choices: classes, selected: group, icon: PhUsersThree },
   { name: 'vak', label: 'Vak', choices: subjects, selected: subject, icon: PhBookOpen },
 ]
-const subjectIcons = { fysica: PhPlanet, wiskunde: PhMathOperations }
+const subjectIcons = { wiskunde: PhMathOperations }
 const lpdOf = lesson => lesson.lpd ? leerplandoelById(lesson.lpd) : null
 </script>
 

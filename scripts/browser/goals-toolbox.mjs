@@ -145,7 +145,7 @@ export async function run() {
 
     // Doelen.
     await resize(1280, 720)
-    await open('lessen/druk-en-volume/')
+    await open('lessen/eerstegraadsfuncties/')
     await at(boardUrl, '.agenda h1')
     await evaluate("document.querySelector('.board-tools button').focus()")
     await press('Enter', 13)
@@ -178,7 +178,6 @@ export async function run() {
       return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none'
         && style.borderTopWidth === '0px' && style.boxShadow === 'none'
     })()`), 'De doelen-shell zelf is transparant en heeft geen paneelrand of schaduw')
-    await checkContrast('.goal-condition', '.board-goals-sheet', 'Gezamenlijke voorwaarde op papier')
     await checkContrast('.goal-card .goal-sentence', '.board-goals-sheet', 'Ik-doel op papier')
     await checkContrast('.goal-card .goal-action', '.board-goals-sheet', 'Donker werkwoordaccent op papier')
     await checkContrast('.goal-card .goal-number', '.board-goals-sheet', 'Stiftcijfer op papier')
@@ -189,13 +188,13 @@ export async function run() {
     const goals = await evaluate(`[...document.querySelectorAll('.goal-card .goal-sentence')]
       .map(sentence => sentence.innerText.replace(/\\s+/g, ' ').trim())`)
     assert.deepEqual(goals, [
-      'Ik kan voorspellen wat er met de druk gebeurt als ik gas samendruk.',
-      'Ik kan met een tekening van de deeltjes uitleggen waarom de druk verandert.',
-      'Ik kan de nieuwe druk berekenen.',
+      'Ik kan aflezen wat a en b met de rechte doen.',
+      'Ik kan de grafiek van f(x) = ax + b tekenen met een waardentabel.',
+      'Ik kan de nulwaarde berekenen en de tekentabel opstellen.',
     ])
-    assert.equal(await text('.goal-condition'), 'De hoeveelheid gas en de temperatuur blijven gelijk.')
+    assert.equal(await evaluate('document.querySelectorAll(".goal-condition").length'), 0)
     assert.equal(await evaluate('document.querySelectorAll(".goal-card h3, .goal-card .goal-description, .goal-card .goal-evidence").length'), 0)
-    assert.doesNotMatch(goals.join(' '), /verdubbelt|halveert|180\s*kPa|90\s*mL|120\s*kPa|p₂\s*=/i)
+    assert.doesNotMatch(goals.join(' '), /180\s*kPa|90\s*mL|120\s*kPa|p₂\s*=/i)
     for (const [width, height] of [[901, 600], [1024, 768], [1280, 640], [1366, 620], [1600, 700]]) {
       await resize(width, height)
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))')
@@ -338,9 +337,6 @@ export async function run() {
       assert.equal(await evaluate('document.activeElement.innerText'), 'Toolbox', 'Sluiten herstelt focus naar de oproepknop')
     }
 
-    await checkToolboxForCurrentLesson('fysica')
-    await open('lessen/eerstegraadsfuncties/')
-    await at(origin + 'lessen/eerstegraadsfuncties/', '.agenda h1')
     await checkToolboxForCurrentLesson('wiskunde')
 
     // Naamkiezer.

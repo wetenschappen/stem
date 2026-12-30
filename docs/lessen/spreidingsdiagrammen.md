@@ -60,7 +60,7 @@ Acht dia’s.
    3. Sommen: `Σ(xᵢ − x̄)(yᵢ − ȳ) = (−1,5)(−2,5) + (−0,5)(−0,5) + (0,5)(0,5) + (1,5)(2,5) = 3,75 + 0,25 + 0,25 + 3,75 = 8`; `Σ(xᵢ − x̄)² = 2,25 + 0,25 + 0,25 + 2,25 = 5`; `Σ(yᵢ − ȳ)² = 6,25 + 0,25 + 0,25 + 6,25 = 13`.
    4. `r = 8 / √(5 · 13) = 8 / √65 ≈ 0,9923 ≈ 0,99` — sterk positief lineair verband.
 7. **Stappen · “r bepalen met ICT en goed interpreteren”**
-   - **GeoGebra:** voer de x-waarden in kolom A en de y-waarden in kolom B in. Typ `Correlatiecoëfficiënt(A1:A6, B1:B6)` (Engels: `CorrelationCoefficient`). Maak ook een spreidingsdiagram van de punten.
+   - **GeoGebra:** x-waarden in kolom A, y-waarden in kolom B. Typ `Correlatiecoëfficiënt(A1:A6, B1:B6)` (Engels: `CorrelationCoefficient`) en maak de puntenplot.
    - **Desmos:** maak een tabel met `x1` en `y1`, plot de punten en typ de regressie `y1 ~ a·x1 + b`. Desmos toont `r²`; het teken van `r` volgt uit de richting van de puntenwolk en `r = teken(a)·√(r²)`.
    - **Rekenmachine:** zet STAT aan, voer de paren x en y in en kies `LinReg(ax+b)`. Lees `a`, `b` en `r` af.
    - **Controleer altijd het spreidingsdiagram:** bij de punten (−2; 4), (−1; 1), (0; 0), (1; 1) en (2; 4) op `y = x²` is `r = 0`, hoewel er een duidelijk niet-lineair verband is. En correlatie is nog geen oorzaak en gevolg.

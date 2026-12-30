@@ -194,10 +194,10 @@ De leerling typt na elke stap de uitkomst zonder eenheid. De controle vergelijkt
 - **Ik kan met een spreadsheet een tabel met functiewaarden berekenen.**
   - Bewijs uit B1: opgave 1 (`=A2^2-2*A2`), opgave 3 (`=3*A2-4`), opgave 4 (`=12,5%*240`).
   - Bewijs uit B2: opgaven 1, 3 en 6; extra opgave.
+  - Bewijs uit C1: de tabelwaarde bij A2 = 3 in `=A2^2+2*A2-5`.
 - **Ik kan met GeoGebra of Desmos de grafiek van een functie tekenen en controleren.**
   - Bewijs uit B1: opgave 1 en 2 (functiewaarden die je op de grafiek van \(f(x)=x^2-2x\) en \(f(x)=2x+1\) controleert).
-  - Bewijs uit B2: opgaven 2, 5 en 6 (grafiek en controle van snijpunten/waarden).
-  - Bewijs uit C1: de tabelwaarde van B2 bij A2 = 3.
+  - Bewijs uit B2: opgaven 2 en 5 (grafiek tekenen en snijpunten met de hand controleren).
 - **Ik kan een ICT-resultaat controleren met een eigen berekening.**
   - Bewijs uit B1: opgave 4 (percentage met 1% als tussenstap), opgave 2 (haakjes rond −2).
   - Bewijs uit B2: opgave 2 (snijpunten met de hand), opgave 4 (7,5% van 1250), opgave 6 (fout in de formule aantonen met getallen).

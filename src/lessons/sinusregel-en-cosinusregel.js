@@ -55,8 +55,7 @@ export const board = {
               conditions: [
                 'α is de hoek tussen de zijden b en c, dus de hoek tegenover zijde a.',
                 'Bij α = 90° is cos α = 0: de laatste term valt weg en krijg je a² = b² + c² (stelling van Pythagoras).',
-                'Bij een scherpe hoek is cos α > 0: je trekt iets af, dus a is kleiner dan bij 90°.',
-                'Bij een stompe hoek is cos α < 0: aftrekken van een negatief getal wordt optellen, dus a is groter dan bij 90°.',
+                'Scherpe hoek: cos α > 0, dus a is kleiner dan bij 90°. Stompe hoek: cos α < 0, dus a is groter dan bij 90°.',
               ],
               examples: [
                 { formula: 'α = 60°: cos 60° = 1/2', note: 'a² = b² + c² − b·c' },

@@ -37,31 +37,34 @@ Leerplandoel: LPD 15 · Rekenregels van machten (I-Wis-a, Wiskunde 1ste graad A-
 
 1. **Titel — Rekenregels van machten.** Onderschrift: hetzelfde grondtal? Tel de exponenten op of trek ze af.
 2. **Denkvraag — 2^3 · 2^2 = 2^6 of 2^5?** 2^3 · 2^2 = (2·2·2)(2·2) = 2^5 = 32. Je telt de exponenten op: 3 + 2 = 5. 2^6 = 64 zou twee factoren 2 te veel hebben.
-3. **Definitie — De regels.** Voor machten met hetzelfde grondtal a:
+3. **Definitie — De regels (1): product en quotiënt.** Voor machten met hetzelfde grondtal a:
    - a^m · a^n = a^(m+n): bij vermenigvuldigen tel je de exponenten op.
    - a^m : a^n = a^(m−n) met a ≠ 0: bij delen trek je de exponenten af.
    - (a^m)^n = a^(m·n): bij een macht van een macht vermenigvuldig je de exponenten.
+   - Voorbeelden: 2^3 · 2^4 = 2^7 = 128; 5^7 : 5^5 = 5^2 = 25; (3^2)^3 = 3^6 = 729.
+4. **Definitie — De regels (2): product, quotiënt en negatieve exponent.** Ook een macht van een product of quotiënt en een negatieve exponent volgen deze regels:
    - (a · b)^n = a^n · b^n en (a/b)^n = a^n/b^n met b ≠ 0.
-   - a^(−n) = 1/a^n met a ≠ 0, en a^0 = 1 met a ≠ 0.
-   - Voorbeelden: 2^3 · 2^4 = 2^7 = 128; 5^7 : 5^5 = 5^2 = 25; (3^2)^3 = 3^6 = 729; 2^(−3) = 1/2³ = 1/8.
-4. **Uitgewerkt voorbeeld — Product van machten: exponenten optellen.**
+   - a^(−n) = 1/a^n met a ≠ 0.
+   - a^0 = 1 met a ≠ 0.
+   - Voorbeelden: (2 · 3)^3 = 2^3 · 3^3 = 8 · 27 = 216; 2^(−3) = 1/2³ = 1/8.
+5. **Uitgewerkt voorbeeld — Product van machten: exponenten optellen.**
    - 2^3 · 2^4 = (2·2·2)(2·2·2·2) = 2^7 (3 + 4 = 7 factoren 2).
    - 2^3 · 2^4 = 2^(3+4) = 2^7 = 128.
-5. **Uitgewerkt voorbeeld — Quotiënt van machten: exponenten aftrekken.**
+6. **Uitgewerkt voorbeeld — Quotiënt van machten: exponenten aftrekken.**
    - 5^7/5^5 = (5·5·5·5·5·5·5)/(5·5·5·5·5) = 5^(7−5): vijf factoren 5 vallen weg.
    - 5^(7−5) = 5² = 25.
-6. **Uitgewerkt voorbeeld — Macht van een macht en van een product.**
+7. **Uitgewerkt voorbeeld — Macht van een macht en van een product.**
    - (3^2)^3 = 3^2 · 3^2 · 3^2 = 3^(2+2+2) = 3^6 = 729 (2 · 3 = 6).
    - (2 · 5)^3 = 2^3 · 5^3 = 8 · 125 = 1000 (controle: 10³ = 1000).
    - (3/4)^2 = 3²/4² = 9/16.
-7. **Uitgewerkt voorbeeld — Negatieve exponenten.**
+8. **Uitgewerkt voorbeeld — Negatieve exponenten.**
    - 2^(−3) = 1/2³ (regel a^(−n) = 1/a^n met a ≠ 0).
    - 2³ = 8.
    - 2^(−3) = 1/8. Ook via het quotiënt: 2^(0−3) = 2^0 : 2^3 = 1 : 8.
-8. **Vergelijking — Mag je de regels altijd gebruiken?**
+9. **Vergelijking — Mag je de regels altijd gebruiken?**
    - **Wel:** zelfde grondtal bij · of :: 2^3 · 2^4 = 2^7 en 5^7 : 5^5 = 5^2; macht van een macht: (3^2)^3 = 3^6; macht van een product: (2 · 5)^3 = 2^3 · 5^3. Voorbeeld: (2^3)^2 = 2^6 = 64.
    - **Niet:** verschillende grondtallen kan je niet samenbrengen (2^3 · 3^4 blijft staan); bij een negatieve exponent mag het grondtal niet 0 zijn (0^(−1) bestaat niet); en (2^3)^2 = 2^6, niet 2^5.
-9. **Samenvatting — Onthoud.**
+10. **Samenvatting — Onthoud.**
    - Product: a^m · a^n = a^(m+n) (exponenten optellen).
    - Quotiënt: a^m : a^n = a^(m−n) met a ≠ 0 (exponenten aftrekken).
    - Macht van een macht: (a^m)^n = a^(m·n).

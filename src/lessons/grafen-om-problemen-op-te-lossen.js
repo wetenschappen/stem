@@ -96,9 +96,9 @@ export const board = {
               layout: 'steps', title: 'Een minimale opspannende boom met Kruskal',
               steps: [
                 { text: 'Sorteer de bogen van klein naar groot gewicht: BC (1), AC (2), DE (2), CD (3), AB (4), BD (5), CE (9).' },
-                { text: 'Kies BC (1): geen cykel. Kies AC (2): A wordt met B en C verbonden, nog geen cykel. Kies DE (2): D en E worden verbonden.' },
-                { text: 'Kies CD (3): die verbindt de twee delen zonder een cykel. We hebben nu 4 bogen voor 5 knopen: de boom is klaar.' },
-                { text: 'AB (4) zou de cykel A–B–C–A sluiten, BD (5) zou B–C–D–B sluiten en CE (9) zou C–D–E–C sluiten. Die bogen laten we weg.' },
+                { text: 'Kies BC (1), AC (2) en DE (2): geen cykel. Nu zijn A, B, C verbonden en ook D, E.' },
+                { text: 'Kies CD (3): verbindt beide delen zonder cykel. Klaar: 4 bogen voor 5 knopen.' },
+                { text: 'AB (4), BD (5) en CE (9) sluiten elk een cykel. Die bogen laten we weg.' },
                 { text: 'Het totale gewicht is 1 + 2 + 2 + 3 = 8 km. Prim geeft dezelfde minimale opspannende boom, maar start bij één knoop en kiest telkens de goedkoopste boog naar een nieuwe knoop.' },
               ],
             },

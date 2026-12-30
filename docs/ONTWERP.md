@@ -2,9 +2,11 @@
 
 De drie bewaarde onderdelen hebben elk een eigen rol: **ABC is het klassikale
 overzicht, de presentatie draagt de gezamenlijke uitleg en de activiteiten op
-het bord begeleiden het individuele werk.** STEM gebruikt wiskunde als
-hoofdtoepassing; de fysicailes over Boyle blijft als compacte demo. Integreer
-op lesniveau, niet door ABC-kolommen boven op elke leerlingstap te tonen.
+het bord begeleiden het individuele werk.** STEM is uitsluitend voor wiskunde
+bedoeld; de vroegere fysicademo, de gasvergelijking en het vak Fysica zijn
+verwijderd. De generieke bouwstenen daaruit, waaronder `inverse-proportion`,
+blijven voor de wiskundelessen behouden. Integreer op lesniveau, niet door
+ABC-kolommen boven op elke leerlingstap te tonen.
 
 De leerkracht gebruikt de site op desktop en beamer; de leerlingen werken op
 papier en kunnen de les thuis op een computer herbekijken. `src/mount-page.js`
@@ -17,15 +19,14 @@ scherm; de lesinterface en sneltoetsen worden daar niet geopend.
 - `/stem/`: klas en vak op één scherm. Is er per groep maar één optie, dan
   staat die al geselecteerd. **Bekijk lessen** stuurt de twee ids mee als
   `klas` en `vak`, zonder lokale opslag of account.
-- `/stem/lessen/?klas=demoklas&vak=fysica`: alleen lessen voor die combinatie.
+- `/stem/lessen/?klas=demoklas&vak=wiskunde`: alleen lessen voor die combinatie.
   De tab **← Klas en vak** neemt de selectie mee naar de start. Een onbekende
   selectie toont geen lessen; een geldige combinatie zonder lessen krijgt een
   lege-staatmelding.
-- `/stem/lessen/druk-en-volume/`: rechtstreekse ABC-link zonder klaskeuze nodig.
-  De terugtab in een kaart blijft **← ABC-overzicht**; de browserknop Vorige
-  gaat terug naar de leskeuze als je daarvandaan kwam.
 - `/stem/lessen/eerstegraadsfuncties/`: rechtstreekse ABC-link naar de
-  wiskundeles over `f(x) = ax + b`.
+  wiskundeles over `f(x) = ax + b`, zonder klaskeuze nodig. De terugtab in een
+  kaart blijft **← ABC-overzicht**; de browserknop Vorige gaat terug naar de
+  leskeuze als je daarvandaan kwam.
 - `/stem/lessen/gemiddelde-en-mediaan/`: rechtstreekse ABC-link naar het
   statistiekbord over het effect van één uitschieter.
 - `/stem/lessen/transformaties/`: rechtstreekse ABC-link naar de meetkundeles
@@ -68,19 +69,16 @@ scherm; de lesinterface en sneltoetsen worden daar niet geopend.
   puntspiegeling om een punt.
 
 `src/data/catalog.js` koppelt openbare klaslabels, vakken en lesmetadata aan
-de module met lesinhoud. Nu zijn er **Demoklas · Fysica** (demo-les Druk en
-volume) en **Demoklas · Wiskunde** (Eerstegraadsfuncties, Gemiddelde en mediaan,
-Spiegelen en verschuiven, Eerstegraadsvergelijkingen, Getallen op de
-getallenas, Kwadratische functies, Stelsels van vergelijkingen, Rekenen met
-negatieve getallen, Rekenen met breuken, Intervallen op de getallenas,
-Lineaire ongelijkheden, Omgekeerd evenredig verband, Snelheid en tijd bij vaste
-afstand, Hoeken bij snijdende rechten, De bissectrice van een hoek, De hyperbool
-f(x) = c/x, Symmetrie bij f(x) = c/x, Histogram en klassen, Metingen op een
-klassengrens, Draaien om een centrum, Puntspiegeling). De leskeuze,
-de bord- en leerlingingangen, Vite en de routecontroles gebruiken dezelfde
-catalogus. Houd het aanbod schoolonafhankelijk. De vroegere afzonderlijke
-leerlingingang `/stem/leerpaden/boyle/` is verwijderd: de wiskunde- en
-fysicalessen leiden zelf via het ABC-bord.
+de module met lesinhoud. Er is één klas en één vak, **Demoklas · Wiskunde**,
+met **94 lessen**: voor alle 86 leerplandoelen een eerste les en 8 extra lessen.
+Het vroegere vak Fysica en de fysicademo Druk en volume zijn verwijderd. De
+volledige lijst met doelcodes en les-id's staat in
+[LPD-REGISTER.md](LPD-REGISTER.md); de rechtstreekse links hierboven zijn de
+vroegere proeflessen en een selectie uit de catalogus. De leskeuze, de bord-
+en leerlingingangen, Vite en de routecontroles gebruiken dezelfde catalogus.
+Houd het aanbod schoolonafhankelijk. De vroegere afzonderlijke leerlingingang
+`/stem/leerpaden/boyle/` is verwijderd: de wiskundelessen leiden zelf via het
+ABC-bord.
 
 ### Een volgende les toevoegen
 
@@ -88,9 +86,8 @@ fysicalessen leiden zelf via het ABC-bord.
    herkenbare kaart-ID’s. Kies per kaart een bestaand `kind`. Zet bij `recall`
    `thinkSeconds: 40` en twee items in `questions`, telkens met een eigen `id`,
    `prompt` en `answer`. Voeg `visualization` toe bij de vraag die beeld nodig
-   heeft. De gasillustratie vergelijkt twee even brede cilinders, waarvan het
-   tweede gasvolume de helft is van het eerste; de lineaire figuur toont
-   `f(x) = ax + b`. Zet bij `paper` de verplichte oefeningen in `instructions`
+   heeft. De lineaire figuur toont bijvoorbeeld `f(x) = ax + b`. Zet bij
+   `paper` de verplichte oefeningen in `instructions`
    en zet eventuele opdrachten voor **Sneller klaar?** in `extraInstructions`.
    Geef een `exit`-kaart precies vier `options` en wijs de juiste keuze aan
    met `answerIndex` (vanaf nul). De leerkracht licht het antwoord mondeling toe.
@@ -110,7 +107,7 @@ fysicalessen leiden zelf via het ABC-bord.
    openbare lessen gebruiken momenteel geen `guided`-kaart: het ABC-bord is
    zelf de begeleide route. De renderer en de contractcontrole blijven
    beschikbaar voor lokale testlessen.
-4. Voeg voor ieder geregistreerd pad een `index.html` toe zoals bij Boyle.
+4. Voeg voor ieder geregistreerd pad een `index.html` toe zoals bij `lessen/eerstegraadsfuncties/`.
    Gebruik `/src/abc/main.js` met als paginatitel `STEM · ABC-lesbord`. Heeft
    een les wel een leerpad, dan hoort daar `/src/guided/main.js` met als
    paginatitel `<lestitel> · STEM-leerpad` bij. De ingangen kiezen hun les via
@@ -338,8 +335,8 @@ Daarvoor kan `card.lab` twee optionele instellingen gebruiken:
   `c > 0` met `c < 0` in hetzelfde lab.
 
 Zonder `bothBranches` blijven de bestaande regels gelden (`c > 0`, `xMin > 0`,
-positieve tabelwaarden): de lessen van Nando 2 M9 en de Boyle-demo veranderen
-niet. `inverseValue(c, x)` bestaat nu voor elke `x ≠ 0`; `0` geeft `NaN` en is
+positieve tabelwaarden): de lessen van Nando 2 M9 veranderen niet.
+`inverseValue(c, x)` bestaat nu voor elke `x ≠ 0`; `0` geeft `NaN` en is
 de pool. De waardentabel gebruikt `inverseTableRows(c, values)` om bij `0` een
 `|` te tonen.
 
@@ -544,10 +541,13 @@ De eenheidstests staan in `scripts/linear-system.test.mjs`, het browserscenario
 invoer, CAS, drie onbekenden of algemene stelsels: substitutie en combinatie
 zitten in het schriftwerk B2. De beamerproef blijft open.
 
-## Voorbeeldles
+## Historisch voorbeeld
 
-Zelfgeschreven fysica-demonstratie van circa 50 minuten, geen beproefde
-volledige les. A1: vergelijk gas vóór en na met twee open retrievalvragen; elk
+Historisch voorbeeld: zelfgeschreven fysica-demonstratie van circa 50 minuten,
+geen beproefde volledige les. De demo, de gasvergelijking en het vak Fysica zijn
+inmiddels verwijderd; de beschrijving hieronder bewaart de opbouw als
+historische referentie. De generieke `inverse-proportion`-bouwsteen blijft
+voor de wiskundelessen behouden. A1: vergelijk gas vóór en na met twee open retrievalvragen; elk
 heeft een denktimer van 40 seconden en een klikbare denkballon naast de vraag voor
 het antwoord. De leerkracht kan het antwoord eerder tonen en daarmee de resterende
 tijd overslaan. A2 begint
@@ -601,7 +601,7 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
   - `inverse-proportion` (`InverseProportionLab.vue`): schuifregelaar voor
     de veranderlijke, actuele waarde, product `x · y`, optionele **Vraag**-tab
     met lesprompt en waardentabel. Standaard is het de positieve hyperbooltak
-    (twee wiskundelessen over de rechthoek en snelheid-tijd, en de Boyle-demo).
+    (twee wiskundelessen over de rechthoek en snelheid-tijd).
     Met `bothBranches: true` en `cOptions` toont het lab beide takken voor
     positieve en negatieve `c`, meldt het de pool bij `x = 0` en toont de
     verbandtab domein, bereik, tekentabel en symmetrie (Nando 4 M13).
@@ -635,12 +635,9 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
     rekenfuncties in `src/labs/plot.js`, `src/labs/linear-function.js`,
     `src/labs/linear-system.js` en `src/labs/inverse-proportion.js`.
     `FunctionFigure.vue` toont een vaste grafiek in een ticket.
-- `src/abc/GasVolumeComparison.vue` toont de gasvergelijking voor twee even
-  brede cilinders met een halvering van het volume. `src/abc/gas-volume.js`
-  controleert die verhouding; een andere verhouding geeft een duidelijke melding
-  in plaats van een onjuiste figuur. Het venster voor de denkvragen en het
-  hulpvenster delen de stiftkop in `BoardDialogHeader.vue`. Alleen voorwerpen
-  die een les opgeeft, verschijnen op haar scherm.
+- Het venster voor de denkvragen en het hulpvenster delen de stiftkop in
+  `BoardDialogHeader.vue`. Alleen voorwerpen die een les opgeeft, verschijnen
+  op haar scherm.
 - `src/components/modals/PresentationModal.vue` en `src/components/presentation/`
   bevatten de overgenomen modal en slidelayouts. Alleen eigen, vertrouwde
   lesdata: slidetekst kan HTML bevatten. Grafiekrendering laadt pas als een
@@ -654,9 +651,9 @@ en de [Willebroek-leerpaden](https://github.com/wetenschappen/willebroek/blob/ma
   een zelfbevestiging, geen controle. Gebruik `MathText` met expliciete
   `\( … \)` / `\[ … \]` voor begeleide tekst. De huidige openbare lessen hebben
   geen `guidedPath`; de renderer blijft beschikbaar voor lokale testlessen.
-- `src/lessons/eerstegraadsfuncties.js`, `src/lessons/kwadratische-functies.js`,
-  `src/lessons/stelsels-van-vergelijkingen.js` en `src/lessons/boyle.js` koppelen
-  de concrete lesinhoud aan de bouwstenen. Een volgende les krijgt eigen data. Zet
+- `src/lessons/eerstegraadsfuncties.js`, `src/lessons/kwadratische-functies.js`
+  en `src/lessons/stelsels-van-vergelijkingen.js` koppelen de concrete
+  lesinhoud aan de bouwstenen. Een volgende les krijgt eigen data. Zet
   leerlingnamen noch gesloten materiaal in lesbestanden, de catalogus of
   publiceerbare assets.
 

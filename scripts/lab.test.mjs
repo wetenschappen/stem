@@ -28,17 +28,17 @@ test('formatDecimal: Nederlandse komma, geen overbodige nullen en geen -0', () =
   assert.equal(clamp(-2, 0, 4), 0)
 })
 
-test('tickStep: nette stappen voor de assen van beide labs', () => {
+test('tickStep: nette stappen voor de assen van de labs', () => {
   assert.equal(tickStep(-6, 6), 1)
-  assert.equal(tickStep(0, 130), 20)
-  assert.equal(tickStep(0, 380), 50)
+  assert.equal(tickStep(0, 12), 1)
+  assert.equal(tickStep(0, 60), 5)
   assert.equal(tickStep(3, 3), 1)
 })
 
 test('axisTicks: getallen binnen het bereik, afgerond op de stap', () => {
   assert.deepEqual(axisTicks(-6, 6, 1), [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6])
-  assert.deepEqual(axisTicks(0, 130, 20), [0, 20, 40, 60, 80, 100, 120])
-  assert.deepEqual(axisTicks(0, 380, 50), [0, 50, 100, 150, 200, 250, 300, 350])
+  assert.deepEqual(axisTicks(0, 12, 1), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+  assert.deepEqual(axisTicks(0, 60, 5), [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60])
   assert.deepEqual(axisTicks(0, 1, 0.1), [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1])
   assert.deepEqual(axisTicks(0, 1, 0), [])
 })
@@ -50,10 +50,10 @@ test('toSvgX en toSvgY: eindpunten liggen op 0 en 600', () => {
   assert.equal(toSvgY(-6, [-6, 6]), 600)
   assert.equal(toSvgY(6, [-6, 6]), 0)
   assert.equal(toSvgY(0, [-6, 6]), 300)
-  assert.equal(toSvgX(0, [0, 130]), 0)
-  assert.equal(toSvgX(130, [0, 130]), 600)
-  assert.equal(toSvgY(0, [0, 380]), 600)
-  assert.equal(toSvgY(380, [0, 380]), 0)
+  assert.equal(toSvgX(0, [0, 13]), 0)
+  assert.equal(toSvgX(13, [0, 13]), 600)
+  assert.equal(toSvgY(0, [0, 13]), 600)
+  assert.equal(toSvgY(13, [0, 13]), 0)
 })
 
 test('functionPath: lineaire grafiek levert een geldig M/L-pad zonder NaN', () => {
@@ -66,8 +66,8 @@ test('functionPath: lineaire grafiek levert een geldig M/L-pad zonder NaN', () =
   assert.ok(numbers.every(number => number >= 0 && number <= 600))
 })
 
-test('functionPath: y = c/x over [0, 130] en [0, 380] blijft geldig zonder NaN', () => {
-  const path = functionPath(value => inverseValue(10800, value), { domain: [0, 130], range: [0, 380] })
+test('functionPath: y = c/x over [0, 13] blijft geldig zonder NaN', () => {
+  const path = functionPath(value => inverseValue(12, value), { domain: [0, 13], range: [0, 13] })
   assert.notEqual(path, '')
   assert.match(path, /M /)
   assert.match(path, / L /)
@@ -128,30 +128,30 @@ test('linearSign: tekens links en rechts van het nulpunt en constante functies',
 })
 
 test('inverseValue en inverseTable: elke x behalve de pool 0 levert een waarde', () => {
-  assert.equal(inverseValue(100, 10), 10)
-  assert.equal(inverseValue(10800, 90), 120)
+  assert.equal(inverseValue(12, 3), 4)
+  assert.equal(inverseValue(60, 15), 4)
   assert.equal(inverseValue(100, -5), -20)
   assert.equal(inverseValue(-8, 2), -4)
-  assert.ok(Number.isNaN(inverseValue(100, 0)))
-  assert.ok(Number.isNaN(inverseValue(100, 'a')))
-  assert.ok(Number.isNaN(inverseValue(100, undefined)))
-  assert.deepEqual(inverseTable(100, [2, 5, 10]), [
-    { x: 2, y: 50 },
-    { x: 5, y: 20 },
-    { x: 10, y: 10 },
+  assert.ok(Number.isNaN(inverseValue(12, 0)))
+  assert.ok(Number.isNaN(inverseValue(12, 'a')))
+  assert.ok(Number.isNaN(inverseValue(12, undefined)))
+  assert.deepEqual(inverseTable(12, [2, 3, 4]), [
+    { x: 2, y: 6 },
+    { x: 3, y: 4 },
+    { x: 4, y: 3 },
   ])
-  const invalid = inverseTable(100, [0])
+  const invalid = inverseTable(12, [0])
   assert.equal(invalid.length, 1)
   assert.ok(Number.isNaN(invalid[0].y))
 })
 
 test('formatInverseFormula en formatInverseProduct', () => {
   assert.equal(formatInverseFormula(100), 'y = 100/x')
-  assert.equal(formatInverseFormula(10800, 'V', 'p'), 'p = 10800/V')
+  assert.equal(formatInverseFormula(12, 'l', 'b'), 'b = 12/l')
   assert.equal(formatInverseFormula(2.5), 'y = 2,5/x')
   assert.equal(formatInverseProduct(100), 'x · y = 100')
-  assert.equal(formatInverseProduct(10800, 'V', 'p'), 'V · p = 10800')
-  assert.equal(formatInverseProduct(2.5, 'V', 'p'), 'V · p = 2,5')
+  assert.equal(formatInverseProduct(12, 'l', 'b'), 'l · b = 12')
+  assert.equal(formatInverseProduct(2.5, 'l', 'b'), 'l · b = 2,5')
 })
 
 test('labstappen: Vraag alleen met prompt; inverse gebruikt de lesnamen', () => {
@@ -167,10 +167,10 @@ test('labstappen: Vraag alleen met prompt; inverse gebruikt de lesnamen', () => 
   assert.deepEqual(labSteps('inverse-proportion', false).map(step => step.id), [
     'grafiek', 'verband', 'tabel',
   ])
-  assert.equal(inverseStepTitle('verband', { nameX: 'volume', nameY: 'druk' }),
-    'Verband tussen druk en volume')
-  assert.equal(inverseStepTitle('verband', { nameX: 'temperatuur', nameY: 'lengte' }),
-    'Verband tussen lengte en temperatuur')
+  assert.equal(inverseStepTitle('verband', { nameX: 'lengte', nameY: 'breedte' }),
+    'Verband tussen breedte en lengte')
+  assert.equal(inverseStepTitle('verband', { nameX: 'tijd', nameY: 'snelheid' }),
+    'Verband tussen snelheid en tijd')
   assert.equal(inverseStepTitle('verband', {}), 'Verband')
   assert.equal(inverseStepTitle('vraag', {}), 'Onderzoeksvraag')
   assert.equal(inverseStepTitle('tabel', {}), 'Waardentabel')

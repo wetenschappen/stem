@@ -17,7 +17,7 @@ const formulaRows = computed(() => props.slide.steps?.[0]?.formula
 <template>
 <MathSlideWrapper solution :title="slide.title || 'Vergelijking Oplossen'">
 
-    <div class="flex flex-col items-center mt-6 w-full">
+    <div class="flex flex-col items-center mt-2 w-full">
         <ol v-if="formulaRows" class="solver-rows">
             <li v-for="(row, i) in formulaRows" :key="i">
                 <MathText :text="row.formula" class="solver-equation text-slide-heading font-bold text-slide-ink" />
@@ -63,7 +63,7 @@ const formulaRows = computed(() => props.slide.steps?.[0]?.formula
         </div>
 
         <!-- Next Step Prompt -->
-        <div class="mt-8 h-10 flex justify-center">
+        <div class="mt-4 h-8 flex justify-center">
             <div v-if="revealedSteps < slide.steps.length - 1" class="flex items-center gap-2 text-slide-ink font-bold text-slide-small uppercase tracking-wide">
                 <span>Druk op</span>
                 <span class="px-2.5 py-1 bg-white border border-slide-line shadow-sm rounded-md font-mono text-slide-small text-slide-ink font-extrabold select-none">SPATIE</span>
@@ -81,8 +81,8 @@ const formulaRows = computed(() => props.slide.steps?.[0]?.formula
 </template>
 
 <style scoped>
-.solver-rows { display: grid; width: min(100%, 1300px); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.solver-rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 32px; border-bottom: 2px solid var(--color-slide-line); padding: 16px 0; }
+.solver-rows { display: grid; width: min(100%, 1300px); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.solver-rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 32px; border-bottom: 2px solid var(--color-slide-line); padding: 8px 0; }
 .solver-equation { text-align: center; }
 .solver-equation :deep(.katex) { font-size: 1.15em; }
 </style>

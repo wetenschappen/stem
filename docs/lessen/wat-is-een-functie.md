@@ -33,7 +33,7 @@ De presentatie bestaat uit negen dia's:
    - formule: \(y = f(x)\);
    - een functie koppelt aan elke invoer \(x\) uit het domein precies één uitvoer \(y = f(x)\);
    - invoer \(x\) = onafhankelijke variabele, uitvoer \(y\) = afhankelijke variabele;
-   - voorwaarden: bij elke invoer precies één uitvoer; twee verschillende invoeren mogen dezelfde uitvoer hebben; één invoer mag nooit twee verschillende uitvoerwaarden hebben; de grafiek slaagt de verticale test;
+   - voorwaarden: bij elke invoer precies één uitvoer; twee invoeren mogen dezelfde uitvoer hebben, één invoer nooit twee; de grafiek slaagt de verticale test;
    - voorbeelden: \(f(x) = 2x + 1\) met \(f(3) = 7\); \(x^2 + y^2 = 25\) is geen functie \(y = f(x)\), want bij \(x = 3\) is \(y = 4\) of \(y = -4\).
 4. **De grafiek van f(x) = 2x + 1** (layout `linear-function`, figuur \(a = 2, b = 1\), domain [−4, 4], range [−6, 6]):
    - bij \(x = 1\) hoort \(f(1) = 3\): het punt \((1; 3)\) ligt op de rechte;

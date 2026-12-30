@@ -47,8 +47,7 @@ export const board = {
               explanation: 'Een functie koppelt aan elke invoer x uit het domein precies één uitvoer y = f(x). De invoer heet de onafhankelijke variabele, de uitvoer de afhankelijke variabele.',
               conditions: [
                 'Bij elke invoer x hoort precies één uitvoer f(x).',
-                'Twee verschillende invoeren mogen dezelfde uitvoer hebben.',
-                'Eén invoer mag nooit twee verschillende uitvoerwaarden hebben.',
+                'Twee invoeren mogen dezelfde uitvoer hebben, één invoer nooit twee.',
                 'De grafiek slaagt de verticale test: elke verticale rechte snijdt de grafiek hoogstens één keer.',
               ],
               examples: [

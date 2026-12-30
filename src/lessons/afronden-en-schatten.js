@@ -53,9 +53,8 @@ export const board = {
               formula: 'Kijk naar het eerste cijfer dat wegvalt.',
               explanation: 'Om af te ronden op een bepaalde plaats kijk je alleen naar het eerste cijfer rechts van die plaats.',
               conditions: [
-                'Cijfer 0, 1, 2, 3 of 4 (kleiner dan 5): het cijfer ervoor blijft gelijk.',
-                'Cijfer 5, 6, 7, 8 of 9 (5 of groter): het cijfer ervoor wordt één groter.',
-                'Op eenheden: kijk naar de tienden. Op tienden: kijk naar de honderdsten. Op honderdsten: kijk naar de duizendsten.',
+                'Cijfer 0–4: cijfer ervoor blijft gelijk. Cijfer 5–9: cijfer ervoor wordt één groter.',
+                'Op eenheden kijk je naar de tienden, op tienden naar de honderdsten, enz.',
                 'Rond pas op het einde af, niet bij tussenstappen.',
               ],
               examples: [

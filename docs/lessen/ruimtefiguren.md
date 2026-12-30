@@ -52,62 +52,64 @@ Elke vraag krijgt 40 seconden denktijd (`thinkSeconds: 40`). Het modelantwoord w
 
 ## A2 · Presentatie
 
-De presentatie telt tien dia’s:
+De presentatie telt twaalf dia’s:
 
 1. **Titel — Ruimtefiguren analyseren.** Onderschrift: “Kubus, balk, piramide, bol, kegel en cilinder: kenmerken, aanzichten, verlies van informatie en symmetrie.”
 2. **Denkvraag (`predict`) — Wat zie je van boven?**
    - Vraag: “Je hebt een kegel en een cilinder. Je kijkt recht van boven. Welke vlakke figuur zie je bij elk? Wat verandert er als je dezelfde figuren van opzij bekijkt?”
    - Onthulling: “Van boven zie je bij beide een cirkel: bij de kegel staat de top in het middelpunt, bij de cilinder zie je het bovenvlak. Van opzij zie je bij de kegel een driehoek en bij de cilinder een rechthoek. Hetzelfde voorwerp geeft dus verschillende 2D-aanzichten, afhankelijk van de kijkrichting.”
-3. **Eigenschappen (`properties`) — De zes ruimtefiguren: vlakken, ribben, hoekpunten.**
+3. **Eigenschappen (`properties`) — De zes ruimtefiguren (1): kubus, balk en piramide.**
    - **Kubus:** 6 vierkante vlakken · 12 ribben (alle even lang) · 8 hoekpunten. In elk hoekpunt komen 3 ribben samen.
    - **Balk:** 6 rechthoekige vlakken · 12 ribben · 8 hoekpunten. Lengte, breedte en hoogte kunnen verschillen.
    - **Piramide (vierkant grondvlak):** 5 vlakken (1 vierkant + 4 driehoeken) · 8 ribben · 5 hoekpunten (4 + 1 top).
+4. **Eigenschappen (`properties`) — De zes ruimtefiguren (2): bol, kegel en cilinder.**
    - **Bol:** 1 gebogen oppervlak · 0 ribben · 0 hoekpunten.
    - **Kegel:** 2 vlakken (1 cirkel + 1 gebogen) · 1 ribbe (de cirkelrand) · 1 hoekpunt (de top).
    - **Cilinder:** 3 vlakken (2 cirkels + 1 gebogen) · 2 ribben (de cirkelranden) · 0 hoekpunten.
    - Teltafspraak: bij een kegel en een cilinder telt de cirkelrand van een rond vlak als ribbe; de top van de kegel is een hoekpunt.
-4. **Eigenschappen (`properties`) — Aanzichten: vooraanzicht, bovenaanzicht en zijaanzicht.**
+5. **Eigenschappen (`properties`) — Aanzichten: voor, boven en zij.**
    - **Kubus:** voor vierkant · boven vierkant · zij vierkant.
    - **Balk (lengte \(l\), breedte \(b\), hoogte \(h\)):** voor rechthoek \(l \times h\) · boven rechthoek \(l \times b\) · zij rechthoek \(b \times h\).
    - **Piramide (vierkant grondvlak):** voor driehoek · boven vierkant met de twee diagonalen · zij driehoek.
    - **Bol:** voor, boven en zij cirkel.
    - **Kegel:** voor driehoek · boven cirkel met de top in het middelpunt · zij driehoek.
    - **Cilinder:** voor rechthoek · boven cirkel · zij rechthoek.
-   - In een aanzicht verdwijnt de richting waarin je kijkt: het vooraanzicht toont lengte en hoogte, het bovenaanzicht lengte en breedte, het zijaanzicht breedte en hoogte.
-5. **Uitgewerkt voorbeeld (`equation-solver`) — Vlakken, ribben en hoekpunten van een kubus.**
+   - Kern: één richting valt weg: voor lengte en hoogte, boven lengte en breedte, zij breedte en hoogte.
+6. **Uitgewerkt voorbeeld (`equation-solver`) — Vlakken, ribben en hoekpunten van een kubus.**
    1. \(6 \times 4 = 24\) — 6 vierkante vlakken, elk met 4 ribben: 24 ribben, maar elke ribbe is twee keer geteld.
    2. \(24 : 2 = 12\) — elke ribbe hoort bij 2 vlakken. Een kubus heeft 12 ribben.
    3. \(12 \times 2 = 24\) — elke ribbe heeft 2 eindpunten: 24 hoekpunten, maar elk hoekpunt is drie keer geteld.
    4. \(24 : 3 = 8\) — in elk hoekpunt komen 3 ribben samen. Een kubus heeft 8 hoekpunten.
-6. **Uitgewerkt voorbeeld (`steps`) — Piramide met vierkant grondvlak.**
+7. **Uitgewerkt voorbeeld (`steps`) — Piramide met vierkant grondvlak.**
    1. Vlakken: 1 vierkant grondvlak + 4 driehoekige zijvlakken = 5 vlakken.
    2. Ribben: 4 ribben van het grondvlak + 4 opstaande ribben naar de top = 8 ribben.
    3. Hoekpunten: 4 hoekpunten van het grondvlak + 1 top = 5 hoekpunten.
    4. Controle: de 4 opstaande ribben verbinden telkens een hoekpunt van het grondvlak met dezelfde top. Daarom is het aantal hoekpunten \(4 + 1 = 5\).
-7. **Definitie (`definition`) — Snijdend, evenwijdig en kruisend.**
+8. **Definitie (`definition`) — Snijdend, evenwijdig en kruisend.**
    - Term: **Onderlinge ligging van twee rechten in de ruimte** — “Twee rechten in de ruimte kunnen elkaar snijden, evenwijdig zijn of kruisend zijn. De kubus ABCD.EFGH toont alle drie de gevallen.”
-   - **Snijdend:** ze hebben precies één gemeenschappelijk punt, bijvoorbeeld AB en BC in B. Als de hoek 90° is, staan ze loodrecht op elkaar: AB ⊥ BC.
-   - **Evenwijdig:** ze liggen in hetzelfde vlak en hebben geen gemeenschappelijk punt, bijvoorbeeld AB ∥ EF. Samenvallend betekent dezelfde rechte.
-   - **Kruisend:** ze hebben geen gemeenschappelijk punt én ze liggen niet in hetzelfde vlak, bijvoorbeeld AB en CG.
+   - **Snijdend:** precies één gemeenschappelijk punt, zoals AB en BC in B. Loodrecht bij 90°: AB ⊥ BC.
+   - **Evenwijdig:** in hetzelfde vlak, geen punt gemeen, zoals AB ∥ EF; samenvallend = dezelfde rechte.
+   - **Kruisend:** geen gemeenschappelijk punt én niet in hetzelfde vlak, zoals AB en CG.
    - Voorbeelden: AB ∥ EF (evenwijdig, beide in het vlak ABFE); AB ⊥ BC (snijdend in B onder 90°); AB en CG (kruisend: geen snijpunt en niet in één vlak).
-8. **Eigenschappen (`properties`) — Verlies van informatie in een 2D-tekening.**
+9. **Eigenschappen (`properties`) — Verlies van informatie in een 2D-tekening.**
    - **Lengtes:** de ribbe BC is veel korter getekend dan AB, terwijl alle 12 ribben van een kubus even lang zijn.
    - **Hoeken:** de hoek bij B tussen AB en BC lijkt stomp getekend, terwijl in werkelijkheid \(\angle ABC = 90^\circ\).
    - **Onderlinge ligging:** de streeplijn CD en de ribbe BF kruisen elkaar op het papier, terwijl CD en BF in de ruimte kruisend zijn.
    - **Onzichtbare delen:** vanuit één kijkrichting zie je maar drie van de zes vlakken; verborgen ribben worden als streeplijn getekend.
    - Kern: een 2D-tekening is een projectie en kan niet alle lengtes, hoeken en liggingen van rechten tegelijk juist tonen.
-9. **Definitie (`definition`) — Symmetrie in de ruimte.**
-   - Term: **Symmetrievlak** — een vlak dat de ruimtefiguur op zichzelf spiegelt: elk punt van de figuur heeft een spiegelbeeld aan de andere kant van het vlak, op dezelfde afstand, en dat spiegelbeeld hoort ook bij de figuur.
-   - **Bol:** elk vlak door het middelpunt is een symmetrievlak (oneindig veel).
-   - **Kubus:** elk vlak door het midden, evenwijdig met een vlak, en ook een diagonaal vlak door twee overstaande ribben (samen 9 vlakken).
-   - **Balk** (lengte, breedte en hoogte verschillend): 3 symmetrievlakken, telkens evenwijdig met een paar overstaande vlakken door het midden.
-   - **Piramide met vierkant grondvlak:** 4 symmetrievlakken door de top.
-   - **Cilinder:** elk vlak door de as en het horizontale vlak halverwege de hoogte.
-   - **Kegel:** elk vlak door de as, de rechte door de top en het middelpunt van het grondvlak.
-10. **Samenvatting (`summary`) — Onthoud.**
+10. **Definitie (`definition`) — Symmetrie in de ruimte.**
+    - Term: **Symmetrievlak** — een vlak dat de ruimtefiguur op zichzelf spiegelt: elk punt van de figuur heeft een spiegelbeeld aan de andere kant van het vlak, op dezelfde afstand, en dat spiegelbeeld hoort ook bij de figuur.
+    - **Bol:** elk vlak door het middelpunt is een symmetrievlak (oneindig veel).
+    - **Kubus:** 9 symmetrievlakken: 3 evenwijdig met een vlak, 6 diagonaal door overstaande ribben.
+    - **Balk** (\(l\), \(b\), \(h\) verschillend): 3 symmetrievlakken, evenwijdig met een paar overstaande vlakken.
+    - **Piramide met vierkant grondvlak:** 4 symmetrievlakken door de top.
+    - **Cilinder:** elk vlak door de as en het horizontale vlak halverwege de hoogte.
+    - **Kegel:** elk vlak door de as, de rechte door de top en het middelpunt van het grondvlak.
+11. **Samenvatting (`summary`) — Onthoud (1): figuren en aanzichten.**
     - Kubus en balk: 6 vlakken, 12 ribben, 8 hoekpunten. Piramide met vierkant grondvlak: 5 vlakken, 8 ribben, 5 hoekpunten.
     - Bol: 1 gebogen oppervlak, 0 ribben, 0 hoekpunten. Kegel: 2 vlakken, 1 ribbe, 1 hoekpunt. Cilinder: 3 vlakken, 2 ribben, 0 hoekpunten.
     - Aanzichten: vooraanzicht (lengte × hoogte), bovenaanzicht (lengte × breedte), zijaanzicht (breedte × hoogte).
+12. **Samenvatting (`summary`) — Onthoud (2): rechten en symmetrie.**
     - Een 2D-tekening verliest informatie over lengtes, hoeken, onderlinge ligging van rechten en verborgen delen.
     - Twee rechten zijn snijdend (één punt), evenwijdig (zelfde vlak, geen punt) of kruisend (geen punt, niet in één vlak).
     - Een symmetrievlak spiegelt de figuur op zichzelf.

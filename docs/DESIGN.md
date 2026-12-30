@@ -69,8 +69,8 @@ in donkere inkt links naast de instapvraag.
 ## Vast: de kopbalk
 
 Een vaste donker schoolbordgroene strook begrenst het lichte lesblad. De vaknaam
-in stiftstijl vormt met het vakicoon een zelfstandig vakblok: de planeet voor
-Fysica en de rekentekens voor Wiskunde. De
+in stiftstijl vormt met het vakicoon een zelfstandig vakblok: de rekentekens
+voor Wiskunde. De
 kopbalk blijft compact door minder verticale witruimte, niet door kleinere tekst.
 De zachtgroene papiertab staat helemaal binnen de kopbalk, met donkergroen
 boven en onder. Op brede schermen heeft ze dezelfde hoogte en letterstijl als

@@ -49,12 +49,12 @@ export const board = {
               layout: 'definition', title: 'Wat is een tweedegraadsongelijkheid?',
               term: 'Tweedegraadsongelijkheid',
               formula: 'ax² + bx + c ≤ 0, met a ≠ 0',
-              explanation: 'Een ongelijkheid waarin de onbekende x in een kwadraat voorkomt. Je lost ze algebraïsch op door eerst de bijbehorende vergelijking f(x) = 0 op te lossen en daarna de tekens van f(x) te bepalen.',
+              explanation: 'Een ongelijkheid waarin de onbekende x in een kwadraat voorkomt. Los eerst f(x) = 0 op en bepaal daarna de tekens van f(x).',
               conditions: [
                 'Breng alle termen naar één lid, zodat je ax² + bx + c ≤ 0 (of &lt;, ≥, &gt;) krijgt.',
                 'Los de bijbehorende vergelijking f(x) = 0 op: nulwaarden of geen reële oplossing.',
                 'Stel de tekentabel op: let op het teken van a en op de nulwaarden.',
-                'Lees af waar het gevraagde teken optreedt en let op ≤ / ≥ (grenzen inbegrepen) tegenover &lt; / &gt; (grenzen niet inbegrepen).',
+                'Lees af waar het teken optreedt; ≤ / ≥ zijn inbegrepen, &lt; / &gt; niet.',
               ],
               examples: [
                 { formula: 'x² − 7x + 10 ≤ 0', note: 'nulwaarden 2 en 5; a = 1 > 0; oplossing [2, 5]' },
@@ -85,7 +85,7 @@ export const board = {
               note: 'a = 1 &gt; 0: buiten de nulwaarden is f(x) positief, tussen de nulwaarden negatief. Voor f(x) ≤ 0 lees je af: 2 ≤ x ≤ 5, dus [2, 5].',
             },
             {
-              layout: 'steps', title: 'Tekens bij a &gt; 0 en a &lt; 0',
+              layout: 'steps', title: 'Tekens bij a > 0 en a < 0',
               steps: [
                 { text: 'a &gt; 0 (dalparabool): + buiten de nulwaarden, − tussen de nulwaarden: + 0 − 0 +.' },
                 { text: 'a &lt; 0 (bergparabool): − buiten de nulwaarden, + tussen de nulwaarden: − 0 + 0 −.' },

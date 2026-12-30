@@ -37,8 +37,9 @@ doelen moeten daarmee bruikbaar zijn. Moet je voor dezelfde wiskundige
 handeling alsnog een gedeelde renderer of rekenfunctie aanpassen, dan is die
 bouwsteen nog niet dekkend. Leg vast wat de lesgever vooraf nodig heeft en
 test een fout antwoord, een juist antwoord en terugkeren op desktop en projectie.
-Plan ook een proef met het uiteindelijke aantal leskaarten: de huidige
-leskeuze is alleen met het bestaande korte aanbod beproefd.
+Plan ook een proef met het uiteindelijke aantal leskaarten: de leskeuze is in
+de browser met de volledige catalogus van 94 lessen gecontroleerd, maar nog
+niet op de beamer of in de klas beproefd.
 
 Registreer bij de inventaris per Nando-module de handeling van de leerling,
 de benodigde figuur, notatie of bediening, en de proefles die dat aantoont.
@@ -75,18 +76,16 @@ welke bestaande lespatronen worden gecombineerd.
 
 Neem **Kwadratische functies** als extra voorbeeld voor onderzoekslabs:
 laat eerst voorspellen, verander daarna één grootheid tegelijk en houd de
-beginstand zichtbaar om het effect te verklaren. De nieuwste proeflessen zijn
-**Draaien om een centrum** en **Puntspiegeling** (Nando 2 M1), na
-**Histogram en klassen** en **Metingen op een klassengrens** (Nando 3 M16),
-**De hyperbool f(x) = c/x** en **Symmetrie bij f(x) = c/x** (Nando 4 M13),
-**Hoeken bij snijdende rechten** en **De bissectrice van een hoek** (Nando 1
-M2), **Intervallen op de getallenas** en **Lineaire ongelijkheden** (Nando 3
-M2/M8) en de twee lessen over omgekeerd evenredig verband (Nando 2 M9). Ze zijn
-in proef en wachten op de beamerproef. De twee M13-lessen gebruiken hetzelfde
-`inverse-proportion`-lab met beide takken; de twee histogramlessen gebruiken
-hetzelfde `histogram`-lab met een groeiend histogram en vragen bij de figuur;
-de twee nieuwe meetkundelessen hergebruiken `transformations` en
-`TriangleFigure` met rotatie en puntspiegeling.
+beginstand zichtbaar om het effect te verklaren. De tabel hierboven bevat de
+21 eerdere proeflessen. Daarnaast zijn voor de 72 nieuwe eerste lessen en de
+extra les `hoekensom-in-driehoeken-en-vierhoeken` volledige ABC-lessen gebouwd
+met eigen opgaven en leerkrachtnotities in `docs/lessen/<les-id>.md`; samen
+zijn dat **94 wiskundelessen** in de catalogus.
+De nieuwste bouwstenen daarbij zijn de goniometrische cirkel en verwante hoeken,
+grafen als model en als probleemoplosser, verzamelingen, venndiagrammen en
+telproblemen, vectoren en rechten in het vlak, ruimtemeetkunde en statistiek.
+Alle nieuwe lessen zijn in proef; onafhankelijke leerkrachtbeoordeling,
+klasproef en beamerproef staan nog open.
 
 ## Fase 2 · één eerste les per leerplandoel
 
@@ -108,18 +107,25 @@ in `docs/lessen/<les-id>.md`.
   `puntspiegeling`, `snelheid-en-tijd`, `intervallen-op-de-getallenas`,
   `symmetrie-hyperbool`, `metingen-op-een-klassengrens` en
   `hoekensom-in-driehoeken-en-vierhoeken`.
-- Samen: **94 wiskundelessen** in `src/data/catalog.js` (plus de fysicademo
-  Druk en volume).
+- Samen: **94 wiskundelessen** in `src/data/catalog.js`.
 
 Elke les in de catalogus draagt een `lpd`-verwijzing. De leskeuze toont naast de les
 de doelcode en voor welke leerlingen het doel geldt. De test
 `scripts/leerplandoelen.test.mjs` bewaakt dat elk leerplandoel precies één eerste les
 heeft en dat elke wiskundeles naar een bestaand leerplandoel verwijst.
 
+De technische controles zijn over de volledige catalogus groen: `npm run check`
+(403 tests), `npm run build`, `npm run smoke` en de 1920×1080-projectiecontrole
+van alle 94 lespagina's. De inhoudelijke review van de 38 lessen uit de als
+laatste openstaande reeksen is afgerond en opgenomen in
+[LESREVIEWS.md](LESREVIEWS.md); daarbij zijn geen reken- of formulefouten
+gevonden. Onafhankelijke beoordeling door een tweede persoon of de leerkracht,
+de klasproef en de beamerproef blijven open en zijn dus nog niet afgetekend.
+
 ### Nieuwe en uitgebreide bouwstenen
 
-Naast de bestaande labtypes zijn voor de 72 nieuwe lessen deze bouwstenen gebouwd of
-uitgebreid:
+Naast de bestaande labtypes zijn voor de 72 nieuwe eerste lessen en de extra
+les deze bouwstenen gebouwd of uitgebreid:
 
 - **`arithmetic` uitgebreid** (`src/labs/arithmetic.js`): machten met gehele exponenten
   (`^`), exacte vierkantswortels (`sqrt(...)` en `√`), absolute waarde (`abs(...)`) en
@@ -171,7 +177,7 @@ uitgebreid:
    (**Histogram en klassen** en **Metingen op een klassengrens**, Nando 3 M16)
    en de transformaties (**Draaien om een centrum** en **Puntspiegeling**, Nando
    2 M1). De volgende bouwstenen staan in de
-   [dekkingskaart](NANDO-DEKKING.md#eerstvolgende-proeflessen-per-bouwsteen),
+   [dekkingskaart](NANDO-DEKKING.md#bouwstenen-en-hun-proeflessen),
    in het bijzonder de andere datavoorstellingen en de nog niet ondersteunde
    voorstellingen voor logica, tellen, goniometrie en ruimtemeetkunde.
 
@@ -201,13 +207,13 @@ pas samen als helder is welke leshandeling de bouwsteen moet ondersteunen.
 Voer de inhoudelijke review en de technische controles uit op dezelfde
 lesversie voordat de volgende bouwsteen ter beoordeling komt.
 
-STEM is uitsluitend voor wiskunde bedoeld. De speciaal voor fysica gemaakte
-onderdelen, waaronder de Boyle-demo (**Druk en volume**), de gasvergelijking en
-het fysicavak in de leskeuze, worden in een latere opruimronde verwijderd. Dat
-is nog niet uitgevoerd. Verwijder dan niet het generieke lab
-`inverse-proportion`: het blijft bruikbaar voor Nando 2 M9. Voor Nando 4 M13
-zijn ook de andere hyperbooltak, negatieve constanten en uitsluiting van nul
-nodig; die uitbreiding is intussen gebouwd en beproefd in twee lessen.
+STEM is uitsluitend voor wiskunde bedoeld. De fysica-opruiming is uitgevoerd:
+de Boyle-demo (**Druk en volume**), de gasvergelijking en het vak Fysica zijn
+verwijderd, samen met hun route, figuren, controles en fixtureverwijzingen. Het
+generieke lab `inverse-proportion` is behouden: het blijft bruikbaar voor
+Nando 2 M9. Voor Nando 4 M13 zijn ook de andere hyperbooltak, negatieve
+constanten en uitsluiting van nul nodig; die uitbreiding is intussen gebouwd en
+beproefd in twee lessen.
 
 ## Bronnen en open bouwstenen
 
@@ -253,16 +259,19 @@ nog geen les per LPD afgetekend.
   de daadwerkelijke formules, labels en navigatie. Op een kleiner venster
   volstaat de routetest van de verwijzing naar een computer. De Chrome-proeven
   bewijzen nog geen leesbaarheid op de beamer.
-- Na de reken-, interval-, omgekeerd-evenredige, hoek-, hyperbool-, histogram-
-  en draaiingsproeven: `npm run check` (182 geslaagd), `npm run build`,
-  `npm run smoke` (24 routes) en de volledige `npm run test:browser` (alle 20
-  demo-scenario’s, varianten en 22 lesroutes) zijn geslaagd. Het scenario
-  `projection` controleert elke les op 1920×1080 (de resolutie van het 14-inch
-  laptopscherm dat naar de beamer wordt gedupliceerd) in alle zes kaarten. Voor
-  gerichte herhaling na een build:
+- De volledige catalogus is technisch gecontroleerd: `npm run check` (403
+  tests geslaagd), `npm run build`, `npm run smoke` (96 routes: start,
+  leskeuze en 94 lessen) en de browsercontrole (alle 21 demo-scenario’s,
+  varianten en de 94 lesroutes) zijn geslaagd. Na de fysica-opruiming zijn de
+  browseronderdelen afzonderlijk gedraaid: de 20 overige demo-scenario’s,
+  `projection` (94/94), `varianten` en `routes` (94 lesroutes); de samengestelde
+  `npm run test:browser` overschreed in de agent-shell de limiet van
+  10 minuten. Het scenario `projection` controleert elke les op 1920×1080 (de
+  resolutie van het 14-inch laptopscherm dat naar de beamer wordt
+  gedupliceerd) in alle kaarten. Voor gerichte herhaling na een build:
   `node scripts/demo.browser.mjs negative-numbers fractions intervals inverse-proportion angles inverse-hyperbola histogram rotations projection`.
-- De demo's staan lokaal in de werkboom. Deze sessie heeft ze niet gecommit
-  of gepubliceerd. Er waren al andere lokale wijzigingen; behoud die en
-  gebruik `git status --short` bij hervatten. De huidige werkboom heeft 22
-  lessen (21 wiskunde en 1 fysica-demo), elk met eigen route en
-  leerkrachtnotities.
+- De wijzigingen staan lokaal in de werkboom en zijn niet gecommit of
+  gepubliceerd. Er waren al andere lokale wijzigingen; behoud die en gebruik
+  `git status --short` bij hervatten. De catalogus heeft 94 wiskundelessen,
+  elk met eigen route en leerkrachtnotities in `docs/lessen/` of
+  `docs/WISKUNDE-LEERKRACHT.md`.

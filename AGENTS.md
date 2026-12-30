@@ -9,9 +9,9 @@ uit. Pas op iedere wiskundeles de
 [inhoudelijke acceptatie](docs/ACTIVITEITEN-WERKPLAN.md#inhoudelijke-acceptatie-van-een-wiskundeles)
 toe vóór ze naar de leerkracht gaat.
 STEM is uitsluitend voor wiskunde bedoeld. De fysica-specifieke onderdelen
-(o.a. de Boyle-demo en de gasvergelijking) worden in een latere opruimronde
-verwijderd; behoud de generieke wiskundebouwstenen, waaronder
-`inverse-proportion` voor Nando 2 M9.
+(de Boyle-demo, de gasvergelijking en het vak Fysica) zijn verwijderd; behoud
+de generieke wiskundebouwstenen, waaronder `inverse-proportion` voor
+Nando 2 M9.
 
 Lees [`docs/ONTWERP.md`](docs/ONTWERP.md) vóór wijzigingen aan lesinhoud of de
 leerlingflow. ABC stuurt de klas, het leerpad stuurt één individuele opdracht

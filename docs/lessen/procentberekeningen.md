@@ -39,8 +39,7 @@ Leerplandoel: LPD 13 · Procentberekeningen (I-Wis-a, Wiskunde 1ste graad A-stro
 2. **Denkvraag — Een prijs met korting.** Een fiets kost € 200 en je krijgt 20% korting. Je betaalt 100% − 20% = 80% van € 200: 200 · 0,8 = € 160. De factor 0,8 betekent «vermenigvuldig met 80%». Controle: 200 · 0,20 = 40 korting en 200 − 40 = 160.
 3. **Definitie — Wat betekent procent?** Eén procent (1%) is één honderdste van een geheel: 1% = 1/100 = 0,01. De formule is p% = p : 100.
    - p% van een getal g: (p : 100) · g, dus p% · g.
-   - Korting van p%: nieuwe prijs = oude prijs · (1 − p : 100).
-   - Btw van p% erbij: nieuwe prijs = oude prijs · (1 + p : 100).
+   - Korting van p%: factor 1 − p : 100. Btw van p% erbij: factor 1 + p : 100.
    - Hoeveel procent is deel d van geheel g? (d : g) · 100%.
    - Voorbeelden: 15% = 15/100 = 0,15; 20% korting → factor 0,8 (want 100% − 20% = 80%); 21% btw erbij → factor 1,21 (want 100% + 21% = 121%).
 4. **Uitgewerkt voorbeeld — Een percentage van een getal: 15% van 240.**

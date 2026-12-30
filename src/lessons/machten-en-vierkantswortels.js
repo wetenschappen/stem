@@ -46,8 +46,7 @@ export const board = {
               formula: 'a^n',
               explanation: 'In a^n is a het grondtal en n de exponent. De exponent zegt hoe vaak je het grondtal als factor vermenigvuldigt: a^n = a · a · … · a (n factoren).',
               conditions: [
-                'a^1 = a en a^0 = 1 voor a ≠ 0.',
-                '0^0 is niet gedefinieerd.',
+                'a^1 = a en a^0 = 1 voor a ≠ 0; 0^0 is niet gedefinieerd.',
                 'a^(-n) = 1/a^n voor a ≠ 0.',
                 'Een breuk tot een macht: (a/b)^n = a^n/b^n voor b ≠ 0.',
               ],
@@ -85,10 +84,9 @@ export const board = {
               layout: 'definition', title: 'Wat is een vierkantswortel?',
               term: 'Vierkantswortel',
               formula: '√a',
-              explanation: 'De vierkantswortel van een niet-negatief getal a is het niet-negatieve getal waarvan het kwadraat a is: √a = b betekent b ≥ 0 en b² = a.',
+              explanation: 'De vierkantswortel √a is het getal b ≥ 0 met b² = a.',
               conditions: [
-                '√0 = 0.',
-                'Voor a > 0 is er precies één niet-negatieve wortel.',
+                '√0 = 0; voor a > 0 is er precies één niet-negatieve wortel.',
                 'De wortel van een negatief getal bestaat niet in de reële getallen.',
                 'Een volkomen kwadraat is het kwadraat van een natuurlijk getal: 0, 1, 4, 9, 16, 25, ...',
               ],

@@ -8,7 +8,7 @@ De [derde bordproef](../bordproef/README.md) bundelt de nieuwste beelden van het
 
 De fase staat in de kopbalk. Op het papier staat de opdracht groot boven de stappen. Bij het schriftwerk stuurt de nummering de volgorde; bij het lab staan grafiek, schuifregelaars, voorschrift en waardentabel rechtstreeks op het bord, met zichtbare labels en een tekstuele samenvatting naast de figuur. De kaart **Terug naar de doelen** opent rechtstreeks het doelenvenster uit de kopbalk.
 
-Vanuit de les zijn alle kaarten en hun vervolgactie doorlopen. In het lab (druk en volume) verandert het volume met de pijltjestoets en met de stapknoppen; de berekende druk, het product en de locatie van het punt in de grafiek veranderen mee. De eerste wiskundeles gebruikt hetzelfde labsysteem voor `f(x) = ax + b` met schuifregelaars voor `a` en `b`, een live grafiek, waardentabel, nulwaarde en tekentabel. Ook vanuit het exitticket opent dezelfde doelen-dialoog; sluiten brengt de focus terug naar de doelenkaart op het bord.
+Vanuit de les zijn alle kaarten en hun vervolgactie doorlopen. In het lab van de toenmalige fysicademo (druk en volume) veranderde het volume met de pijltjestoets en met de stapknoppen; de berekende druk, het product en de locatie van het punt in de grafiek veranderden mee. De eerste wiskundeles gebruikt hetzelfde labsysteem voor `f(x) = ax + b` met schuifregelaars voor `a` en `b`, een live grafiek, waardentabel, nulwaarde en tekentabel. De fysicademo en het vak Fysica zijn inmiddels verwijderd; de generieke `inverse-proportion`-bouwsteen blijft voor de wiskundelessen behouden. Ook vanuit het exitticket opent dezelfde doelen-dialoog; sluiten brengt de focus terug naar de doelenkaart op het bord.
 
 Bestanden · `src/abc/AbcBoard.vue`, `src/abc/board.css`, `src/abc/LabActivity.vue`, `src/labs/`.
 
@@ -67,7 +67,7 @@ Bestanden · `src/guided/GuidedPath.vue`.
 
 ## W5 · Klassikale presentatie
 
-Ingetrokken. De modal, de dia’s en de grafiekcomponent zijn hersteld naar `38cb42b`, de versie vóór beide ontwerprondes. De bestaande Boyle-browsertest blijft de oorspronkelijke bediening controleren.
+Ingetrokken. De modal, de dia’s en de grafiekcomponent zijn hersteld naar `38cb42b`, de versie vóór beide ontwerprondes. De presentatie-browsertest controleert de oorspronkelijke bediening.
 
 ## W6 · Voorbereide varianten
 
@@ -84,7 +84,7 @@ De fixtures staan in `scripts/fixtures/`. De lokale Vite-ontwikkelserver laadt z
 
 De 22 aanvullende diapresentatielayouts blijven ongewijzigd en vallen buiten deze oplevering. De gedeelde testbediening staat in `scripts/demo.browser.mjs`, `scripts/browser/`, `scripts/lib/browser-harness.mjs` en `package.json`.
 
-Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve les. Die toetst of een tekstvraag de ruimte van een ontbrekende illustratie benut, of de leerlinglink naar het eigen leerpad verwijst en of een lab van een andere les dan Boyle werkt. Een aparte tekstproef controleert nadruk naast een formule en de foutmelding bij een ongeldige volumeverhouding.
+Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve wiskundeles. Die toetst of een tekstvraag de ruimte van een ontbrekende illustratie benut, of de leerlinglink naar het eigen leerpad verwijst en of een lab van een tweede wiskundeles werkt. Een aparte tekstproef controleert nadruk naast en binnen formules.
 
 ## Eindcontrole
 
@@ -95,7 +95,7 @@ Voor technische wijzigingen bevat `scripts/fixtures/` ook een tweede, fictieve l
 | `npm run smoke` | 4 van 4 routes met JS en CSS geladen onder `/stem/` |
 | `npm run verify` | Vanaf een verse build: vijf benoemde browserscenario’s, de lokale varianten en de lesroutecontrole in Chrome |
 
-De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Op 320 px volgt de pagina de beschikbare breedte, ook als een klassieke scrollbar 15 px inneemt. De vaste referentiebeelden van start, leskeuze en ABC zijn opnieuw met W0 vergeleken. De leskeuze blijft pixelgelijk; de startpagina toont nu naast Fysica ook Wiskunde en het ABC-overzicht heeft een labkaart in plaats van de leerpadkaart.
+De actieve schermen zijn op 320 × 410, 390 × 844, 1280 × 720 en 1920 × 1080 getest. De browsercontrole schakelt bij de opdrachten en dialogen ook naar 200% visuele zoom. Op 320 px volgt de pagina de beschikbare breedte, ook als een klassieke scrollbar 15 px inneemt. De vaste referentiebeelden van start, leskeuze en ABC zijn opnieuw met W0 vergeleken. De leskeuze bleef pixelgelijk; de startpagina toonde in die ronde naast Fysica ook Wiskunde en het ABC-overzicht had een labkaart in plaats van de leerpadkaart. Inmiddels is Fysica verwijderd en toont de startpagina uitsluitend Wiskunde.
 
 De contrastverhoudingen van de gebruikte kleuren op wit zijn 15,72∶1 voor hoofdtekst, 9,73∶1 voor toelichting, 7,56∶1 voor digitaal blauw en 5,31∶1 voor schriftgroen. Marineblauw op wit in de presentatie haalt 12,60∶1. Het rood van de grote diakoppen haalt 4,25∶1. Door de vaste 16:9-verhouding worden de dia’s op een smal scherm sterk verkleind.
 
